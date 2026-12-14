@@ -209,6 +209,30 @@ function accepts(accept, f) {
   if (!accept) return true
   return accept.split(',').map((a) => a.trim().toLowerCase()).some((a) => a.endsWith('/*') ? f.type.startsWith(a.slice(0, -1)) : a.startsWith('.') ? f.name.toLowerCase().endsWith(a) : f.type === a)
 }
+// Ordner beim Ziehen rekursiv einlesen; Pfad landet in f._path
+async function filesFromDrop(dt) {
+  const items = [...(dt.items || [])].map((i) => i.webkitGetAsEntry?.()).filter(Boolean)
+  if (!items.some((e) => e.isDirectory)) return [...dt.files]
+  const out = []
+  const walk = async (entry, prefix) => {
+    if (entry.isFile) {
+      const f = await new Promise((res, rej) => entry.file(res, rej))
+      try { Object.defineProperty(f, '_path', { value: prefix + f.name }) } catch { /* schreibgeschützt */ }
+      out.push(f)
+    } else if (entry.isDirectory) {
+      const reader = entry.createReader()
+      let batch
+      do {
+        batch = await new Promise((res, rej) => reader.readEntries(res, rej))
+        for (const e of batch) await walk(e, prefix + entry.name + '/')
+      } while (batch.length)
+    }
+  }
+  for (const e of items) await walk(e, '')
+  return out
+}
+export const relPath = (f) => f._path || f.webkitRelativePath || f.name
+
 export function Drop({ onFiles, accept, multiple = false, label, small, dir }) {
   const ref = useRef()
   const [hover, setHover] = useState(false)
@@ -230,7 +254,7 @@ export function Drop({ onFiles, accept, multiple = false, label, small, dir }) {
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && ref.current.click()}
       onDragOver={(e) => { e.preventDefault(); setHover(true) }}
       onDragLeave={() => setHover(false)}
-      onDrop={(e) => { e.preventDefault(); setHover(false); pick(e.dataTransfer.files) }}
+      onDrop={async (e) => { e.preventDefault(); setHover(false); pick(await filesFromDrop(e.dataTransfer)) }}
     >
       <Upload />
       <b>{label || (multiple ? 'Dateien wählen oder hierher ziehen' : 'Datei wählen oder hierher ziehen')}</b>

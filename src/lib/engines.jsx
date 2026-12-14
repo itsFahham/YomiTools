@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Download, ArrowLeftRight, Trash2 } from 'lucide-react'
+import { Download, ArrowLeftRight, Trash2, RefreshCw } from 'lucide-react'
 import {
   Form, useForm, Out, KV, Table, Err, Drop, FileList, CopyBtn, DlBtn, useDebounced, CanvasView,
   loadImage, imgToCanvas, canvasBlob, download, zipAndDownload, baseName, fmtBytes, useRun, RunBtn,
@@ -87,7 +87,12 @@ export function CalcTool({ def }) {
   const r = useMemo(() => safe(def.fn, o, tick), [o, def, tick])
   return (
     <>
-      <div className="box"><Form spec={def.f} vals={o} set={set} /></div>
+      {(def.f?.length > 0 || def.regen) && (
+        <div className="box">
+          <Form spec={def.f} vals={o} set={set} />
+          {def.regen && <div className="row" style={{ marginTop: def.f?.length ? 12 : 0 }}><button className="btn p" onClick={() => setTick((x) => x + 1)}><RefreshCw size={15} /> Neu erzeugen</button></div>}
+        </div>
+      )}
       <Result r={r} name={def.outName} />
     </>
   )
