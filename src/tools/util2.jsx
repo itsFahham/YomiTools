@@ -496,7 +496,7 @@ function Picker() {
         <div className="row"><button className="btn p" onClick={go}>Los</button>{used.length > 0 && <button className="btn ghost" onClick={() => setUsed([])}>Zurücksetzen ({used.length} gezogen)</button>}</div>
       </div>
       <div>
-        {(spin || res?.one) && <div className="box pick-hero"><div className={cx('big', spin && 'spin')}>{spin || res.one}</div></div>}
+        {(spin || res?.one) && <div className="box pick-hero"><div className={cx('big', spin && 'spinning')}>{spin || res.one}</div></div>}
         {res?.many && <div className="box"><ol className="pick-list">{res.many.map((x, i) => <li key={i}>{x}</li>)}</ol><CopyBtn text={res.many.join('\n')} /></div>}
         {res?.teams && <div className="teams">{res.teams.map((t, i) => <div className="box" key={i}><b>Team {i + 1}</b><ul>{t.map((x) => <li key={x}>{x}</li>)}</ul></div>)}</div>}
       </div>
