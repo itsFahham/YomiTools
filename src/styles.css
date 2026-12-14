@@ -351,3 +351,21 @@ mark { background: color-mix(in srgb, #f5b400 45%, transparent); color: inherit;
   .paper { box-shadow: none; aspect-ratio: auto; min-height: 270mm; padding: 0; font-size: 10pt; }
   @page { size: A4; margin: 16mm 18mm; }
 }
+
+/* ── Diagramme ─────────────────── */
+.chart { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+.chart .mark { transition: opacity .12s; }
+.chart svg:hover .mark { opacity: .55; }
+.chart svg .mark:hover { opacity: 1; }
+.chart-tip { position: absolute; pointer-events: none; transform: translate(12px, -110%); background: var(--ink); color: var(--bg); font-size: 12.5px; padding: 5px 9px; border-radius: 7px; white-space: nowrap; box-shadow: var(--sh); z-index: 5; }
+.jtree { font: 12.5px/1.6 var(--mono); overflow: auto; }
+.jtree details > summary { list-style: none; cursor: pointer; }
+.jtree details > summary::-webkit-details-marker { display: none; }
+.jtree details > summary::before { content: '▸'; display: inline-block; width: 1em; color: var(--mute); transition: transform .12s; }
+.jtree details[open] > summary::before { transform: rotate(90deg); }
+.jtree .kids { padding-left: 1.2em; border-left: 1px dashed var(--line); margin-left: .35em; }
+.jtree .k { color: var(--acc); }
+.jtree .s { color: #2f7d4f; } .jtree .n { color: #2563a8; } .jtree .b { color: #8a4fc0; } .jtree .z { color: var(--mute); }
+:root[data-theme='dark'] .jtree .s { color: #7fd19b; } :root[data-theme='dark'] .jtree .n { color: #7fb4f0; } :root[data-theme='dark'] .jtree .b { color: #c49bf0; }
+.jtree .leaf { padding-left: 1em; }
+.jtree .cnt { color: var(--mute); font-size: 11px; }
