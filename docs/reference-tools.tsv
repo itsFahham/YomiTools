@@ -1,0 +1,548 @@
+images	photo-editor	Images Featured Photo Editor Crop, adjust, filter, annotate and layer photos
+images	screenshot-studio	Images Featured Screenshot Studio Frame screenshots with backgrounds, shadows and annotations
+images	image-compress	Images Featured 4.2MB → 980K Image Compressor Make images smaller with a live quality preview
+images	image-convert	Image Converter Convert between PNG, JPEG, WebP and AVIF
+images	images-to-pdf	Images to PDF Combine images into a single PDF
+images	image-resize	Image Resizer Resize by pixels or percentage with aspect lock
+images	pdf-to-images	PDF to Images Render pages to PNG or JPEG at any DPI
+images	remove-metadata	Remove Metadata Strip EXIF and GPS data without re-encoding
+images	image-crop	Image Image Cropper Crop to any aspect ratio, then export
+images	image-rotate	Image Image Rotator Rotate, flip and straighten images
+images	image-metadata	Image Image Metadata Inspect EXIF, camera, GPS and dimensions
+images	image-optimizer	Image Image Optimizer One-click WebP optimization for the web
+images	batch-resize	Image Batch Resize Resize dozens of images at once
+images	batch-convert	Image Batch Converter Convert many images to one format
+images	batch-compress	Image Batch Compressor Compress a whole folder of images
+images	image-redact	Image Blur & Redact Hide faces, names and numbers before sharing
+images	image-pixelate	Image Pixelate Pixelate selected areas of an image
+images	image-split	Image Image Splitter Cut an image into a grid of tiles
+images	image-combine	Image Image Combiner Join images side by side or stacked
+images	contact-sheet	Image Contact Sheet Lay out many images in a captioned grid
+images	color-extractor	Image Color Extractor Pull the dominant colors out of an image
+images	image-palette	Image Palette from Image Turn a photo into a CSS-ready palette
+images	image-dimensions	Image Image Dimensions Width, height, aspect ratio and megapixels
+images	image-compare	Image Image Compare Compare two images with a slider or difference view
+images	image-watermark	Image Image Watermark Stamp text across one or many images
+images	image-filters	Image Image Filters Apply film looks like Noir, Warm and Matte
+images	image-effects	Image Image Effects 21 effects: duotone, halftone, sketch, emboss, edges, posterize and more
+images	grayscale-image	Image Grayscale Image Convert a photo to black and white
+images	sepia-filter	Image Sepia Filter Warm vintage brown tones
+images	invert-image	Image Invert Colors Negative of an image
+images	duotone-generator	Image Duotone Effect Map shadows and highlights to two colors
+images	posterize-image	Image Posterize Image Reduce to a few color levels
+images	threshold-image	Image Black & White Threshold Pure black and white, adjustable cutoff
+images	emboss-image	Image Emboss Effect Raised relief look
+images	edge-detection	Image Edge Detection Sobel edges: outlines of an image
+images	photo-to-sketch	Image Photo to Pencil Sketch Turn a photo into a pencil drawing
+images	halftone-generator	Image Halftone Generator Comic-style dot screens
+images	pixel-art-maker	Image Pixelate Image Blocky pixel-art look for the whole image
+images	colorize-image	Image Colorize Image Tint a whole image with one color
+images	vignette-effect	Image Vignette Darken the edges to focus attention
+images	film-grain	Image Film Grain Add analog grain and noise
+images	blur-image	Image Blur Image Blur a whole image (for backgrounds)
+images	sharpen-image	Image Sharpen Image Crisper detail
+images	gamma-correction	Image Gamma Correction Brighten or darken midtones
+images	hue-shift	Image Hue Shift Rotate every color around the color wheel
+images	solarize-image	Image Solarize Partially inverted, surreal tones
+images	image-color-blindness	Image Color Blindness Check (Image) Preview a screenshot or chart under four types of color blindness
+images	image-viewer	Image Image Viewer Zoom, pan and flip through images with the keyboard
+images	image-transform	Image Rotate, Flip & Crop (Batch) Rotate, flip, crop to a ratio and frame, one image or hundreds
+images	image-flip	Image Image Flipper Mirror an image horizontally or vertically
+images	batch-rotate	Image Batch Rotate Rotate or flip many images at once
+images	batch-crop	Image Batch Crop to Ratio Crop many images to 1:1, 4:5, 16:9 and more
+images	image-border	Image Add Border & Frame Borders, padding, shadows and a background around photos
+images	rounded-corners	Image Rounded Corners Round the corners of any image (transparent PNG)
+images	circle-crop	Image Circle Crop Crop to a circle, for avatars and profile photos
+images	screenshot-stitch-vertical	Image Stitch Screenshots (Vertical) Combine screenshots into one long image
+images	screenshot-stitch-horizontal	Image Stitch Images (Side by Side) Join images left to right
+images	browser-mockup	Image Browser Mockup Put a screenshot in a browser window
+images	macos-window-frame	Image macOS Window Frame Screenshot in a macOS window with traffic lights
+images	windows-window-frame	Image Windows Window Frame Screenshot in a Windows-style title bar
+images	phone-mockup	Image Phone Mockup Screenshot inside a modern phone frame
+images	laptop-mockup	Image Laptop Mockup Screenshot on a laptop screen
+images	jpg-to-png	Image JPG to PNG Convert JPG images to PNG, one or many
+images	png-to-jpg	Image PNG to JPG Convert PNG images to JPG, one or many
+images	jpg-to-webp	Image JPG to WebP Convert JPG images to WebP, one or many
+images	png-to-webp	Image PNG to WebP Convert PNG images to WebP, one or many
+images	webp-to-jpg	Image WebP to JPG Convert WebP images to JPG, one or many
+images	webp-to-png	Image WebP to PNG Convert WebP images to PNG, one or many
+images	avif-to-jpg	Image AVIF to JPG Convert AVIF images to JPG, one or many
+images	avif-to-png	Image AVIF to PNG Convert AVIF images to PNG, one or many
+images	bmp-to-png	Image BMP to PNG Convert BMP images to PNG, one or many
+images	gif-to-png	Image GIF to PNG Convert GIF images to PNG, one or many
+images	gif-maker	Image GIF Maker Animated GIFs from a sequence of images
+images	favicon-generator	Image · SVG Favicon Generator favicon.ico, PNG favicons, Apple touch and PWA icons from a logo or letter
+images	text-favicon	Letter / Emoji Favicon A favicon from a letter, initials or an emoji
+images	image-to-ico	Image · SVG Image to ICO Convert PNG, JPG or SVG to a multi-size .ico file
+images	app-icon-generator	Image · SVG App Icon Generator Every iOS and Android launcher icon size from one image
+images	remove-background	Image Remove Solid Background Make plain or white backgrounds transparent, logos, products, signatures
+images	remove-white-background	Image Remove White Background Turn white pixels transparent, including inside letters
+images	signature-extractor	Image Signature Extractor Lift a handwritten signature off paper as a transparent PNG
+images	green-screen-remover	Image Green Screen Remover Chroma-key green or blue backgrounds with spill suppression
+images	meme-generator	Image Meme Generator Classic top and bottom text on any image
+images	add-caption	Image Add Caption to Image A clean caption bar above or below an image
+images	add-text-to-image	Image Add Text to Image Place text with outline, font and position on a photo
+images	image-to-ascii	Image Image to ASCII Art Text art from an image, plain, Unicode blocks or coloured HTML
+images	sprite-sheet-generator	Image Sprite Sheet Generator Pack icons or frames into one PNG with CSS and JSON
+images	placeholder-image	Placeholder Image Generator Dummy images of any size as PNG, JPG, WebP or SVG
+images	image-to-base64	Image Image to Base64 Encode an image as a Base64 data URI for HTML or CSS
+images	batch-images	Image Batch Image Processor Resize, convert and compress many images to a ZIP
+images	pdf-images	PDF Extract PDF Images Save the images embedded inside a PDF
+images	svg-to-png	SVG SVG to PNG Rasterize SVG at any size
+images	color-blindness-simulator	Image Color Blindness Simulator See images and palettes as people with color vision deficiencies do
+images	background-generator	Background Generator Wallpapers: mesh, gradients, noise and patterns at any size
+images	mesh-gradient-generator	Mesh Gradient Generator Soft, blended multi-color gradients
+images	pattern-generator	Pattern Generator Dots, grids, stripes, waves, checks and geometric patterns
+images	noise-texture-generator	Noise Texture Generator Grainy textures as PNG
+images	css-pattern-generator	CSS Pattern Generator Patterns you can copy as pure CSS backgrounds
+images	gif-frames	Image GIF Frame Extractor Split an animated GIF into individual frames
+images	webcam-photo	Webcam Photo Take photos with your camera, with a countdown
+pdf	pdf-editor	PDF Featured SIGN HERE ✕ PDF Editor Add text, images and signatures, fill forms, organize pages and redact PDFs
+pdf	pdf-studio	PDF Featured 1 2 3 ↻ PDF Studio Organize, annotate, sign and watermark, all in one workspace
+pdf	pdf-compress	PDF Featured 12.4 MB ↓ 3.2 MB Compress PDF Reduce PDF file size locally
+pdf	pdf-unlock	Unlock PDF Remove a PDF’s password or printing/copying restrictions
+pdf	pdf-split	Split PDF Split by ranges, every page or every N pages
+pdf	pdf-redact	Redact PDF (secure) Black out text so it’s truly removed, search or draw, then flatten
+pdf	pdf-viewer	PDF PDF Viewer Fast, private PDF reading with zoom and search
+pdf	pdf-merge	PDF Merge PDF Combine multiple PDFs in any order
+pdf	pdf-extract	PDF Extract Pages Pick pages and save them as a new PDF
+pdf	pdf-delete-pages	PDF Delete Pages Remove unwanted pages
+pdf	pdf-reorder	PDF Reorder Pages Drag pages into a new order
+pdf	pdf-rotate	PDF Rotate Pages Turn individual pages or all of them
+pdf	pdf-duplicate	PDF Duplicate Pages Copy pages within a document
+pdf	pdf-reverse	PDF Reverse Pages Flip the page order
+pdf	pdf-organizer	PDF Page Organizer Visual page grid for any document
+pdf	pdf-annotate	PDF PDF Annotator Highlight, underline, draw and comment
+pdf	pdf-sign	PDF Sign PDF Draw or type a signature and place it
+pdf	pdf-to-text	PDF PDF to Text Extract the text layer from every page
+pdf	pdf-inspector	PDF PDF Metadata View and edit title, author and document info
+pdf	pdf-remove-metadata	PDF Remove PDF Metadata Strip author, software and XMP metadata
+pdf	pdf-size-analyzer	PDF PDF Size Analyzer See what makes a PDF large: images, fonts, pages
+pdf	pdf-watermark	PDF Add Watermark Stamp text diagonally across pages
+pdf	pdf-page-numbers	PDF Add Page Numbers Number pages with your choice of format and position
+pdf	pdf-screenshot	PDF PDF Screenshot Capture a region of a page as a crisp PNG
+pdf	pdf-delete-blank	PDF Remove Pages by Range Drop page ranges like 2-4, 9
+pdf	pdf-compare	PDF Compare PDFs Side-by-side, overlay, blink and difference views with per-page change scores
+pdf	pdf-header-footer	PDF PDF Header & Footer Add file name, dates and page numbers to the top and bottom
+pdf	pdf-add-date	PDF Add Date to PDF Stamp today’s (or any) date on every page
+pdf	pdf-bates	PDF Bates Numbering Sequential legal numbering like ACME-000001
+pdf	pdf-flatten	PDF Flatten PDF Form Turn filled-in form fields into fixed page content
+pdf	pdf-structure	PDF PDF Structure Inspector Version, pages, fonts, attachments, color spaces and annotations
+pdf	pdf-page-counter	PDF PDF Page Counter How many pages: plus paper sizes and orientation
+pdf	pdf-page-dimensions	PDF PDF Page Size & Orientation Exact size, paper name, rotation and boxes for every page
+pdf	pdf-version	PDF PDF Version Checker PDF version, encryption, tagging and fast web view
+pdf	pdf-fonts	PDF PDF Font Inspector Which fonts are used, embedded or substituted
+pdf	pdf-attachments	PDF PDF Attachment Extractor List and save files embedded inside a PDF
+pdf	pdf-color-space	PDF PDF Color Space Inspector Image color spaces (RGB, CMYK, gray) and annotation types
+pdf	text-to-pdf	Text Text to PDF Turn plain text into a clean, paginated PDF
+pdf	markdown-to-pdf	Markdown Markdown to PDF Print Markdown as a styled PDF (any language)
+pdf	docx-to-pdf	Word to PDF Convert Word documents (DOCX) to PDF with selectable text
+pdf	pptx-to-pdf	PowerPoint to PDF Convert PowerPoint slides (PPTX) to a PDF, one slide per page
+pdf	html-to-pdf	HTML HTML to PDF Print sanitized HTML as a PDF via your browser
+pdf	pdf-word-counter	PDF PDF Word Counter Words, characters, reading time and per-page counts
+pdf	pdf-to-html	PDF PDF to HTML Convert the text layer into simple semantic HTML
+pdf	pdf-presentation	PDF PDF Presentation Mode Full-screen slides with keyboard navigation
+pdf	pdf-to-webp	PDF PDF to WebP Render pages as WebP images (where the browser supports it)
+pdf	pdf-to-jpg	PDF PDF to JPG Render pages as JPEG images
+pdf	pdf-to-png	PDF PDF to PNG Render pages as lossless PNG images
+pdf	pdf-extract-odd-even	PDF Extract Odd or Even Pages Split out odd or even pages (e.g. for duplex scans)
+pdf	pdf-protect	PDF Protect PDF Encrypt a PDF with a password (AES-256)
+pdf	pdf-change-password	PDF Change PDF Password Replace the password or permissions of a protected PDF
+pdf	pdf-restrict	PDF Restrict PDF Permissions Block copying, editing or printing without an open password
+pdf	pdf-n-up	PDF N-up PDF (Pages per Sheet) Put 2, 4, 6, 9 or 16 pages on each sheet to save paper
+pdf	pdf-booklet	PDF PDF Booklet Maker Impose pages for printing and folding into a booklet
+pdf	pdf-crop	PDF Crop PDF Trim page margins, with automatic white-space detection
+pdf	pdf-resize	PDF Resize PDF Pages Scale pages to A4, Letter, A3, A5 or Legal
+pdf	pdf-margins	PDF Add Margins to PDF Add white space around pages for binding or notes
+pdf	pdf-interleave	PDF Merge Front & Back Scans Interleave two PDFs: front 1, back 1, front 2…
+pdf	latex-editor	LaTeX Editor Write LaTeX and compile real PDFs in your browser with TeX Live
+data	csv-studio	Data Featured id name city qty 1 Ada Paris 12 2 Lin Oslo 8 3 Mo Rome 21 CSV Studio Explore, profile, clean, chart and export tabular data
+data	json-studio	Data Featured { "tool": "json", "local": true } JSON Studio Format, validate, explore and convert JSON
+data	json-formatter	JSON Formatter Beautify or minify JSON with your indentation
+data	mock-data-generator	Mock Data Generator Synthetic users, orders and more, JSON, CSV, SQL or TypeScript
+data	csv-analyzer	CSV CSV Analyzer Column types, statistics, distributions and outliers
+data	csv-cleaner	CSV CSV Cleaner Trim, dedupe, rename, split and convert columns
+data	csv-chart	CSV CSV Charts Bar, line, histogram, scatter and pie charts
+data	csv-duplicates	CSV Duplicate Row Finder Count and remove exact duplicate rows
+data	csv-missing	CSV Missing Value Analyzer Find empty cells per column at a glance
+data	csv-split-column	CSV Column Splitter Split one column into several by a delimiter
+data	csv-merge-columns	CSV Column Merger Join columns into one with a separator
+data	csv-sort-filter	CSV Sort & Filter Data Sort by any column and filter rows instantly
+data	csv-to-json	CSV CSV to JSON Turn CSV rows into a JSON array of objects
+data	json-to-csv	JSON JSON to CSV Flatten JSON arrays into a spreadsheet
+data	json-validator	JSON JSON Validator Find syntax errors with exact line and column
+data	json-viewer	JSON JSON Viewer Collapsible tree view for large documents
+data	json-schema	JSON JSON Schema Generator Infer a JSON Schema from sample data
+data	json-diff	JSON JSON Diff Compare two JSON documents, key order ignored
+data	tsv-to-csv	CSV · Text TSV to CSV Tab-separated to comma-separated, with correct quoting
+data	csv-to-tsv	CSV CSV to TSV Comma-separated to tab-separated
+data	csv-delimiter-converter	CSV CSV Delimiter Converter Switch between comma, semicolon, tab and pipe
+data	csv-validator	CSV CSV Validator Find ragged rows, duplicate headers and parse errors
+data	csv-formatter	CSV CSV Formatter Normalize quoting, trim cells and fix line endings
+data	statistics-calculator	Text Statistics Calculator Mean, median, mode, standard deviation, percentiles and outliers
+data	standard-deviation	Standard Deviation Calculator Sample and population standard deviation and variance
+data	percentile-calculator	Percentile Calculator Quartiles, IQR and P10–P99
+data	yaml-json	YAML · JSON YAML ⇄ JSON Convert between YAML and JSON both ways
+data	json-minifier	JSON JSON Minifier Remove whitespace and see the size saved
+data	json-sort-keys	JSON JSON Sort Keys Alphabetize keys at every level
+data	json-flatten	JSON JSON Flatten Nested objects to dot-path keys
+data	json-unflatten	JSON JSON Unflatten Dot-path keys back to nested JSON
+data	json-escape	JSON JSON Escape Turn text into a JSON string literal
+data	json-unescape	JSON JSON Unescape Turn a JSON string literal back into text
+data	json-path	JSON JSONPath Tester Query JSON with $.store.book[*].title and filters
+data	json-to-typescript	JSON JSON to TypeScript Generate interfaces from a JSON sample
+data	csv-to-sql	CSV CSV to SQL INSERT INSERT statements (and CREATE TABLE) from CSV
+data	json-to-sql	JSON JSON to SQL INSERT INSERT statements from an array of JSON objects
+data	mock-csv	Mock CSV Generator Synthetic CSV datasets from a schema
+developer	regex-tester	Developer Featured /\d{4}-\d{2}/g due 2025-03 or 2025-04 Regex Tester Live matching, capture groups and replace
+developer	diff-checker	Developer Featured − color: red; + color: ink; margin: 0; Diff Checker Compare text, JSON or code side by side
+developer	jwt-decoder	Developer Featured JWT Decoder Decode header and claims, verify HMAC signatures
+developer	color-tools	Color Picker Pick and convert HEX, RGB, HSL, HSV and OKLCH
+developer	uuid-generator	UUID Generator Generate UUID v4 and time-ordered v7 IDs
+developer	url-cleaner	URL Cleaner Strip utm_, fbclid, gclid and other tracking from links
+developer	timestamp-converter	Timestamp Converter Unix time, ISO 8601 and time zones
+developer	base64	Base64 Encoder Encode text or files as Base64 and data URLs
+developer	contrast-checker	Contrast Checker WCAG 2 contrast ratio for text and UI
+developer	regex-library	Regex Patterns Ready-made patterns for emails, URLs, dates and more
+developer	base64-decode	Text Base64 Decoder Decode Base64 back to text or a file
+developer	url-encoder	Text URL Encoder Percent-encode text and parse query strings
+developer	url-decoder	Text URL Decoder Decode percent-encoded URLs and parameters
+developer	html-entities	Text · HTML HTML Encoder Escape text as HTML entities
+developer	html-decode	Text · HTML HTML Decoder Turn &amp; and &#x27; back into characters
+developer	hash-generator	Hash Generator SHA-1, SHA-256, SHA-384, SHA-512 and HMAC
+developer	nanoid-generator	Nano ID Generator Short, URL-safe random IDs with custom alphabets
+developer	sql-formatter	SQL SQL Formatter Format and highlight SQL for many dialects
+developer	sql-minifier	SQL SQL Minifier Collapse SQL onto a single line
+developer	yaml-formatter	YAML YAML Formatter Validate and format YAML, convert to JSON
+developer	xml-formatter	XML XML Formatter Pretty-print, minify and validate XML
+developer	xml-validator	XML XML Validator Check that XML is well-formed
+developer	cron-helper	Cron Expression Helper Explain cron schedules and preview next runs
+developer	http-status	HTTP Status Codes Every status code with meaning and usage
+developer	mime-lookup	MIME Type Lookup Find the MIME type for an extension, or the reverse
+developer	user-agent	User-Agent Inspector Parse browser, engine, OS and device from a UA string
+developer	browser-info	Browser Info Screen, features and capabilities of this browser
+developer	keyboard-tester	Keyboard Inspector See key, code and modifiers for any keypress, plus app shortcuts
+developer	hex-encoder	Text Hex Encoder Text to hexadecimal UTF-8 bytes
+developer	hex-decoder	Text Hex Decoder Hexadecimal bytes back to text
+developer	binary-converter	Text Text ⇄ Binary Text to 8-bit binary and back
+developer	ascii-converter	Text Text ⇄ ASCII Codes Characters to decimal byte values and back
+developer	octal-converter	Text Text ⇄ Octal Characters to octal byte values
+developer	unicode-converter	Text Unicode Escape Converter Text ⇄ \u escapes, code points and back
+developer	code-point-converter	Text Text ⇄ Unicode Code Points U+0041 notation for every character
+developer	base32-encoder	Text Base32 Encode / Decode RFC 4648 Base32 (used by TOTP secrets)
+developer	rot13	Text ROT13 The classic letter-rotation cipher
+developer	morse-code	Text Morse Code Translator Text ⇄ Morse code
+developer	unicode-inspector	Text Unicode Character Inspector Code point, UTF-8/16 bytes and type of every character
+developer	url-parser	Text URL Parser Break a URL into protocol, host, path, query and fragment
+developer	utm-cleaner	UTM Cleaner Remove UTM campaign parameters from a link
+developer	query-string-builder	Query String Builder Build properly encoded ?key=value strings
+developer	query-string-parser	Query String Parser See every parameter in a URL, decoded
+developer	utm-builder	UTM Link Builder Campaign URLs with utm_source, medium and campaign
+developer	http-client	HTTP Client Send GET, POST, PUT, PATCH and DELETE requests from your browser
+developer	curl-converter	cURL Converter Turn a cURL command into fetch, Axios, Python, Go or PHP
+developer	curl-generator	cURL Generator Build a cURL command from a request form
+developer	fetch-generator	fetch() Code Generator JavaScript fetch code for any request
+developer	axios-generator	Axios Code Generator Axios request code for any request
+developer	httpie-generator	HTTPie Command Generator HTTPie commands for any request
+developer	http-headers-reference	HTTP Headers Reference What every common request and response header does
+developer	git-commands	Git Command Reference Everyday git commands, with undo recipes
+developer	ascii-table	ASCII Table All 128 ASCII characters with decimal, hex, octal and binary
+developer	gitignore-generator	Gitignore Generator Combine templates for Node, Python, Go, Rust, Next.js, IDEs and OSes
+developer	conventional-commit	Conventional Commit Builder Well-formed commit messages with type, scope and breaking changes
+developer	git-branch-name	Git Branch Name Generator Clean branch names from a ticket and description
+developer	semver-calculator	SemVer Calculator Parse, compare and bump versions; check npm ranges
+developer	semver-parser	SemVer Parser Major, minor, patch, pre-release and build parts
+developer	github-url-parser	GitHub URL Parser Owner, repo, branch and path, plus raw, clone and ZIP links
+developer	sql-insert-generator	SQL INSERT Generator Batch INSERTs for PostgreSQL, MySQL, SQLite and SQL Server
+developer	sql-in-clause	SQL IN Clause Generator Turn a list of values into IN (…)
+developer	mock-json	Mock JSON Generator Synthetic JSON records from a schema
+developer	html-formatter	HTML HTML Formatter Beautify HTML with consistent indentation
+developer	html-minifier	HTML HTML Minifier Remove whitespace and comments from HTML
+developer	css-formatter	CSS Formatter Beautify CSS rules and media queries
+developer	css-minifier	CSS Minifier Smaller CSS with strings and comments handled safely
+developer	html-playground	HTML / CSS / JS Playground Write code and see it run in a locked-down sandbox
+developer	css-playground	CSS Playground Try CSS against live HTML
+developer	javascript-playground	JavaScript Playground Run JavaScript with a console, no network access
+developer	regex-escape	Regex Escape Escape special characters so text matches literally
+developer	regex-splitter	Regex Splitter Split text on a regular expression
+developer	regex-match-extractor	Regex Match Extractor Pull every match or capture group into a list
+developer	jwt-generator	JWT Generator / Signer Sign JWTs with HS256, RS256, PS256, ES256 or EdDSA
+developer	subnet-calculator	Subnet / CIDR Calculator Network, broadcast, host range and mask for any IPv4 CIDR
+developer	cidr-splitter	Subnet Splitter Divide a network into equal smaller subnets
+developer	ip-range-to-cidr	IP Range to CIDR The smallest set of CIDR blocks covering a range
+developer	ipv6-calculator	IPv6 Calculator Compress, expand and analyse IPv6 addresses and prefixes
+developer	ip-converter	IP Address Converter IPv4 as integer, hex, binary and IPv4-mapped IPv6
+developer	chmod-calculator	chmod Calculator Unix permissions: checkboxes, octal, symbolic and umask
+developer	code-to-image	Text Code to Image Beautiful highlighted code screenshots for slides and posts
+developer	unix-timestamp	Unix Timestamp Current epoch time and conversions
+developer	camel-case	Text camelCase Convert text to camelCase
+developer	pascal-case	Text PascalCase Convert text to PascalCase
+developer	snake-case	Text snake_case Convert text to snake_case
+developer	kebab-case	Text kebab-case Convert text to kebab-case
+developer	slug-generator	Text Slug Generator Turn titles into clean URL slugs
+developer	whitespace-visualizer	Text Whitespace Visualizer Reveal tabs, NBSPs and invisible characters
+developer	constant-case	Text CONSTANT_CASE Convert text to CONSTANT_CASE
+developer	dot-case	Text dot.case Convert text to dot.case
+developer	path-case	Text path/case Convert text to path/case
+developer	lowercase	Text lowercase Convert text to lowercase
+developer	uppercase	Text UPPERCASE Convert text to UPPERCASE
+developer	title-case	Text Title Case Convert text to Title Case
+developer	sentence-case	Text Sentence case Convert text to Sentence case
+developer	clamp-generator	CSS clamp() Generator Fluid font sizes and spacing between two viewport widths
+developer	hex-viewer	Hex Viewer Raw bytes of any file in hex and ASCII, with search and an inspector
+developer	px-to-rem	px ⇄ rem / em Converter Pixels to rem and em (and back) for any root size
+developer	viewport-calculator	Viewport Unit Calculator vw, vh, vmin and vmax to pixels
+developer	grid-calculator	8px Grid Calculator Snap sizes to an 8-point (or any) grid
+developer	golden-ratio	Golden Ratio Calculator Split a size by φ and build a golden type scale
+developer	number-base-converter	Number Base Converter Binary, octal, decimal, hex and any base 2–36, any size
+developer	random-string	Random String Generator Random strings from any character set
+developer	secret-generator	Secret Key Generator 256-bit keys as hex, Base64 or Base64URL
+developer	file-hash	File Hash / Checksum SHA-256, SHA-384, SHA-512 and SHA-1 of any file, verify downloads
+developer	totp-generator	2FA Code Generator (TOTP) Live authenticator codes from a secret or otpauth:// link, plus setup QR codes
+developer	key-pair-generator	Key Pair Generator Ed25519, RSA and ECDSA keys as OpenSSH, PEM and JWK
+developer	ssh-key-generator	SSH Key Generator id_ed25519 / id_rsa key pairs ready for ~/.ssh and GitHub
+developer	rsa-key-generator	RSA Key Generator 2048–4096-bit RSA keys in PEM (SPKI / PKCS#8)
+developer	og-image-maker	Image Open Graph Image (1200×630) Link-preview images for websites and blogs
+text	markdown-editor	Text Featured # Title **bold** _it_ → Title bold it Markdown Editor Write Markdown with a live, sanitized preview
+text	text-cleaner	Text Featured Text Cleaner Trim, dedupe, sort and clean up messy text
+text	word-counter	Word Counter Count words as you type or paste
+text	case-converter	Case Converter UPPER, lower, Title, Sentence and code cases
+text	markdown-preview	Markdown Markdown Preview Render a Markdown file full-width
+text	text-analyzer	Text · Markdown Text Analyzer Words, sentences, paragraphs, reading time
+text	character-counter	Text Character Counter Characters with and without spaces, bytes
+text	reading-time	Text Reading Time Estimate reading and speaking time
+text	remove-duplicate-lines	Text Remove Duplicate Lines Keep the first of every repeated line
+text	sort-lines	Text Sort Lines Alphabetical, natural or by length
+text	reverse-lines	Text Reverse Lines Flip the order of lines
+text	remove-empty-lines	Text Remove Empty Lines Delete blank lines
+text	extract-urls	Text Extract URLs Pull every link out of text
+text	extract-emails	Text Extract Emails Find every email address
+text	extract-hashtags	Text Extract Hashtags Collect #hashtags from posts
+text	extract-mentions	Text Extract Mentions Collect @mentions from posts
+text	lorem-ipsum	Lorem Ipsum Placeholder paragraphs, sentences or words
+text	text-diff	Text Text Diff Compare two versions of any text
+text	find-replace	Text Find & Replace Replace text with plain or regex search
+text	line-numbers	Text Line Numbers Add or remove line numbers
+text	markdown-to-html	Markdown Markdown to HTML Convert Markdown to clean, sanitized HTML
+text	html-to-markdown	HTML HTML to Markdown Convert HTML (sanitized first) into Markdown
+text	markdown-toc	Markdown Markdown TOC Generator Table of contents with GitHub-style anchors
+text	markdown-link-extractor	Markdown Markdown Link Extractor Every link, image and reference in a Markdown file
+text	markdown-formatter	Markdown Markdown Formatter Consistent headings, bullets and spacing
+text	duplicate-word-finder	Text Duplicate Word Finder Overused words and accidental doubles like “the the”
+text	repeated-phrase-finder	Text Repeated Phrase Finder Phrases you used more than once
+text	shuffle-lines	Text Shuffle Lines Randomize the order of lines
+text	trim-whitespace	Text Trim Whitespace Remove spaces at the start and end of every line
+text	remove-extra-spaces	Text Remove Extra Spaces Collapse runs of spaces into one
+text	strip-html-tags	Text Strip HTML Tags Plain text from HTML markup
+text	smart-quotes	Text Smart Quotes to Straight Replace curly quotes and apostrophes with straight ones
+text	extract-numbers	Text Extract Numbers Pull every number out of text
+text	extract-phone-numbers	Text Extract Phone Numbers Find phone numbers in text
+text	sentence-counter	Text Sentence Counter Sentences, average length and readability
+text	paragraph-counter	Text Paragraph Counter How many paragraphs, words per paragraph
+text	line-counter	Text Line Counter Lines, blank lines and the longest line
+text	markdown-diff	Markdown · Text Markdown Diff Compare two Markdown documents line by line
+text	fancy-text-generator	Text Fancy Text Generator 30 Unicode styles: bold, script, bubbles, upside-down, that paste anywhere
+text	bold-text-generator	Bold Text Generator 𝐁𝐨𝐥𝐝 Unicode text for posts and bios
+text	italic-text-generator	Italic Text Generator 𝘐𝘵𝘢𝘭𝘪𝘤 Unicode text that pastes anywhere
+text	cursive-text-generator	Cursive Text Generator 𝒮𝒸𝓇𝒾𝓅𝓉 and cursive Unicode letters
+text	strikethrough-text	Strikethrough Text S̶t̶r̶i̶k̶e̶ through text with combining marks
+text	upside-down-text	Upside Down Text Flip text upside down (ʇxǝʇ uʍop ǝpısdn)
+text	small-caps-text	Small Caps Text sᴍᴀʟʟ ᴄᴀᴘs Unicode text
+text	bubble-text	Bubble Text Ⓒⓘⓡⓒⓛⓔⓓ and squared letters
+text	fancy-to-plain-text	Text Fancy Text to Plain Text Turn Unicode-styled text back into normal letters
+text	text-redactor	Text Text Redactor Black out emails, phone numbers, cards and names
+text	encrypt-text	Text Encrypt Text Turn a message into password-protected Base64
+text	decrypt-text	Text Decrypt Text Read a message encrypted with Encrypt Text
+design	gradient-generator	Design Featured Gradient Generator Linear, radial and conic CSS gradients
+design	svg-tools	Design Featured SVG Viewer Preview and inspect SVG safely
+design	palette-generator	Palette Generator Harmonies, shades, tints and full scales
+design	css-shadow	Shadow Generator Layered CSS box-shadows with live preview
+design	border-radius	Border Radius Per-corner border-radius CSS
+design	type-scale	Type Scale Modular typographic scale as CSS
+design	font-pairing	Font Pairing Try heading and body font combinations
+design	font-inspector	Font Font Preview Preview local font files and type specimens
+design	svg-optimizer	SVG SVG Optimizer Minify SVG and strip editor metadata
+design	svg-inspector	SVG SVG Inspector viewBox, dimensions, elements and safety report
+design	spacing-calculator	Spacing Calculator px ⇄ rem and spacing scales as CSS tokens
+design	text-shadow-generator	Text Shadow Generator Layered, 3D and neo-brutal text shadows
+design	glassmorphism-generator	Glassmorphism Generator Frosted-glass cards with backdrop blur
+design	neumorphism-generator	Neumorphism Generator Soft UI surfaces: flat, concave, convex, pressed
+design	neo-brutalism-generator	Neo-Brutalism Generator Thick borders, hard shadows and tactile states
+design	css-button-generator	CSS Button Generator Solid, outline, soft and neo-brutal buttons with hover states
+design	css-blob-generator	CSS Blob Generator Organic blob shapes with pure border-radius
+design	css-noise-generator	CSS Noise Generator Grain texture as a tiny inline SVG
+design	responsive-font-calculator	Responsive Font Calculator Font size that scales with the viewport, as clamp()
+design	aspect-ratio	Aspect Ratio Calculator Calculate and scale dimensions by ratio
+design	dpi-calculator	DPI & Print Size Pixels, inches and DPI for printing
+files	file-inspector	Files Featured 89 50 4E 47 0D 0A 1A 0A 00 00 00 0D 49 48 44 52 → PNG image File Inspector Type, signature, metadata and hex for any file
+files	zip-tool	Files Featured a.png b.pdf c.csv → ZIP ZIP Extractor Browse a ZIP and extract selected files
+files	zip-create	ZIP Creator Bundle files and folders into a ZIP
+files	file-type-detector	File Type Detector Identify a file by its contents, not its name
+files	file-size-analyzer	File Size Analyzer See what takes up space in a folder
+files	batch-rename	Batch Rename Rename many files with patterns, then download as ZIP
+files	duplicate-files	Duplicate File Finder Find identical files by content hash
+files	file-compare	File Compare Check whether two files are byte-for-byte identical
+files	folder-inspector	Folder Overview Count files by type across a dropped folder
+files	zip-browser	ZIP archive Archive Browser Look inside ZIP files without extracting
+files	encrypt-file	Encrypt File Lock any file with a password (AES-256-GCM)
+files	decrypt-file	Decrypt File Open a .enc file encrypted with Encrypt File
+utilities	scientific-calculator-pro	Utilities Featured 1,024 7 8 9 ÷ 4 5 6 × 1 2 3 = Scientific Calculator Pro Full scientific calculator: trig, logs, powers, roots, factorials, nCr, memory and history
+utilities	unit-converter	Utilities Featured 1 mi = 1.609 km Unit Converter Length, mass, temperature, data, speed and more
+utilities	compound-interest	Utilities Featured +7%/yr Compound Interest Growth with contributions, year by year
+utilities	length-converter	Length Converter Convert length units instantly
+utilities	weight-converter	Weight Converter Convert weight units instantly
+utilities	temperature-converter	Temperature Converter Convert temperature units instantly
+utilities	speed-converter	Speed Converter Convert speed units instantly
+utilities	area-converter	Area Converter Convert area units instantly
+utilities	volume-converter	Volume Converter Convert volume units instantly
+utilities	bytes-converter	Bytes Converter Convert bytes units instantly
+utilities	percentage-calculator	Percentage Calculator Percent of, what percent, change and difference
+utilities	percentage-change	Percentage Change Increase or decrease between two values
+utilities	ratio-calculator	Ratio Calculator Simplify ratios and solve a : b = c : x
+utilities	cagr-calculator	CAGR Calculator Compound annual growth rate between two values
+utilities	loan-calculator	Loan Calculator Monthly payment, total interest and amortization
+utilities	emi-calculator	EMI Calculator Equated monthly installment for any loan
+utilities	discount-calculator	Discount Calculator Sale price, savings and stacked discounts
+utilities	tip-calculator	Tip Calculator Tip and split the bill
+utilities	time-calculator	Time Calculator Add and subtract hours, minutes and seconds
+utilities	date-difference	Date Difference Days, weeks and business days between dates
+utilities	timezone-converter	Time Zone Converter Compare a moment across time zones
+utilities	resolution-calculator	Resolution Calculator Megapixels, aspect ratio and pixel density
+utilities	scientific-calculator	Scientific Calculator Trigonometry, logs, powers, factorials and history
+utilities	simple-interest	Simple Interest Interest on a principal without compounding
+utilities	sip-calculator	SIP Calculator Future value of a monthly investment plan
+utilities	inflation-calculator	Inflation Calculator Future cost and purchasing power over time
+utilities	savings-goal	Savings Goal Calculator How long until you reach a savings target
+utilities	rule-of-72	Rule of 72 Years for an investment to double
+utilities	unit-price	Unit Price Comparison Which pack is better value per gram, ml or piece
+utilities	vat-calculator	VAT / GST / Sales Tax Add or remove tax from a price
+utilities	average-calculator	Average Calculator Mean, sum and count of a list of numbers
+utilities	weighted-average	Weighted Average Average where each value has a weight
+utilities	prime-checker	Prime Number Checker Is it prime? Prime factorization and the next prime
+utilities	gcd-lcm	GCD & LCM Calculator Greatest common divisor and least common multiple
+utilities	factorial-calculator	Factorial Calculator Exact n! for large numbers
+utilities	exponent-calculator	Exponent & Root Calculator Powers and nth roots
+utilities	logarithm-calculator	Logarithm Calculator log in any base, ln and log₂
+utilities	modulo-calculator	Modulo Calculator Modulo vs. remainder, and the integer quotient
+utilities	quadratic-solver	Quadratic Equation Solver Real and complex roots of ax² + bx + c
+utilities	fraction-calculator	Fraction Calculator Add, subtract, multiply and divide fractions
+utilities	split-bill	Split Bill Calculator Split a bill and tip between people
+utilities	proportion-calculator	Proportion Calculator Solve a : b = c : x and simplify ratios
+utilities	mortgage-calculator	Mortgage Calculator Monthly payment, total interest and amortization
+utilities	world-clock	World Clock Current time across cities and time zones
+utilities	qr-generator	QR Code Generator Links, text, Wi-Fi, contacts and more, PNG or SVG
+utilities	wifi-qr	Wi-Fi QR Code Let guests join your Wi-Fi by scanning
+utilities	vcard-qr	Contact QR Code (vCard) A scannable business card
+utilities	qr-scanner	Image QR Code Scanner Read QR codes from images, screenshots or your camera
+utilities	barcode-generator	Barcode Generator Code 128, EAN-13, UPC-A, EAN-8 and Code 39
+utilities	ean-barcode	EAN-13 Barcode Retail product barcodes with automatic check digit
+utilities	upc-barcode	UPC-A Barcode US/Canada retail barcodes
+utilities	week-number	Week Number ISO week number, day of year and week date ranges
+utilities	iso-8601-formatter	ISO 8601 Formatter A date in ISO 8601, RFC 2822, Unix and more
+utilities	relative-time	Relative Time “3 days ago” or “in 2 hours” for any date
+utilities	countdown-timer	Countdown Live countdown to (or time since) any date
+utilities	duration-calculator	Duration Calculator Add durations like 1h 30m + 2:20:00, convert to ISO 8601
+utilities	working-days	Working Days Calculator Business days between dates, skipping weekends and holidays
+utilities	add-days	Add / Subtract Days The date N days before or after another
+utilities	random-number	Random Number Generator Secure random numbers in any range, unique or sorted
+utilities	random-color	Random Color Generator Random colors with HEX, RGB and HSL
+utilities	random-name	Random Name Generator Made-up names and usernames for testing
+utilities	random-picker	Random Picker Pick winners or shuffle a list fairly
+utilities	dice-roller	Dice Roller & Coin Flip Roll any dice (d4–d100) or flip a coin
+utilities	roman-numerals	Roman Numeral Converter Numbers to Roman numerals and back (1–3999)
+utilities	number-to-words	Number to Words Write any number out in English words
+utilities	amount-in-words	Amount in Words (Cheque Writer) Money amounts written out for cheques and invoices
+utilities	stopwatch	Stopwatch Precise stopwatch with lap times
+utilities	timer	Countdown Timer Minutes-and-seconds timer with an alarm
+utilities	pomodoro-timer	Pomodoro Timer Focus and break rounds (25/5/15) with sound
+utilities	bmi-calculator	BMI Calculator Body mass index and the healthy weight range for your height
+utilities	calorie-calculator	Calorie Calculator (TDEE) Daily calories to maintain, lose or gain weight
+utilities	age-calculator	Age Calculator Exact age in years, months and days, and the next birthday
+utilities	fuel-cost-calculator	Fuel Cost Calculator Trip fuel cost from distance, economy and price
+utilities	electricity-cost-calculator	Electricity Cost Calculator Running cost of a device per day, month and year
+utilities	pace-calculator	Running Pace Calculator Pace, speed and race-time predictions
+utilities	tone-generator	Tone Generator Sine, square, saw and triangle tones at any frequency
+utilities	noise-generator	White / Pink / Brown Noise Noise for focus, sleep or acoustic testing
+utilities	metronome	Metronome Accurate clicks with accents, 30–260 BPM
+utilities	salary-calculator	Hourly ↔ Annual Salary Convert between hourly, weekly, monthly and yearly pay
+utilities	roi-calculator	ROI Calculator Return on investment, with annualized return
+utilities	freelance-rate-calculator	Freelance Rate Calculator Hourly and day rate from your income goal, costs and tax
+business	invoice-generator	Business Featured INVOICE #001 $3,480 Invoice Generator Professional invoices with line items, tax and discounts, saved as PDF
+business	receipt-generator	Business Featured RECEIPT Coffee 4.50 Bagel 3.20 Tax 0.62 PAID 8.32 Receipt Generator Payment receipts as printable PDFs
+business	quote-generator	Business Featured QUOTE $12,900 VALID 30 DAYS Quote / Estimate Generator Price quotes with validity dates
+business	bill-generator	Simple Bill Generator A quick bill for a customer
+business	expense-report	Expense Report Itemized expenses for reimbursement
+business	packing-slip	Packing Slip Shipment contents without prices
+business	profit-margin	Profit Margin Calculator Margin, markup and profit from cost and price
+business	markup-calculator	Markup Calculator Selling price from cost and markup
+business	break-even-calculator	Break-even Calculator Units and revenue needed to cover costs
+business	revenue-calculator	Revenue Calculator Revenue now and projected with monthly growth
+business	commission-calculator	Commission Calculator Sales commission and total earnings
+business	roas-calculator	ROAS Calculator Return on ad spend
+business	conversion-rate	Conversion Rate Calculator Conversions as a share of visitors
+business	ctr-calculator	CTR Calculator Click-through rate from impressions and clicks
+business	cpm-calculator	CPM Calculator Cost per thousand impressions
+business	cpc-calculator	CPC Calculator Cost per click
+business	invoice-hours	Timesheet to Invoice Turn hours × rate into an invoice
+business	purchase-order	Purchase Order Generator Purchase orders to send to suppliers
+business	proforma-invoice	Proforma Invoice A preliminary invoice for quotes and customs
+business	credit-note	Credit Note Credit notes for refunds and invoice corrections
+social	social-image-maker	Social Featured 1:1 9:16 16:9 Social Image Maker Post images for every platform, photo, background, headline
+social	social-character-counter	Social Featured 1,248 words · 5 min read Social Character Counter Live limits for X, Instagram, LinkedIn, TikTok, YouTube, SEO and SMS
+social	caption-formatter	Social Featured Caption Formatter Instagram-safe line breaks and tidy hashtags
+social	social-image-resizer	Image Social Image Resizer Fit a photo to any platform size with safe areas
+social	instagram-post-image	Image Instagram Post (1080×1080) Square posts
+social	instagram-story-image	Image Instagram Story (1080×1920) Stories and Reels covers with safe areas
+social	x-post-image	Image X / Twitter Post Image (1600×900) In-feed images that don’t get cropped
+social	x-header-image	Image X / Twitter Header (1500×500) Profile header with avatar overlap guide
+social	linkedin-post-image	Image LinkedIn Post (1200×627) Feed images and article covers
+social	linkedin-banner-image	Image LinkedIn Banner (1584×396) Profile background banner
+social	youtube-thumbnail-image	Image YouTube Thumbnail (1280×720) Bold thumbnails with big readable text
+social	youtube-banner-image	Image YouTube Banner (2560×1440) Channel art with the TV/desktop/mobile safe area
+social	profile-picture-maker	Image Profile Picture Maker Square or round avatars from any photo
+social	line-break-formatter	Line Break Formatter Keep blank lines in Instagram and LinkedIn posts
+social	hashtag-formatter	Hashtag Formatter Turn words into clean, unique #CamelCase hashtags
+social	thread-splitter	Text Thread Splitter Split long text into numbered posts for X, Threads, Bluesky or Mastodon
+security	password-generator	Security Featured k#9Qv!r2Lm@x Password Generator Strong random passwords with entropy estimate
+security	passphrase-generator	Passphrase Generator Memorable multi-word passphrases
+security	exif-viewer	Image EXIF Viewer See exactly what your photos reveal
+security	exif-remover	Image EXIF Remover Remove location and camera data from photos
+security	jwt-inspect	Token Inspector Check a JWT’s claims and expiry before using it
+security	random-hex	Random Hex Generator Secure random hexadecimal strings
+security	random-base64	Random Base64 / Key Generator Secure random bytes as hex, Base64 and Base64URL
+security	pin-generator	PIN Generator Random numeric PINs
+media	audio-inspector	Media Featured Audio Inspector Format, duration, sample rate, tags and waveform
+media	audio-trimmer	Media Featured Audio Trimmer Cut a section of audio and save it as WAV
+media	video-frames	Media Featured Video Frame Extractor Save frames at any time or interval as images
+media	video-trim	Trim Video Cut a clip out of a video and save it (re-encoded in real time)
+media	audio-waveform	Audio Waveform Viewer Render a waveform image for any audio file
+media	video-inspector	Video Video Metadata Duration, resolution and frame preview
+media	video-thumbnails	Video Video Thumbnails A grid of evenly spaced thumbnails from a video
+media	video-to-gif	Video Video to GIF Turn a short clip into an animated GIF
+media	audio-spectrogram	Audio Audio Spectrogram See frequencies over time; find the dominant pitch
+media	extract-audio	Video Extract Audio from Video Save a video’s soundtrack as WAV (trim and fade optional)
+media	audio-volume	Audio Change Audio Volume Make audio louder or quieter, with fades
+media	audio-fade	Audio Audio Fade In / Out Add smooth fades to a clip
+media	video-crop	Video Crop Video Crop to 1:1, 9:16, 4:5 or 16:9
+media	video-compress	Video Compress Video Smaller video by lowering resolution and bitrate
+media	video-resize	Video Resize Video Scale a video down to any size
+media	mute-video	Video Remove Audio from Video A silent copy of your video
+media	gif-maker-media	Image Images to GIF Turn a set of images into an animated GIF
+media	screen-recorder	Screen Recorder Record your screen, a window or a tab, with mic and system audio
+media	webcam-recorder	Webcam Recorder Record video from your camera and microphone
+media	voice-recorder	Voice Recorder Record audio from your microphone, save as WebM/M4A or WAV
+media	audio-speed	Audio · Video Change Audio Speed Speed up or slow down audio (pitch follows, like a tape)
+media	audio-tempo	Audio · Video Change Tempo (Keep Pitch) Faster or slower audio without the chipmunk effect
+media	audio-pitch	Audio · Video Pitch Shifter Shift pitch up or down in semitones, keeping the length
+media	reverse-audio	Audio · Video Reverse Audio Play a recording backwards
+media	normalize-audio	Audio · Video Normalize Audio Raise the level so the loudest peak hits a target
+media	remove-silence	Audio · Video Remove Silence Cut long pauses and trim silent starts and ends
+media	stereo-to-mono	Audio · Video Stereo ↔ Mono Mix to mono, duplicate to stereo, swap or extract channels
+media	audio-converter	Audio · Video Audio to WAV Converter Convert MP3, M4A, Ogg, FLAC or video audio to WAV (16/24/32-bit, any sample rate)
+media	audio-joiner	Audio Audio Joiner Merge several audio files into one, with gaps or crossfades
+media	frequency-sweep	Frequency Sweep A tone gliding from low to high, test speakers and hearing
+media	binaural-beats	Binaural Beats Slightly different tones in each ear (headphones)
+media	dtmf-generator	DTMF Tone Generator Telephone keypad tones for any number
+media	video-rotate	Video Rotate / Flip Video Turn a sideways video upright or mirror it
+media	video-speed	Video Change Video Speed Speed up or slow down a video (audio pitch is kept)
+media	video-converter	Video Video Converter (WebM / MP4) Re-encode a video to WebM or MP4, whatever this browser can encode
