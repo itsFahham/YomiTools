@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yomi · Vorschlag „Lupe“</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  Richtung (nach unslop von Damir Sokolovsky, @heydamir, CC BY 4.0)
+  Produkt:   Über 500 Werkzeuge für Dateien, Bilder und Daten, die nur im eigenen Browser laufen.
+  Charakter: ruhig, genau, ein wenig poetisch
+  Welt:      Washi-Papier, Sumi-Tusche, Wasser, ein Lesestein auf einem Rollbild
+  Momente:   1) Eine Lupe aus flüssigem Glas liest die Tuschmalerei in Schrift um (Glas, Biegung, Prisma, Warp, ASCII)
+             2) Die Kategorien rollen sich wie eine Schriftrolle ab und biegen sich dabei
+  Signatur:  der Zinnober-Stempel 読
+-->
+<style>
+  :root {
+    /* Warme Neutralfarben, nur eine Akzentfarbe */
+    --bg: #f7f4ee;
+    --card: #fdfbf7;
+    --raised: #efe9df;
+    --ink: #1f1b16;
+    --ink2: #5e554a;
+    --mute: #7b7266;
+    --hair: rgb(31 27 22 / .09);
+    --hair2: rgb(31 27 22 / .16);
+    --shu: #b8321c;          /* Zinnober, Akzent */
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --ui: 'Zen Kaku Gothic New', system-ui, sans-serif;
+    --display: 'Shippori Mincho B1', serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 15px/1.6 var(--ui); color: var(--ink); background: var(--bg); line-break: strict; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--shu); color: #fff; }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--shu); outline-offset: 2px; border-radius: 6px; }
+
+  .shell { display: grid; grid-template-columns: 264px 1fr; min-height: 100vh; }
+
+  /* ── Seitenleiste: ruhig ── */
+  .side { position: sticky; top: 0; height: 100vh; padding: 20px 16px; border-right: 1px solid var(--hair); display: flex; flex-direction: column; background: var(--bg); }
+  .brand { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 8px; margin-bottom: 24px; }
+  .hanko { width: 32px; height: 32px; border-radius: 6px; background: var(--shu); color: #fbf3e8; display: grid; place-items: center; font: 700 19px/1 var(--display); }
+  .brand b { font: 600 20px/1 var(--display); }
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav a { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 10px; height: 36px; padding: 0 8px; border-radius: 8px; color: var(--ink2); transition: background-color .15s var(--ease), color .15s var(--ease); }
+  .nav a .k { font: 500 15px/1 var(--display); color: var(--mute); text-align: center; }
+  .nav a .n { font: 400 12px var(--mono); color: var(--mute); font-variant-numeric: tabular-nums; }
+  .nav a:hover { background: var(--raised); color: var(--ink); }
+  .nav a.on { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair2); }
+  .nav a.on .k { color: var(--shu); }
+  .nav-h { font-size: 12px; color: var(--mute); padding: 24px 8px 8px; }
+  .side .local { margin-top: auto; font-size: 12.5px; color: var(--mute); padding: 12px 8px 0; border-top: 1px solid var(--hair); line-height: 1.5; }
+
+  /* ── Kopfzeile ── */
+  .main { min-width: 0; padding: 0 32px 96px; }
+  .top { height: 64px; display: flex; align-items: center; gap: 16px; }
+  .search { flex: 1; max-width: 480px; height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 12px; border-radius: 10px; background: var(--raised); color: var(--mute); box-shadow: inset 0 0 0 1px var(--hair); }
+  .search svg { width: 16px; height: 16px; }
+  .search kbd { margin-left: auto; }
+  kbd { font: 500 11px var(--mono); color: var(--ink2); background: var(--card); border: 1px solid var(--hair2); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; }
+  .top .meta { margin-left: auto; font-size: 13px; color: var(--mute); }
+  .icon-btn { width: 36px; height: 36px; border-radius: 8px; border: 0; background: none; color: var(--ink2); display: grid; place-items: center; cursor: pointer; }
+  .icon-btn:hover { background: var(--raised); }
+  .icon-btn svg { width: 18px; height: 18px; }
+
+  /* ── Moment 1: Lupe ── */
+  .hero { position: relative; height: clamp(560px, 74vh, 720px); border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--hair); background: #f3ecdc; cursor: none; touch-action: pan-y; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hero-copy { position: absolute; left: 48px; top: 64px; max-width: 640px; pointer-events: none; }
+  .hero-copy > * { pointer-events: auto; }
+  .hero h1 { font: 700 clamp(44px, 5.2vw, 72px)/1.05 var(--display); letter-spacing: -.02em; margin: 0 0 20px; text-wrap: balance; }
+  .hero p { font-size: 17px; max-width: 40ch; color: var(--ink2); margin: 0 0 32px; max-width: 40ch; }
+  .actions { display: flex; gap: 12px; }
+  .btn { height: 44px; display: inline-flex; align-items: center; gap: 10px; padding: 0 18px; border-radius: 10px; font: 500 15px var(--ui); border: 0; cursor: pointer; transition: background-color .15s var(--ease), transform .1s var(--ease); }
+  .btn:active { transform: scale(.98); }
+  .btn.p { background: var(--ink); color: #fbf8f2; box-shadow: inset 0 1px 0 rgb(255 255 255 / .12); }
+  .btn.p:hover { background: #332d25; }
+  .btn.p kbd { background: transparent; color: rgb(251 248 242 / .7); border-color: rgb(251 248 242 / .25); }
+  .btn.s { background: rgb(253 251 247 / .8); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair2); }
+  .btn.s:hover { background: var(--card); }
+  .hint { position: absolute; right: 20px; bottom: 16px; font-size: 12.5px; color: var(--ink2); background: rgb(253 251 247 / .7); padding: 4px 10px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--hair); pointer-events: none; transition: opacity .4s var(--ease); }
+
+  /* ── Abschnitte ── */
+  .sec-h { display: flex; align-items: baseline; gap: 12px; margin: 64px 0 20px; }
+  .sec-h h2 { font: 600 26px/1.2 var(--display); margin: 0; }
+  .sec-h span { color: var(--mute); font-size: 14px; }
+
+  /* ── Moment 2: Schriftrolle, die sich biegt ── */
+  .scroll-sec { position: relative; height: 260vh; margin-top: 16px; }
+  .pin { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+  .pin .sec-h { margin: 0 0 32px; }
+  .reel { perspective: 1100px; perspective-origin: 50% 50%; height: 400px; position: relative; }
+  .track { position: absolute; left: 0; top: 0; height: 100%; display: flex; gap: 20px; transform-style: preserve-3d; will-change: transform; }
+  .scroll-card {
+    width: 248px; height: 100%; flex: none; border-radius: 14px; padding: 20px; position: relative; overflow: hidden;
+    background: var(--card); box-shadow: inset 0 0 0 1px var(--hair2), 0 1px 2px rgb(31 27 22 / .04), 0 12px 32px -20px rgb(31 27 22 / .25);
+    display: flex; flex-direction: column; will-change: transform; transform-origin: 50% 50%;
+  }
+  .scroll-card .kanji { font: 700 132px/1 var(--display); color: var(--ink); margin: 16px 0 auto; }
+  .scroll-card .n { font: 400 12px var(--mono); color: var(--mute); }
+  .scroll-card b { font: 600 22px/1.2 var(--display); }
+  .scroll-card small { color: var(--ink2); font-size: 13.5px; line-height: 1.5; margin-top: 4px; }
+  .scroll-card:hover .kanji { color: var(--shu); }
+  .scroll-card .kanji { transition: color .2s var(--ease); }
+  .progress { margin-top: 28px; height: 2px; background: var(--hair); border-radius: 2px; position: relative; max-width: 320px; }
+  .progress i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); border-radius: 2px; width: 0; }
+
+  /* ── Ruhige Werkzeugliste ── */
+  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .tool { display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 16px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--hair); transition: box-shadow .15s var(--ease); }
+  .tool:hover { box-shadow: inset 0 0 0 1px var(--hair2), 0 8px 24px -18px rgb(31 27 22 / .35); }
+  .tool .k { width: 32px; height: 32px; border-radius: 8px; background: var(--raised); display: grid; place-items: center; font: 600 15px var(--display); color: var(--ink2); }
+  .tool b { font-weight: 500; display: block; }
+  .tool small { color: var(--mute); font-size: 13px; line-height: 1.5; display: block; margin-top: 2px; }
+
+  .foot { margin-top: 80px; padding-top: 20px; border-top: 1px solid var(--hair); display: flex; justify-content: space-between; color: var(--mute); font-size: 12.5px; }
+  .banner { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fbf8f2; padding: 8px 14px; font-size: 12.5px; border-radius: 8px; z-index: 10; }
+
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; } .side { display: none; } .main { padding: 0 16px 64px; }
+    .hero { cursor: auto; } .hero-copy { left: 24px; top: 32px; right: 24px; }
+    .hero h1 { font-size: 40px; } .top .meta { display: none; }
+    .scroll-card { width: 200px; } .scroll-card .kanji { font-size: 96px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .track, .scroll-card { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="#"><span class="hanko">読</span><b>Yomi</b></a>
+    <nav class="nav">
+      <a class="on" href="#"><span class="k">始</span>Start</a>
+      <a href="#"><span class="k">星</span>Favoriten<span class="n">4</span></a>
+      <a href="#"><span class="k">跡</span>Zuletzt benutzt</a>
+    </nav>
+    <div class="nav-h">Kategorien</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="local">Alles läuft in deinem Browser. Keine Uploads, kein Konto.</div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Suchen<kbd>⌘K</kbd></div>
+      <span class="meta">547 Werkzeuge, lokal</span>
+      <button class="icon-btn" aria-label="Dunkles Design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+    </header>
+
+    <section class="hero" id="hero" aria-label="Eine Glaslupe liest eine Tuschmalerei in Schrift">
+      <canvas id="gl"></canvas>
+      <div class="hero-copy">
+        <h1>Werkzeuge, die bei dir bleiben</h1>
+        <p>547 Werkzeuge für Bilder, PDFs, Daten, Code und Medien. Alles läuft in deinem Browser, nichts wird hochgeladen.</p>
+        <div class="actions"><button class="btn p">Werkzeug suchen <kbd>⌘K</kbd></button><button class="btn s">Datei ablegen</button></div>
+      </div>
+      <div class="hint" id="hint">Bewege die Lupe über das Bild</div>
+    </section>
+
+    <section class="scroll-sec" id="scrollSec">
+      <div class="pin">
+        <div class="sec-h"><h2>Kategorien</h2><span>Zwölf Fächer, zum Abrollen scrollen</span></div>
+        <div class="reel" id="reel"><div class="track" id="track"></div></div>
+        <div class="progress"><i id="prog"></i></div>
+      </div>
+    </section>
+
+    <div class="sec-h"><h2>Meistgenutzt</h2></div>
+    <div class="tools" id="tools"></div>
+
+    <footer class="foot"><span>Yomi, privat und lokal</span><span>Vorschlag „Lupe“ · Gestaltung nach unslop von Damir Sokolovsky (@heydamir), CC BY 4.0</span></footer>
+  </div>
+</div>
+<div class="banner">Vorlage · nur ein Designvorschlag, nicht die echte App</div>
+
+<script>
+const CATS = [
+  ['画', 'Bilder', 'Bearbeiten, umwandeln, verkleinern und gestalten', 99],
+  ['紙', 'PDF', 'Zusammenfügen, teilen, ordnen und signieren', 59],
+  ['数', 'Daten', 'CSV, JSON, YAML und Statistik', 38],
+  ['工', 'Entwickler', 'Kodieren, formatieren und testen', 109],
+  ['文', 'Text', 'Zählen, bereinigen und vergleichen', 50],
+  ['彩', 'Design', 'Farben, Verläufe, Schatten und CSS', 21],
+  ['箱', 'Dateien', 'ZIP, Prüfsummen und Verschlüsselung', 12],
+  ['暦', 'Alltag', 'Rechner, Umrechner, Zeit und QR-Codes', 81],
+  ['商', 'Business', 'Rechnungen, Angebote und Kennzahlen', 19],
+  ['話', 'Social', 'Bilder und Texte für soziale Netzwerke', 16],
+  ['守', 'Sicherheit', 'Passwörter, Schlüssel und Metadaten', 8],
+  ['音', 'Audio & Video', 'Schneiden, umwandeln und aufnehmen', 35],
+]
+document.getElementById('nav').innerHTML = CATS.map(([k, n, , c]) => `<a href="#"><span class="k">${k}</span>${n}<span class="n">${c}</span></a>`).join('')
+document.getElementById('track').innerHTML = CATS.map(([k, n, d, c]) => `<a class="scroll-card" href="#"><span class="n">${c} Werkzeuge</span><span class="kanji">${k}</span><b>${n}</b><small>${d}</small></a>`).join('')
+const TOP = [['画', 'Foto-Editor', 'Zuschneiden, anpassen, filtern und beschriften'], ['紙', 'PDF-Editor', 'Text, Bilder und Unterschriften einfügen'], ['画', 'Bild komprimieren', 'Verkleinern mit Live-Vorschau der Qualität'], ['紙', 'PDFs zusammenfügen', 'Mehrere PDFs in beliebiger Reihenfolge'], ['守', 'Passwort-Generator', 'Starke Zufallspasswörter mit Entropie'], ['数', 'CSV Studio', 'Tabellen ansehen, filtern und umwandeln'], ['商', 'Rechnungs-Generator', 'Rechnungen als PDF, lokal erstellt'], ['数', 'JSON formatieren', 'Verschönern oder minifizieren']]
+document.getElementById('tools').innerHTML = TOP.map(([k, n, d]) => `<a class="tool" href="#"><span class="k">${k}</span><span><b>${n}</b><small>${d}</small></span></a>`).join('')
+
+/* ═════ Moment 1: Tuschmalerei + Lupe aus flüssigem Glas ═════
+   Ebene A: die Malerei (Canvas 2D, einmal gezeichnet)
+   Ebene B: dieselbe Malerei als Schriftzeichen ·:-=+iymo読 (einmal gezeichnet)
+   Shader: innerhalb der Lupe wird B gezeigt, gebogen (Kuppel), vergrößert,
+           mit Prisma-Aufspaltung am Rand und einer flüssigen, nachziehenden Form. */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+const hero = document.getElementById('hero'), cv = document.getElementById('gl')
+
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647 }
+function ridgeHeights(n, rough, rnd) {
+  const N = (1 << n) + 1, h = new Float32Array(N)
+  h[0] = rnd(); h[N - 1] = rnd()
+  let step = N - 1, amp = 1
+  while (step > 1) {
+    const half = step >> 1
+    for (let i = half; i < N; i += step) h[i] = (h[i - half] + h[i + half]) / 2 + (rnd() - .5) * amp
+    step = half; amp *= rough
+  }
+  let lo = Infinity, hi = -Infinity
+  for (const v of h) { lo = Math.min(lo, v); hi = Math.max(hi, v) }
+  return h.map((v) => (v - lo) / (hi - lo))
+}
+
+function paint(W, H, s) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H
+  const g = c.getContext('2d')
+  // Papier
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#f6f0e3'); bg.addColorStop(1, '#efe6d2')
+  g.fillStyle = bg; g.fillRect(0, 0, W, H)
+  // Sonne
+  const sx = W * .8, sy = H * .27, sr = H * .1
+  const sg = g.createRadialGradient(sx, sy, 0, sx, sy, sr)
+  sg.addColorStop(0, '#c63a22'); sg.addColorStop(.86, '#b8321c'); sg.addColorStop(1, 'rgba(184,50,28,0)')
+  g.fillStyle = sg; g.beginPath(); g.arc(sx, sy, sr, 0, 7); g.fill()
+  // Bergketten, hinten blass und weich, vorne dunkel und scharf
+  const rnd = rng(11)
+  const layers = [
+    { base: .56, amp: .36, rough: .52, ink: .2, blur: 6 },
+    { base: .66, amp: .3, rough: .54, ink: .34, blur: 3.5 },
+    { base: .78, amp: .24, rough: .56, ink: .55, blur: 1.5 },
+    { base: .92, amp: .17, rough: .6, ink: .86, blur: 0 },
+  ]
+  layers.forEach((L, li) => {
+    const h = ridgeHeights(9, L.rough, rnd), N = h.length
+    const base = L.base * H, amp = L.amp * H
+    g.save(); g.filter = L.blur ? `blur(${L.blur * s}px)` : 'none'
+    const gr = g.createLinearGradient(0, base - amp, 0, base + H * .1)
+    gr.addColorStop(0, `rgba(31,27,22,${L.ink})`); gr.addColorStop(.45, `rgba(31,27,22,${L.ink * .6})`); gr.addColorStop(1, 'rgba(31,27,22,0)')
+    g.fillStyle = gr; g.beginPath(); g.moveTo(0, H)
+    for (let i = 0; i < N; i++) {
+      const x = i / (N - 1) * W, env = .3 + .7 * Math.pow(i / (N - 1), .8)
+      g.lineTo(x, base - h[i] * amp * env)
+    }
+    g.lineTo(W, H); g.closePath(); g.fill()
+    // Trockener Pinsel: feine Striche entlang des Kamms
+    if (li >= 2) {
+      g.strokeStyle = `rgba(31,27,22,${L.ink * .5})`; g.lineWidth = .8 * s
+      for (let k = 0; k < 260; k++) {
+        const i = Math.floor(rnd() * N), x = i / (N - 1) * W, env = .3 + .7 * Math.pow(i / (N - 1), .8)
+        const y = base - h[i] * amp * env + rnd() * 30 * s
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() * 26 + 6) * s, y + (rnd() - .3) * 3 * s); g.stroke()
+      }
+    }
+    g.restore()
+    // Nebelband
+    const my = base + H * .02, mh = H * (.08 + li * .02)
+    const mg = g.createLinearGradient(0, my - mh, 0, my + mh)
+    mg.addColorStop(0, 'rgba(243,236,220,0)'); mg.addColorStop(.5, `rgba(243,236,220,${.88 - li * .12})`); mg.addColorStop(1, 'rgba(243,236,220,0)')
+    g.fillStyle = mg; g.fillRect(0, my - mh, W, mh * 2)
+  })
+  // Vögel und ein Boot
+  g.strokeStyle = 'rgba(31,27,22,.75)'; g.lineCap = 'round'
+  ;[[.67, .19, 1], [.7, .16, .8], [.725, .205, .7]].forEach(([x, y, k]) => {
+    const X = x * W, Y = y * H, u = 9 * s * k
+    g.lineWidth = 2 * s * k; g.beginPath(); g.moveTo(X, Y); g.quadraticCurveTo(X + u, Y - u * .8, X + u * 2, Y); g.quadraticCurveTo(X + u * 3, Y - u * .8, X + u * 4, Y); g.stroke()
+  })
+  g.fillStyle = 'rgba(31,27,22,.7)'; g.save(); g.translate(W * .42, H * .875); g.scale(s, s)
+  g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(40, 12, 80, 0); g.lineTo(72, 8); g.quadraticCurveTo(40, 14, 8, 8); g.fill()
+  g.lineWidth = 2; g.strokeStyle = 'rgba(31,27,22,.7)'; g.beginPath(); g.moveTo(38, 0); g.lineTo(38, -26); g.lineTo(52, -4); g.stroke(); g.restore()
+  // Papierkorn
+  const img = g.getImageData(0, 0, W, H), d = img.data, r2 = rng(5)
+  for (let i = 0; i < d.length; i += 4) { const n = (r2() - .5) * 10; d[i] += n; d[i + 1] += n; d[i + 2] += n }
+  g.putImageData(img, 0, 0)
+  return c
+}
+
+function glyphs(src, s) {
+  const W = src.width, H = src.height, cell = Math.round(9 * s)
+  const c = document.createElement('canvas'); c.width = W; c.height = H
+  const g = c.getContext('2d')
+  g.fillStyle = '#f4eddf'; g.fillRect(0, 0, W, H)
+  const px = src.getContext('2d').getImageData(0, 0, W, H).data
+  const chars = ['·', ':', '-', '=', '+', 'i', 'y', 'o', 'm', '読']
+  g.textAlign = 'center'; g.textBaseline = 'middle'
+  for (let y = 0; y < H; y += cell) for (let x = 0; x < W; x += cell) {
+    const i = ((Math.min(H - 1, y + (cell >> 1))) * W + Math.min(W - 1, x + (cell >> 1))) * 4
+    const r = px[i], gg = px[i + 1], b = px[i + 2]
+    const lum = (.2126 * r + .7152 * gg + .0722 * b)
+    const dark = Math.min(1, Math.max(0, (236 - lum) / 236) * 2.4)
+    const red = r - gg > 50
+    if (dark < .02 && !red) continue
+    const ch = chars[Math.min(chars.length - 1, Math.floor((red ? .75 : dark) * chars.length))]
+    g.font = ch === '読' ? `700 ${cell * 1.05}px 'Shippori Mincho B1'` : `500 ${cell * 1.1}px 'JetBrains Mono'`
+    g.fillStyle = red ? '#b8321c' : `rgba(31,27,22,${.45 + .55 * dark})`
+    g.fillText(ch, x + cell / 2, y + cell / 2)
+  }
+  return c
+}
+
+const VERT = `#version 300 es
+in vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }`
+const FRAG = `#version 300 es
+precision highp float;
+uniform sampler2D uA, uB; uniform vec2 uRes, uM, uV; uniform float uT, uR, uOn;
+out vec4 o;
+vec3 B(vec2 q){ return texture(uB, clamp(q/uRes, 0.001, 0.999)).rgb; }
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec3 col = texture(uA, p/uRes).rgb;
+  vec2 d = p - uM;
+  // flüssig: in Bewegungsrichtung gestreckt
+  float sp = clamp(length(uV) / (uR*0.9), 0., .26);
+  vec2 vd = length(uV) > .01 ? normalize(uV) : vec2(1.,0.);
+  float al = dot(d, vd); vec2 pe = d - al*vd;
+  vec2 dd = vd*al/(1.+sp) + pe*(1.+sp*.35);
+  float a = atan(dd.y, dd.x);
+  float R = uR*uOn*(1. + .035*sin(3.*a + uT*1.3) + .022*sin(5.*a - uT*.9) + .012*sin(7.*a + uT*2.));
+  float r = length(dd), sdf = r - R;
+  // weicher Schatten unter dem Glas
+  float sh = exp(-max(length(p - uM - vec2(0., uR*.14)) - R*.96, 0.) / (uR*.22));
+  col *= 1. - .16*sh*step(0., sdf)*uOn;
+  if (sdf < 2.) {
+    float q = clamp(r/max(R,1.), 0., 1.);
+    float h = sqrt(max(1. - q*q, 0.));                 // Kuppel
+    vec2 n = dd/max(R,1.);
+    float bend = pow(q, 2.6);                           // Biegung am Rand
+    vec2 base = uM + d*(.74 + .12*h);                   // Vergrößerung
+    vec2 off = -n*bend*R*.42;                           // Warp nach innen
+    float disp = .012 + .07*bend;                         // Prisma
+    vec3 g = vec3(B(base + off*(1.+disp)).r, B(base + off).g, B(base + off*(1.-disp)).b);
+    vec3 N = normalize(vec3(n*1.25, h + .15));
+    vec3 L = normalize(vec3(-.45, -.6, .85));
+    float spec = pow(max(dot(reflect(-L, N), vec3(0.,0.,1.)), 0.), 60.);
+    float fres = pow(1. - h, 3.);
+    g = g*(.94 + .06*h) + spec*.55 + fres*.07;
+    float ring = smoothstep(.84, .97, q)*(1. - smoothstep(.97, 1., q));
+    g += ring*.045*vec3(.5+.5*sin(a*2.+uT), .5+.5*sin(a*2.+uT+2.1), .5+.5*sin(a*2.+uT+4.2));
+    g -= smoothstep(.985, 1., q)*.14;                   // feine dunkle Kante
+    col = mix(col, g, 1. - smoothstep(-1., 1., sdf));
+  }
+  o = vec4(col, 1.);
+}`
+
+let state = null
+function build() {
+  const s = Math.min(devicePixelRatio || 1, 2)
+  const W = Math.round(hero.clientWidth * s), H = Math.round(hero.clientHeight * s)
+  cv.width = W; cv.height = H
+  const A = paint(W, H, s), Bc = glyphs(A, s)
+  const gl = cv.getContext('webgl2', { antialias: false })
+  if (!gl) { cv.getContext('2d')?.drawImage(A, 0, 0); return }
+  const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); return x }
+  const pr = state?.pr || gl.createProgram()
+  if (!state) { gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr) }
+  gl.useProgram(pr)
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+  const tex = (unit, canvas) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas) }
+  tex(0, A); tex(1, Bc)
+  const U = (n) => gl.getUniformLocation(pr, n)
+  gl.uniform1i(U('uA'), 0); gl.uniform1i(U('uB'), 1)
+  gl.uniform2f(U('uRes'), W, H); gl.viewport(0, 0, W, H)
+  const prev = state
+  state = { gl, pr, U, s, W, H,
+    m: prev ? prev.m : [W * .74, H * .58], tgt: prev ? prev.tgt : [W * .74, H * .58], v: [0, 0], on: prev ? prev.on : 0, last: prev?.last ?? -1e9 }
+}
+
+function idleTarget(t) { const { W, H } = state; return [W * (.7 + .14 * Math.sin(t * .00031)), H * (.6 + .16 * Math.sin(t * .00047 + 1))] }
+function frame(t) {
+  const S = state
+  if (S && S.gl) {
+    const idle = t - S.last > 2600
+    if (idle) S.tgt = idleTarget(t)
+    const k = reduce ? 1 : .11
+    const nx = S.m[0] + (S.tgt[0] - S.m[0]) * k, ny = S.m[1] + (S.tgt[1] - S.m[1]) * k
+    S.v = [S.v[0] * .8 + (nx - S.m[0]) * .2 * 6, S.v[1] * .8 + (ny - S.m[1]) * .2 * 6]
+    S.m = [nx, ny]; S.on += (1 - S.on) * (reduce ? 1 : .05)
+    const { gl, U } = S
+    gl.uniform2f(U('uM'), nx, ny); gl.uniform2f(U('uV'), S.v[0], S.v[1])
+    gl.uniform1f(U('uT'), reduce ? 0 : t / 1000); gl.uniform1f(U('uR'), Math.min(S.W, S.H) * .2); gl.uniform1f(U('uOn'), S.on)
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+  }
+  if (!reduce || !S) requestAnimationFrame(frame)
+}
+hero.addEventListener('pointermove', (e) => {
+  if (!state) return
+  const r = hero.getBoundingClientRect()
+  state.tgt = [(e.clientX - r.left) * state.s, (e.clientY - r.top) * state.s]; state.last = performance.now()
+  document.getElementById('hint').style.opacity = 0
+  if (reduce) requestAnimationFrame(frame)
+})
+document.fonts.ready.then(() => { build(); requestAnimationFrame(frame) })
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 200) })
+
+/* ═════ Moment 2: Schriftrolle, die sich beim Abrollen biegt ═════ */
+const sec = document.getElementById('scrollSec'), reel = document.getElementById('reel'), track = document.getElementById('track'), prog = document.getElementById('prog')
+const cards = [...track.children]
+function roll() {
+  const top = sec.offsetTop, span = sec.offsetHeight - innerHeight
+  const p = Math.min(1, Math.max(0, (scrollY - top) / span))
+  const max = track.scrollWidth - reel.clientWidth
+  const tx = -p * max
+  track.style.transform = `translate3d(${tx}px,0,0)`
+  prog.style.width = p * 100 + '%'
+  const mid = reel.clientWidth / 2
+  for (const c of cards) {
+    const cx = c.offsetLeft + tx + c.offsetWidth / 2
+    const k = Math.max(-1.6, Math.min(1.6, (cx - mid) / mid))
+    c.style.transform = reduce ? '' : `translateZ(${-Math.pow(Math.abs(k), 2) * 170}px) rotateY(${-k * 32}deg)`
+    c.style.opacity = 1 - Math.max(0, Math.abs(k) - 1) * .9
+  }
+}
+addEventListener('scroll', () => requestAnimationFrame(roll), { passive: true })
+addEventListener('resize', roll); roll()
+</script>
+</body>
+</html>
