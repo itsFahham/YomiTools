@@ -357,6 +357,40 @@
     [data-t="sumi-glas"] .sheet { margin: 0 -14px; padding: 10px 18px 30px; }
     .tp-menu { width: min(340px, calc(100vw - 32px)); }
   }
+
+  /* ═════════ Pillen mit Hover-Spielereien ═════════ */
+  .pills-wrap { margin: 40px 0 8px; }
+  .pills-wrap .note { margin: 0 0 14px 4px; }
+  .pills { display: flex; gap: 18px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 14px; padding: 12px 36px 12px 20px; border-radius: 999px; position: relative;
+    background-color: var(--washi2); background-image: var(--tex1); text-decoration: none; color: var(--sumi);
+    font: 700 clamp(22px, 2.4vw, 32px)/1 var(--gothic); letter-spacing: -.01em; user-select: none;
+    transition: transform .45s cubic-bezier(.3,1.6,.5,1), background-color .3s;
+  }
+  .pill::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 1.6px solid var(--sumi); opacity: .0; filter: url(#rough); transition: opacity .3s; pointer-events: none; }
+  .pill:hover { transform: rotate(-1.2deg) scale(1.03); }
+  .pill:hover::after, .pill:focus-visible::after { opacity: .7; }
+  .pill:focus-visible { outline: 2px solid var(--shu); outline-offset: 4px; }
+  .pill svg { width: 52px; height: 52px; overflow: visible; flex: none; filter: url(#rough); }
+  .pill svg .s { stroke: var(--sumi); stroke-width: 3.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .pill svg .f { fill: var(--sumi); }
+  .pill svg .w { fill: var(--washi2); }
+  .lbl { display: inline-flex; white-space: pre; }
+  .ltr { display: inline-block; transform-origin: 50% 80%; }
+  .ham { transform-origin: 10px 58px; transform-box: view-box; }
+  .heart .s { stroke-dasharray: 160; stroke-dashoffset: 0; }
+  .pill:hover .heart { animation: beat .9s cubic-bezier(.3,1.6,.5,1) infinite; }
+  .pill:hover .heart .s { animation: redraw .9s ease-out; }
+  .pill:hover .heart .fillh { fill: var(--shu); }
+  .heart .fillh { fill: transparent; transition: fill .3s; }
+  @keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(.96); } 45% { transform: scale(1.08); } }
+  @keyframes redraw { from { stroke-dashoffset: 160; } }
+  .heart { transform-origin: 32px 34px; transform-box: view-box; }
+  .star8 { transform-origin: 32px 32px; transform-box: view-box; transition: transform .9s cubic-bezier(.3,1.6,.5,1); }
+  .pill:hover .star8 { transform: rotate(180deg) scale(1.12); }
+  .eye-g { transform-origin: 32px 32px; transform-box: view-box; }
+  @media (max-width: 900px) { .pill { padding: 10px 26px 10px 14px; } .pill svg { width: 40px; height: 40px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; } }
 </style>
 </head>
@@ -425,6 +459,27 @@
     </section>
 
     <div class="sheet">
+    <div class="pills-wrap">
+      <p class="note">Fahr mit der Maus über die Knöpfe. Der Hammer schlägt auf das Wort, bis es zerbricht.</p>
+      <nav class="pills" aria-label="Schnellwahl">
+        <a class="pill" href="#" data-fx="hammer">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><g class="ham"><path class="s" d="M10 58 L38 26" style="stroke-width:5"/><path class="s w" d="M26 6 L54 34 L45 43 L17 15 Z"/><path class="s" d="M21 10 L15 4"/></g></svg>
+          <span class="lbl">Werkzeuge</span>
+        </a>
+        <a class="pill" href="#" data-fx="eyes">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><g class="eye-g"><ellipse class="s w" cx="19" cy="32" rx="12" ry="19"/><ellipse class="s w" cx="46" cy="32" rx="12" ry="19"/><circle class="f pupil" cx="19" cy="34" r="5.5"/><circle class="f pupil" cx="46" cy="34" r="5.5"/></g></svg>
+          <span class="lbl">Über Yomi</span>
+        </a>
+        <a class="pill" href="#" data-fx="heart">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><g class="heart"><path class="s fillh" d="M32 52 C 12 38, 6 22, 18 16 C 26 12, 31 19, 32 24 C 34 18, 40 11, 48 15 C 59 21, 52 38, 32 52 Z"/></g></svg>
+          <span class="lbl">Favoriten</span>
+        </a>
+        <a class="pill" href="#" data-fx="star">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><g class="star8"><path class="s" d="M32 10 V54 M13 21 L51 43 M13 43 L51 21"/><circle class="f" cx="32" cy="32" r="4"/></g></svg>
+          <span class="lbl">Neu</span>
+        </a>
+      </nav>
+    </div>
     <div class="sec"><span class="num">一</span><h2>Kategorien</h2><svg class="rule" viewBox="0 0 400 8" preserveAspectRatio="none"><path class="ink" d="M0 4 Q 200 1 400 5" stroke-width="2" fill="none"/></svg><small>zwölf Fächer</small></div>
     <div class="cats" id="cats"></div>
 
@@ -575,6 +630,83 @@
   let start = location.hash.slice(1)
   if (!THEMES.some((t) => t.id === start)) { try { start = localStorage.getItem('yomi:vorschlag-theme') } catch {} }
   set(start)
+
+  // ── Pillen: wackelnde Buchstaben, Hammer, Augen ──
+  ;(() => {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const rnd = (a, b) => a + Math.random() * (b - a)
+    const SPRING = 'cubic-bezier(.3,1.6,.5,1)'
+    const HITS_TO_SHATTER = 14
+    document.querySelectorAll('.pill').forEach((pill) => {
+      const lbl = pill.querySelector('.lbl'), text = lbl.textContent
+      lbl.textContent = ''; pill.setAttribute('aria-label', text)
+      const letters = [...text].map((ch) => { const sp = document.createElement('span'); sp.className = 'ltr'; sp.textContent = ch; sp.setAttribute('aria-hidden', 'true'); lbl.append(sp); return sp })
+      if (still) return
+      let hits = 0, broken = false
+      const wobble = (el, k) => el.animate([
+        { transform: 'none' },
+        { transform: `translate(${rnd(-3, 3) * k}px, ${rnd(-6, -2) * k}px) rotate(${rnd(-16, 16) * k}deg)` },
+        { transform: 'none' },
+      ], { duration: 460, easing: SPRING, composite: 'add' })
+      const shatter = () => {
+        broken = true
+        letters.forEach((l, i) => {
+          const x = rnd(-40, 40), r = rnd(-160, 160)
+          l.animate([
+            { transform: 'none', opacity: 1 },
+            { transform: `translate(${x * .25}px, -16px) rotate(${r * .15}deg)`, opacity: 1, offset: .22 },
+            { transform: `translate(${x}px, ${rnd(60, 110)}px) rotate(${r}deg)`, opacity: 0 },
+          ], { duration: 900 + i * 35, easing: 'cubic-bezier(.45,0,.9,.55)', fill: 'forwards' })
+        })
+        setTimeout(() => {
+          letters.forEach((l, i) => {
+            l.getAnimations().forEach((a) => a.cancel())
+            l.animate([{ transform: 'translateY(-22px) scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: i * 45, easing: SPRING, fill: 'backwards' })
+          })
+          hits = 0; broken = false
+        }, 1800)
+      }
+      const hit = (list, k) => {
+        if (broken) return
+        hits++
+        list.forEach((l, i) => setTimeout(() => wobble(l, k * (1 + hits / 12)), i * 22))
+        if (hits >= HITS_TO_SHATTER) setTimeout(shatter, 120)
+      }
+      // Buchstabe unter dem Zeiger wackelt und zählt als Treffer
+      letters.forEach((l) => l.addEventListener('pointerenter', () => hit([l], 1.1)))
+
+      if (pill.dataset.fx === 'hammer') {
+        const ham = pill.querySelector('.ham'); let timer
+        const strike = () => {
+          ham.animate([
+            { transform: 'rotate(0deg)' }, { transform: 'rotate(-38deg)', offset: .55 }, { transform: 'rotate(14deg)', offset: .8 }, { transform: 'rotate(0deg)' },
+          ], { duration: 620, easing: 'ease-in-out' })
+          setTimeout(() => hit(letters, 1.3), 500)
+        }
+        pill.addEventListener('pointerenter', () => { strike(); timer = setInterval(strike, 700) })
+        pill.addEventListener('pointerleave', () => clearInterval(timer))
+      }
+    })
+
+    // Augen folgen dem Zeiger und blinzeln ab und zu
+    const eyes = document.querySelector('.eye-g')
+    if (eyes && !still) {
+      const pupils = [...eyes.querySelectorAll('.pupil')], whites = [...eyes.querySelectorAll('ellipse')]
+      addEventListener('pointermove', (e) => {
+        pupils.forEach((p, i) => {
+          const r = whites[i].getBoundingClientRect()
+          const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2)
+          const d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 260)
+          p.style.transform = `translate(${(dx / d) * 5 * m}px, ${(dy / d) * 9 * m}px)`
+        })
+      })
+      const blink = () => {
+        eyes.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.08)' }, { transform: 'scaleY(1)' }], { duration: 180 })
+        setTimeout(blink, rnd(2200, 5200))
+      }
+      setTimeout(blink, 1800)
+    }
+  })()
 </script>
 </body>
 </html>
