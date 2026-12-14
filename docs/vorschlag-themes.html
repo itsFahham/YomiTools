@@ -6,7 +6,7 @@
 <title>Yomi · Vorschlag: japanische Themes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Caveat:wght@500;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
 <style>
   :root {
     --washi: #f3ecdc;
@@ -236,7 +236,7 @@
 
   .pat { stroke: var(--sumi); }
   .sec .rule path { stroke: var(--sumi); }
-  .deco, .scene { display: none; }
+  .deco, .scene, .doodles { display: none; }
   .hero { isolation: isolate; }
   .hero-copy { position: relative; z-index: 1; }
 
@@ -430,6 +430,113 @@
   .s3 .sk { stroke: #e9e1cf; }
   @media (max-width: 1180px) { .pills-wrap { grid-template-columns: 1fr; } .collage { max-width: 440px; } }
   @media (max-width: 900px) { .hint { left: 30px; } .hint span { font-size: 24px; } }
+
+  /* ═════════ Skizze 描: Bleistift auf Karopapier, Textmarker, Rotstift ═════════ */
+  [data-t="sketch"] {
+    --washi: #fbfaf5; --washi2: #f1eee3; --sumi: #2f2d2a; --sumi2: #4d4943; --usuzumi: #847d73; --hair: #d6d1c3;
+    --shu: #d6452f; --on-shu: #fbfaf5; --enso: #2f2d2a; --marker: #f7d84a;
+    --big: transparent; --big-ink: #2f2d2a; --big-mute: #5f5a52;
+    --mincho: 'Caveat', 'Klee One', 'Segoe Print', cursive;
+    --hand: 'Caveat', 'Klee One', cursive; --fude: 'Klee One', 'Caveat', cursive;
+    --tex1: linear-gradient(rgb(120 160 205 / .22) 1px, transparent 1px);
+    --tex2: linear-gradient(90deg, rgb(120 160 205 / .22) 1px, transparent 1px);
+    --hatch: repeating-linear-gradient(-38deg, rgb(47 45 42 / .2) 0 1.2px, transparent 1.2px 7px);
+  }
+  [data-t="sketch"] body { background-size: 24px 24px, 24px 24px; background-position: -1px -1px; }
+  /* zitternde Bleistiftlinien */
+  [data-t="sketch"][data-boil="0"] :is(.card, .panel, .cat, .pill, .btn, .tog, .chip, .side, .search, .cats, .hero h1 em svg, .enso, .doodles)::before,
+  [data-t="sketch"][data-boil="0"] :is(.side .sk-edge, .doodles svg, .enso) { filter: url(#boil0); }
+  [data-t="sketch"][data-boil="1"] :is(.card, .panel, .cat, .pill, .btn, .tog, .chip, .side, .search, .cats, .hero h1 em svg, .enso, .doodles)::before,
+  [data-t="sketch"][data-boil="1"] :is(.side .sk-edge, .doodles svg, .enso) { filter: url(#boil1); }
+  [data-t="sketch"][data-boil="2"] :is(.card, .panel, .cat, .pill, .btn, .tog, .chip, .side, .search, .cats, .hero h1 em svg, .enso, .doodles)::before,
+  [data-t="sketch"][data-boil="2"] :is(.side .sk-edge, .doodles svg, .enso) { filter: url(#boil2); }
+
+  /* Seitenleiste als Spiralblock-Rand */
+  [data-t="sketch"] .side { background: #fffef9; border-right: 0; box-shadow: 1px 0 0 var(--hair), 4px 0 14px -10px rgb(0 0 0 / .25); }
+  [data-t="sketch"] .side::after { background: var(--shu); width: 1.5px; right: 22px; top: 0; bottom: 0; opacity: .55; filter: none; border-radius: 0; }
+  [data-t="sketch"] .side::before {
+    content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 12px;
+    background: radial-gradient(circle at 6px 50%, #e7e3d8 0 4.5px, rgb(0 0 0 / .18) 5px, transparent 5.6px) 0 0 / 12px 34px repeat-y;
+  }
+  [data-t="sketch"] .brand b { font-size: 38px; font-weight: 700; }
+  [data-t="sketch"] .hanko { background: transparent; color: var(--shu); box-shadow: inset 0 0 0 2px var(--shu); border-radius: 50%; filter: url(#rough); }
+  [data-t="sketch"] .nav a { font-size: 15px; }
+  [data-t="sketch"] .nav a.on .k { background: transparent; color: var(--shu); box-shadow: 0 0 0 1.6px var(--shu); filter: url(#rough); }
+  [data-t="sketch"] .nav a::before { background: var(--marker); opacity: .55; height: 11px; bottom: 4px; }
+  [data-t="sketch"] .nav a.on::before { background: var(--marker); opacity: .7; }
+  [data-t="sketch"] .nav-h { font: 700 19px var(--hand); letter-spacing: 0; }
+  [data-t="sketch"] .side .poem { font: 600 17px/1.5 var(--fude); writing-mode: horizontal-tb; letter-spacing: 0; transform: rotate(-4deg); align-self: flex-start; margin-left: 18px; white-space: normal; }
+
+  /* Kopfzeile */
+  [data-t="sketch"] .top { background: color-mix(in srgb, var(--washi) 94%, transparent); border-bottom: 0; box-shadow: 0 1.5px 0 var(--sumi); }
+  [data-t="sketch"] .search { border-bottom: 0; }
+  [data-t="sketch"] .search::before { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--sumi); border-radius: 2px; }
+  [data-t="sketch"] .search::after { content: '✎'; font-family: var(--gothic); }
+  [data-t="sketch"] .seal-note i { border-radius: 50%; writing-mode: horizontal-tb; padding: 6px 4px; font-size: 12px; }
+  [data-t="sketch"] .tog { border-width: 2px; }
+
+  /* Hero */
+  [data-t="sketch"] .eyebrow { font: 700 22px var(--hand); letter-spacing: 0; color: var(--sumi2); }
+  [data-t="sketch"] .eyebrow::before { height: 2.5px; border-radius: 2px; transform: rotate(-3deg); }
+  [data-t="sketch"] .hero h1 { font: 700 clamp(64px, 8.4vw, 124px)/.92 var(--hand); letter-spacing: -.01em; }
+  [data-t="sketch"] .hero h1 em svg { bottom: .02em; height: .55em; }
+  [data-t="sketch"] .hero h1 em svg path { stroke: var(--marker); stroke-width: 30; opacity: .9; }
+  [data-t="sketch"] .hero p { font-size: 18px; }
+  [data-t="sketch"] .enso path { stroke-width: 6 !important; }
+  [data-t="sketch"] .enso path + path { stroke-width: 3 !important; opacity: .7 !important; }
+  [data-t="sketch"] .enso g { filter: none; }
+  [data-t="sketch"] .enso .k { font: 600 170px var(--fude); }
+  [data-t="sketch"] .enso-wrap .stamp { background: transparent; color: var(--shu); box-shadow: inset 0 0 0 2px var(--shu); font: 700 22px/1.05 var(--hand); writing-mode: horizontal-tb; padding: 8px 12px; border-radius: 50%; }
+  [data-t="sketch"] .vert { font: 600 22px/1 var(--fude); letter-spacing: .3em; color: var(--usuzumi); }
+  [data-t="sketch"] .doodles { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+  [data-t="sketch"] .doodles svg { position: absolute; overflow: visible; }
+  [data-t="sketch"] .doodles path, [data-t="sketch"] .doodles circle { fill: none; stroke: var(--sumi2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  [data-t="sketch"] .doodles .red { stroke: var(--shu); }
+  [data-t="sketch"] .doodles span { position: absolute; font: 700 26px/1 var(--hand); color: var(--shu); white-space: nowrap; }
+
+  /* Knöpfe */
+  [data-t="sketch"] .btn { background: var(--marker); color: var(--sumi); border-radius: 6px 10px 7px 12px; }
+  [data-t="sketch"] .btn::after { border-color: var(--sumi); transform: translate(3px, 3px); border-radius: 8px 4px 10px 6px; }
+  [data-t="sketch"] .btn.ghost { background: transparent; border: 2px solid var(--sumi); border-radius: 10px 6px 12px 7px; }
+  [data-t="sketch"] .pill { background-image: none; background-color: transparent; }
+  [data-t="sketch"] .pill::after { opacity: 1; border-width: 2px; }
+  [data-t="sketch"] .pill:hover { background-color: color-mix(in srgb, var(--marker) 55%, transparent); }
+  [data-t="sketch"] .pill .heart .fillh { transition: fill .3s; }
+
+  /* Abschnitte, Kategorien, Karten */
+  [data-t="sketch"] .sec h2 { font-size: 46px; }
+  [data-t="sketch"] .sec .num { font: 700 38px var(--hand); }
+  [data-t="sketch"] .cats { border: 0; gap: 16px; }
+  [data-t="sketch"] .cat { border: 0; background: #fffef9; }
+  [data-t="sketch"] .cat::before { content: ''; position: absolute; inset: 0; border: 2px solid var(--sumi); border-radius: 3px 8px 4px 10px; pointer-events: none; }
+  [data-t="sketch"] .cat:hover { background: #fffef9 var(--hatch); }
+  [data-t="sketch"] .cat .hatch { display: none; }
+  [data-t="sketch"] .cat b { font-size: 30px; }
+  [data-t="sketch"] .cat .cnt { font: 700 18px var(--hand); letter-spacing: 0; }
+  [data-t="sketch"] .cat .kanji { opacity: .85; }
+  [data-t="sketch"] .cat.big { background: #fffef9 var(--hatch); }
+  [data-t="sketch"] .cat.big .kanji { color: var(--sumi); text-shadow: 3px 3px 0 var(--marker); }
+  [data-t="sketch"] .cat.big:hover .kanji, [data-t="sketch"] .cat:hover .kanji { color: var(--shu); }
+  [data-t="sketch"] .card { background: #fffef9; }
+  [data-t="sketch"] .card::before { border-width: 2px; border-radius: 4px 9px 5px 11px; filter: none; }
+  [data-t="sketch"] .card::after { background: var(--marker); filter: none; width: 46px; height: 9px; border-radius: 4px; left: 14px; top: 46px; opacity: .85; z-index: -1; }
+  [data-t="sketch"] .card { isolation: isolate; }
+  [data-t="sketch"] .card b { font: 700 25px/1.1 var(--hand); }
+  [data-t="sketch"] .card:hover::before { box-shadow: 5px 5px 0 -1px var(--washi2), 5px 5px 0 1px var(--sumi); }
+  [data-t="sketch"] .card .tag { font: 700 20px var(--hand); }
+  [data-t="sketch"] .panel { background: #fffef9; }
+  [data-t="sketch"] .panel::before { border-width: 2px; filter: none; border-radius: 5px 12px 6px 10px; }
+  [data-t="sketch"] .panel h3 { font: 700 28px var(--hand); }
+  [data-t="sketch"] .panel h3 span { background: transparent; color: var(--shu); box-shadow: inset 0 0 0 1.6px var(--shu); }
+  [data-t="sketch"] label { font: 700 18px var(--hand); letter-spacing: 0; }
+  [data-t="sketch"] .chip { border-width: 2px; border-radius: 14px 10px 16px 9px; }
+  [data-t="sketch"] .chip.on { background: var(--marker); color: var(--sumi); }
+  [data-t="sketch"] .result { background: #fffef9 var(--hatch); font-family: 'Courier New', monospace; }
+  [data-t="sketch"] .meter i { background: var(--sumi); }
+  [data-t="sketch"] .foot b { font: 700 24px var(--hand); }
+  [data-t="sketch"] .scrap { filter: drop-shadow(0 6px 8px rgb(30 24 16 / .18)); }
+  @media (max-width: 900px) { [data-t="sketch"] .doodles { display: none; } }
+  [data-t="sketch"] ::selection { background: var(--marker); color: var(--sumi); }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; } }
 </style>
 </head>
@@ -473,6 +580,13 @@
     </header>
 
     <section class="hero">
+      <div class="doodles" aria-hidden="true">
+        <svg style="left:-34px; top:30px; width:26px; height:26px" viewBox="0 0 26 26"><path d="M13 2 L16 10 L24 10 L18 15 L20 24 L13 19 L6 24 L8 15 L2 10 L10 10 Z"/></svg>
+        <svg style="left:46%; top:56px; width:44px; height:44px" viewBox="0 0 44 44"><path d="M22 22 m0 -3 a3 3 0 1 1 -3 3 a7 7 0 1 1 7 7 a11 11 0 1 1 -11 -11 a15 15 0 1 1 15 15"/></svg>
+        <svg style="left:calc(clamp(0px, 4vw, 60px) + 300px); bottom:40px; width:90px; height:60px" viewBox="0 0 90 60"><path class="red" d="M86 10 C 60 6, 30 20, 18 46"/><path class="red" d="M8 36 L17 48 L28 40"/></svg>
+        <span style="left:calc(clamp(0px, 4vw, 60px) + 386px); bottom:80px; transform:rotate(-6deg)">probier's aus!</span>
+        <svg style="right:2%; top:8px; width:70px; height:24px" viewBox="0 0 70 24"><path d="M2 12 q 8 -10 16 0 t 16 0 t 16 0 t 16 0"/></svg>
+      </div>
       <div class="deco petals" aria-hidden="true"></div>
       <svg class="deco seams" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
         <path d="M590 -10 L630 80 L612 150 L690 205 L676 300 L740 430"/>
@@ -673,6 +787,7 @@
     { id: 'sakura', k: '桜', name: 'Sakura', desc: 'Blassrosa Papier, Pflaumentinte, Blüten', sw: ['#f8eded', '#f0dde0', '#3a2530', '#c2456a'] },
     { id: 'ai', k: '藍', name: 'Ai', desc: 'Indigo-Färbung mit Seigaiha-Wellen', sw: ['#eaeef2', '#1d3260', '#15233d', '#b8402a'] },
     { id: 'yoru', k: '夜', name: 'Yoru', desc: 'Nachtblau, Vollmond und Gold', sw: ['#11131d', '#1d2236', '#ebe5d6', '#d9b25f'] },
+    { id: 'sketch', k: '描', name: 'Skizze', desc: 'Bleistift auf Karopapier, Textmarker, Rotstift', sw: ['#fbfaf5', '#cfe0f0', '#2f2d2a', '#f7d84a'] },
     { id: 'kintsugi', k: '金', name: 'Kintsugi', desc: 'Schwarzer Lack mit goldenen Nähten', sw: ['#0f0e0d', '#1b1916', '#efe6d2', '#c9a24a'] },
   ]
   const html = document.documentElement
