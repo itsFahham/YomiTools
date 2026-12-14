@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yomi · Vorschlag: japanische Themes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --washi: #f3ecdc;
+    --washi2: #e9dfc8;
+    --sumi: #17140f;
+    --sumi2: #3a342b;
+    --usuzumi: #7c7363;   /* verdünnte Tusche */
+    --hair: #c9bc9f;
+    --shu: #c8341f;       /* Zinnober-Stempel */
+    --ai: #22385c;        /* Indigo */
+    --matcha: #6d7a3c;
+    --on-shu: var(--washi);
+    --big: var(--sumi); --big-ink: var(--washi); --big-mute: color-mix(in srgb, var(--washi) 68%, var(--sumi));
+    --enso: var(--sumi);
+    --tex1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    --tex2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .06' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .28 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23f)'/%3E%3C/svg%3E");
+    --mincho: 'Shippori Mincho B1', 'Hiragino Mincho ProN', serif;
+    --fude: 'Yuji Syuku', 'Shippori Mincho B1', serif;
+    --gothic: 'Zen Kaku Gothic New', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font: 15px/1.65 var(--gothic); color: var(--sumi); background: var(--washi);
+    /* Washi-Fasern: Rauschen + feine Fasern */
+    background-image: var(--tex1), var(--tex2);
+    transition: background-color .5s, color .5s;
+  }
+  ::selection { background: var(--shu); color: var(--washi); }
+  a { color: inherit; }
+  svg.defs { position: absolute; width: 0; height: 0; }
+
+  /* Handgezeichnete Linie: verwackelt per SVG-Filter */
+  .ink { filter: url(#rough); }
+
+  .shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+
+  /* ── Seitenleiste wie eine Schriftrolle ── */
+  .side {
+    position: sticky; top: 0; height: 100vh; padding: 26px 18px 22px 26px; display: flex; flex-direction: column;
+    border-right: 1px solid var(--hair);
+  }
+  .side::after { /* Tuschestrich als Kante */
+    content: ''; position: absolute; top: 18px; bottom: 18px; right: -2px; width: 3px; background: var(--sumi);
+    filter: url(#rough); opacity: .85; border-radius: 3px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-bottom: 26px; }
+  .hanko {
+    width: 46px; height: 46px; background: var(--shu); color: var(--on-shu); display: grid; place-items: center;
+    font: 400 30px/1 var(--fude); border-radius: 6px; transform: rotate(-4deg); filter: url(#stamp);
+    box-shadow: inset 0 0 0 3px var(--shu), inset 0 0 0 4.5px var(--on-shu);
+  }
+  .brand b { font: 800 27px/1 var(--mincho); letter-spacing: .04em; display: block; }
+  .brand small { font-size: 11px; color: var(--usuzumi); letter-spacing: .18em; }
+  .nav-h { font: 500 11px var(--gothic); letter-spacing: .3em; color: var(--usuzumi); margin: 18px 0 8px; display: flex; gap: 8px; align-items: center; }
+  .nav-h::after { content: ''; flex: 1; height: 1px; background: var(--hair); }
+  .nav a {
+    display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; padding: 6px 8px 6px 4px;
+    text-decoration: none; position: relative; font-weight: 500; border-radius: 4px;
+  }
+  .nav a .k { font: 400 17px/1 var(--fude); color: var(--usuzumi); text-align: center; transition: color .3s; }
+  .nav a .n { font-size: 11px; color: var(--usuzumi); font-variant-numeric: tabular-nums; }
+  .nav a:hover .k { color: var(--sumi); }
+  .nav a::before { /* Pinselstrich beim Überfahren */
+    content: ''; position: absolute; left: 30px; right: 30px; bottom: 3px; height: 7px;
+    background: var(--sumi); opacity: .14; transform: scaleX(0); transform-origin: left; filter: url(#rough);
+    transition: transform .45s cubic-bezier(.2,.8,.2,1); border-radius: 4px;
+  }
+  .nav a:hover::before { transform: scaleX(1); }
+  .nav a.on { font-weight: 700; }
+  .nav a.on .k { color: var(--on-shu); background: var(--shu); border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; font-size: 15px; filter: url(#stamp); }
+  .nav a.on::before { transform: scaleX(1); opacity: .2; background: var(--shu); }
+  .side .poem {
+    margin-top: auto; writing-mode: vertical-rl; font: 400 17px/1.9 var(--fude); color: var(--sumi2); align-self: flex-end;
+    letter-spacing: .25em; white-space: nowrap; padding-right: 4px;
+  }
+  .side .poem span { color: var(--shu); }
+
+  /* ── Kopfzeile ── */
+  .main { min-width: 0; padding: 0 44px 80px; }
+  .top { display: flex; align-items: center; gap: 18px; padding: 22px 0 18px; border-bottom: 1px solid var(--hair); position: sticky; top: 0; background: color-mix(in srgb, var(--washi) 92%, transparent); backdrop-filter: blur(6px); z-index: 5; }
+  .search {
+    flex: 1; max-width: 560px; display: flex; align-items: center; gap: 12px; padding: 10px 4px; color: var(--usuzumi);
+    border-bottom: 2px solid var(--sumi); position: relative;
+  }
+  .search::after { content: '筆'; position: absolute; right: 4px; font: 16px var(--fude); color: var(--sumi2); }
+  .search svg { width: 18px; height: 18px; }
+  .seal-note { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--sumi2); }
+  .seal-note i { font-style: normal; font: 400 14px var(--fude); color: var(--shu); border: 1.5px solid var(--shu); padding: 3px 5px; border-radius: 3px; writing-mode: vertical-rl; filter: url(#stamp); }
+  .tog { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--sumi); background: none; font: 16px var(--fude); cursor: pointer; }
+
+  /* ── Hero ── */
+  .hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; align-items: center; padding: 54px 0 40px; position: relative; }
+  .hero h1 { font: 800 clamp(48px, 6.4vw, 92px)/1.02 var(--mincho); letter-spacing: -.01em; margin: 0 0 22px; }
+  .hero h1 em { font-style: normal; position: relative; white-space: nowrap; }
+  .hero h1 em svg { position: absolute; left: -4%; bottom: -.06em; width: 108%; height: .42em; z-index: -1; }
+  .hero h1 em svg path { stroke: var(--shu); stroke-width: 14; fill: none; stroke-linecap: round; stroke-dasharray: 700; stroke-dashoffset: 700; animation: draw 1.2s .7s cubic-bezier(.6,.1,.2,1) forwards; }
+  .eyebrow { font: 500 12px var(--gothic); letter-spacing: .35em; color: var(--usuzumi); margin-bottom: 18px; display: flex; gap: 12px; align-items: center; }
+  .eyebrow::before { content: ''; width: 40px; height: 2px; background: var(--sumi); }
+  .hero p { font-size: 17.5px; max-width: 44ch; color: var(--sumi2); margin: 0 0 30px; }
+  .btns { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; font: 700 15px var(--gothic); cursor: pointer;
+    background: var(--sumi); color: var(--washi); border: 0; border-radius: 3px; position: relative; text-decoration: none;
+    transition: transform .2s;
+  }
+  .btn::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--sumi); transform: translate(5px, 5px); border-radius: 3px; filter: url(#rough); transition: transform .2s; }
+  .btn:hover { transform: translate(-1px, -1px); }
+  .btn:hover::after { transform: translate(7px, 7px); }
+  .btn.ghost { background: transparent; color: var(--sumi); border: 2px solid var(--sumi); }
+  .btn.ghost::after { display: none; }
+
+  .enso-wrap { position: relative; justify-self: center; width: min(420px, 100%); aspect-ratio: 1; }
+  .enso { width: 100%; height: 100%; overflow: visible; }
+  .enso path { fill: none; stroke: var(--enso); stroke-linecap: round; stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 2.4s .2s cubic-bezier(.55,.05,.25,1) forwards; }
+  .enso .k { font: 400 172px var(--fude); fill: var(--enso); opacity: 0; animation: fadein 1.4s 1.6s forwards; }
+  .enso-wrap .stamp {
+    position: absolute; right: 6%; bottom: 10%; writing-mode: vertical-rl; background: var(--shu); color: var(--on-shu);
+    font: 400 18px/1.15 var(--fude); padding: 10px 7px; border-radius: 4px; transform: rotate(3deg) scale(.6); opacity: 0; filter: url(#stamp);
+    animation: stamp .35s 2.4s cubic-bezier(.3,1.6,.5,1) forwards;
+  }
+  .vert { position: absolute; left: -10px; top: 6%; writing-mode: vertical-rl; font: 400 22px/1 var(--fude); letter-spacing: .4em; color: var(--usuzumi); }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fadein { to { opacity: 1; } }
+  @keyframes stamp { to { transform: rotate(3deg) scale(1); opacity: 1; } }
+
+  /* ── Abschnittsköpfe ── */
+  .sec { display: flex; align-items: baseline; gap: 16px; margin: 56px 0 20px; }
+  .sec .num { font: 400 34px/1 var(--fude); color: var(--shu); }
+  .sec h2 { font: 800 34px/1 var(--mincho); margin: 0; }
+  .sec .rule { flex: 1; height: 8px; align-self: center; }
+  .sec small { color: var(--usuzumi); font-size: 13px; }
+
+  /* ── Kategorien als Holzschnitt-Kacheln ── */
+  .cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1.5px solid var(--sumi); border-left: 1.5px solid var(--sumi); }
+  .cat {
+    position: relative; min-height: 180px; padding: 18px 18px 16px; text-decoration: none; overflow: hidden;
+    border-right: 1.5px solid var(--sumi); border-bottom: 1.5px solid var(--sumi); display: flex; flex-direction: column;
+    transition: background-color .35s;
+  }
+  .cat .kanji { position: absolute; right: 10px; top: 4px; font: 400 92px/1 var(--fude); color: var(--sumi); opacity: .9; transition: transform .6s cubic-bezier(.2,.8,.2,1), color .3s; }
+  .cat .hatch { position: absolute; inset: 0; opacity: 0; transition: opacity .35s; pointer-events: none; }
+  .cat b { margin-top: auto; font: 800 22px/1.1 var(--mincho); position: relative; }
+  .cat small { color: var(--sumi2); font-size: 12.5px; line-height: 1.45; position: relative; margin-top: 4px; max-width: 24ch; }
+  .cat .cnt { font: 500 11px var(--gothic); letter-spacing: .2em; color: var(--usuzumi); position: relative; }
+  .cat:hover .hatch { opacity: 1; }
+  .cat:hover .kanji { transform: translate(-6px, 6px) rotate(-4deg) scale(1.06); color: var(--shu); }
+  .cat.big { grid-column: span 2; background: var(--big); color: var(--big-ink); }
+  .cat.big small, .cat.big .cnt { color: var(--big-mute); }
+  .cat.big .kanji { color: var(--big-ink); font-size: 140px; opacity: .95; }
+  .cat.big:hover .kanji { color: var(--shu); }
+
+  /* ── Werkzeugkarten: Tusche auf Papier ── */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px 20px; }
+  .card { position: relative; padding: 18px 18px 16px 20px; text-decoration: none; display: block; min-height: 110px; }
+  .card::before { /* verwackelter Rahmen */
+    content: ''; position: absolute; inset: 0; border: 1.6px solid var(--sumi); border-radius: 2px; filter: url(#rough); transition: transform .3s;
+  }
+  .card::after { /* Tuschefleck in der Ecke */
+    content: ''; position: absolute; left: -6px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: var(--sumi); filter: url(#blot);
+  }
+  .card:hover::before { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 -1px var(--washi2); }
+  .card b { font: 700 17px/1.3 var(--mincho); display: block; }
+  .card small { display: block; color: var(--sumi2); font-size: 13px; margin-top: 4px; line-height: 1.5; }
+  .card .tag { position: absolute; right: 12px; top: 12px; font: 400 15px var(--fude); color: var(--shu); }
+
+  /* ── Beispiel-Werkzeug ── */
+  .tool { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .panel { position: relative; padding: 22px; }
+  .panel::before { content: ''; position: absolute; inset: 0; border: 1.6px solid var(--sumi); filter: url(#rough); pointer-events: none; }
+  .panel h3 { font: 700 19px var(--mincho); margin: 0 0 14px; display: flex; gap: 10px; align-items: center; }
+  .panel h3 span { font: 400 14px var(--fude); color: var(--on-shu); background: var(--shu); border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; }
+  label { display: block; font-size: 12px; letter-spacing: .12em; color: var(--usuzumi); margin: 14px 0 6px; }
+  input[type=text], select {
+    width: 100%; font: 500 16px var(--gothic); padding: 9px 2px; background: transparent; border: 0; border-bottom: 1.5px solid var(--sumi); outline: none; color: var(--sumi);
+  }
+  input[type=text]:focus { border-bottom-color: var(--shu); }
+  input[type=range] { width: 100%; accent-color: var(--sumi); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .chip { border: 1.5px solid var(--sumi); padding: 4px 12px; border-radius: 99px; font-size: 13px; cursor: pointer; background: none; font-family: var(--gothic); }
+  .chip.on { background: var(--sumi); color: var(--washi); }
+  .result { font: 500 22px/1.4 'Courier New', monospace; letter-spacing: .04em; padding: 18px; background: var(--washi2); position: relative; word-break: break-all; }
+  .meter { display: flex; gap: 6px; margin: 16px 0 6px; }
+  .meter i { flex: 1; height: 8px; background: var(--sumi); filter: url(#rough); border-radius: 4px; }
+  .meter i:last-child { background: var(--hair); }
+  .note { color: var(--usuzumi); font-size: 13px; }
+
+  .foot { margin-top: 70px; padding-top: 20px; border-top: 1px solid var(--hair); display: flex; justify-content: space-between; color: var(--usuzumi); font-size: 12.5px; }
+  .foot b { font: 400 18px var(--fude); color: var(--sumi); }
+
+  .banner { position: fixed; bottom: 16px; right: 16px; background: var(--sumi); color: var(--washi); padding: 10px 16px; font-size: 12.5px; border-radius: 3px; z-index: 10; }
+  .banner b { color: var(--banner-b, #ff8a73); }
+
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; } .side { display: none; } .main { padding: 0 18px 60px; }
+    .hero, .tool { grid-template-columns: 1fr; } .cats { grid-template-columns: 1fr 1fr; } .seal-note span { display: none; }
+  }
+
+  /* ═════════ Theme-Auswahl ═════════ */
+  .tp { position: relative; }
+  .tog { color: var(--sumi); transition: transform .4s cubic-bezier(.3,1.6,.5,1), background-color .3s; }
+  .tog:hover { transform: rotate(-12deg); }
+  .tog:focus-visible, .tp-opt:focus-visible, .chip:focus-visible, .btn:focus-visible { outline: 2px solid var(--shu); outline-offset: 3px; }
+  .tp-menu {
+    position: absolute; right: 0; top: calc(100% + 12px); width: 340px; padding: 10px; z-index: 30;
+    background: var(--washi); border: 1.5px solid var(--sumi); border-radius: 4px;
+    box-shadow: 8px 8px 0 -2px var(--washi2), 8px 8px 0 0 var(--sumi);
+    animation: tpIn .25s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes tpIn { from { opacity: 0; transform: translateY(-6px); } }
+  .tp-h { font: 700 15px var(--mincho); padding: 4px 8px 10px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--hair); margin-bottom: 6px; }
+  .tp-h span { font: 400 13px var(--gothic); color: var(--usuzumi); }
+  .tp-opt {
+    width: 100%; display: grid; grid-template-columns: 46px 1fr auto; gap: 12px; align-items: center; text-align: left;
+    padding: 8px; border: 0; border-radius: 3px; background: none; cursor: pointer; color: var(--sumi); font-family: var(--gothic);
+  }
+  .tp-opt:hover { background: color-mix(in srgb, var(--washi2) 70%, transparent); }
+  .tp-sw { width: 46px; height: 46px; border-radius: 3px; position: relative; overflow: hidden; background: var(--s0); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .18); display: grid; place-items: center; }
+  .tp-sw i { font: 400 22px/1 var(--fude); font-style: normal; color: var(--s2); position: relative; }
+  .tp-sw em { position: absolute; right: 4px; bottom: 4px; width: 11px; height: 11px; border-radius: 2px; background: var(--s3); }
+  .tp-sw::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: var(--s1); opacity: .7; }
+  .tp-opt b { font: 700 15px var(--mincho); display: block; }
+  .tp-opt small { color: var(--usuzumi); font-size: 12px; line-height: 1.35; display: block; }
+  .tp-opt .ok { font: 400 15px var(--fude); color: var(--shu); visibility: hidden; }
+  .tp-opt[aria-checked="true"] .ok { visibility: visible; }
+  .tp-opt[aria-checked="true"] { background: color-mix(in srgb, var(--washi2) 90%, transparent); }
+
+  .pat { stroke: var(--sumi); }
+  .sec .rule path { stroke: var(--sumi); }
+  .deco, .scene { display: none; }
+  .hero { isolation: isolate; }
+  .hero-copy { position: relative; z-index: 1; }
+
+  /* ═════════ Sumi-Glas: Landschaft hinten, Glas NUR an Seitenleiste und Kopfzeile ═════════ */
+  [data-t="sumi-glas"] { --washi: #f1e9d7; }
+  [data-t="sumi-glas"] body { background-color: #ece4d2; }
+  [data-t="sumi-glas"] .scene { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  [data-t="sumi-glas"] .scene svg { width: 100%; height: 100%; display: block; }
+  [data-t="sumi-glas"] .shell { grid-template-columns: 276px 1fr; }
+  [data-t="sumi-glas"] .side {
+    margin: 14px 0 14px 14px; height: calc(100vh - 28px); top: 14px; border-radius: 18px; border-right: 0;
+    background: rgb(248 243 232 / .5); backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    border: 1px solid rgb(255 255 255 / .55); box-shadow: 0 24px 60px -34px rgb(23 20 15 / .5);
+  }
+  [data-t="sumi-glas"] .side::after { display: none; }
+  [data-t="sumi-glas"] .main { padding: 0 30px 80px; }
+  [data-t="sumi-glas"] .top {
+    margin-top: 14px; padding: 10px 14px 10px 20px; border-radius: 16px; top: 14px; border-bottom: 0;
+    background: rgb(248 243 232 / .52); backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    border: 1px solid rgb(255 255 255 / .55); box-shadow: 0 18px 44px -30px rgb(23 20 15 / .45);
+  }
+  [data-t="sumi-glas"] .hero { padding: 64px 0 120px; }
+  /* Alles unter dem Hero liegt auf festem Papier, kein Glas */
+  [data-t="sumi-glas"] .sheet {
+    background: var(--washi) var(--tex1); margin: 0 -30px; padding: 10px 36px 40px; border-radius: 18px 18px 0 0;
+    box-shadow: 0 -30px 60px -40px rgb(23 20 15 / .5); position: relative;
+  }
+  [data-t="sumi-glas"] .sheet::before { /* Tuschestrich als Blattkante */
+    content: ''; position: absolute; left: 36px; right: 36px; top: 0; height: 3px; background: var(--sumi); filter: url(#rough); opacity: .8; border-radius: 3px;
+  }
+
+  /* ═════════ Yoru 夜: Nachtblau, Mond, Gold ═════════ */
+  [data-t="yoru"] {
+    --washi: #11131d; --washi2: #1c2030; --sumi: #ebe5d6; --sumi2: #c9c3b4; --usuzumi: #8d8b99; --hair: #2c3045;
+    --shu: #d9b25f; --on-shu: #11131d; --banner-b: #8a6a24; --enso: #ebe5d6;
+    --big: #1d2236; --big-ink: #ebe5d6; --big-mute: #9a98a6;
+    --tex1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .82 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    --tex2: radial-gradient(1px 1px at 12% 18%, #fff8 50%, transparent), radial-gradient(1px 1px at 72% 8%, #fff6 50%, transparent), radial-gradient(1.4px 1.4px at 46% 30%, #fff5 50%, transparent), radial-gradient(1px 1px at 88% 42%, #fff6 50%, transparent), radial-gradient(1px 1px at 28% 64%, #fff4 50%, transparent);
+    color-scheme: dark;
+  }
+  [data-t="yoru"] body { background-size: auto, 900px 700px; }
+  [data-t="yoru"] .moon {
+    display: block; position: absolute; inset: 16%; border-radius: 50%; z-index: -1;
+    background: radial-gradient(circle at 40% 38%, #f7efd9, #e6d6aa 55%, #cdb77d);
+    box-shadow: 0 0 80px 20px rgb(230 214 170 / .18), 0 0 200px 60px rgb(230 214 170 / .08);
+    opacity: .92;
+  }
+  [data-t="yoru"] .enso .k { fill: #11131d; }
+  [data-t="yoru"] .enso path { stroke: #ebe5d6; opacity: .9; }
+  [data-t="yoru"] .btn { background: var(--shu); color: var(--on-shu); }
+  [data-t="yoru"] .btn::after { border-color: var(--shu); }
+  [data-t="yoru"] .btn.ghost { background: transparent; color: var(--sumi); border-color: var(--sumi); }
+  [data-t="yoru"] .cat.big .kanji { color: var(--shu); }
+  [data-t="yoru"] .hero h1 em svg path { stroke: var(--shu); opacity: .75; }
+
+  /* ═════════ Sakura 桜: Rosa Papier, Pflaumentinte, Blütenblätter ═════════ */
+  [data-t="sakura"] {
+    --washi: #f8eded; --washi2: #f0dde0; --sumi: #3a2530; --sumi2: #5e4450; --usuzumi: #94737f; --hair: #e3c7ce;
+    --shu: #c2456a; --banner-b: #f6a3bb; --enso: #3a2530; --big: #3a2530; --big-mute: #cfb2bc;
+    --tex1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .3 0 0 0 0 .38 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  [data-t="sakura"] .petals { display: block; position: absolute; inset: -40px -44px 0 -44px; overflow: hidden; pointer-events: none; z-index: -1; }
+  [data-t="sakura"] .petals i {
+    position: absolute; top: -20px; width: 12px; height: 12px; border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #f6c4d2, #e78aa6);
+    opacity: .85; animation: fall linear infinite;
+  }
+  @keyframes fall {
+    0% { transform: translate(0, -20px) rotate(0); opacity: 0; }
+    10% { opacity: .85; }
+    100% { transform: translate(var(--dx), 560px) rotate(540deg); opacity: 0; }
+  }
+
+  /* ═════════ Ai 藍: Indigo-Färbung, Seigaiha-Wellen ═════════ */
+  [data-t="ai"] {
+    --washi: #eaeef2; --washi2: #dbe2ea; --sumi: #15233d; --sumi2: #34445f; --usuzumi: #6b7890; --hair: #c3cdd9;
+    --shu: #b8402a; --enso: #15233d; --big: #1d3260; --big-mute: #a9b8d2;
+    --tex1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .3 0 0 0 0 .5 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  [data-t="ai"] .side { background: linear-gradient(var(--washi) 55%, transparent), var(--wave-side) bottom / 40px 20px; }
+  [data-t="ai"] .cat.big { background: var(--big) var(--wave-big) 0 0 / 40px 20px; }
+  [data-t="ai"] .hero::after { /* Wellenband unter dem Hero */
+    content: ''; position: absolute; left: -44px; right: -44px; bottom: 0; height: 60px; z-index: -1;
+    background: var(--wave-side) 0 0 / 40px 20px; mask-image: linear-gradient(transparent, #000 60%);
+  }
+  [data-t="ai"] .hero { padding-bottom: 80px; }
+  [data-t="ai"] .side .poem { background: var(--washi); padding: 10px 4px; }
+
+  /* ═════════ Kintsugi 金: Schwarzer Lack, goldene Nähte ═════════ */
+  [data-t="kintsugi"] {
+    --washi: #0f0e0d; --washi2: #1b1916; --sumi: #efe6d2; --sumi2: #cfc5b0; --usuzumi: #978d7a; --hair: #2e2a24;
+    --shu: #c9a24a; --on-shu: #0f0e0d; --banner-b: #8a6a24; --enso: #efe6d2; --big: #1a1815; --big-ink: #efe6d2; --big-mute: #978d7a;
+    --gold: linear-gradient(100deg, #8a6a24, #e8c873 30%, #b38a35 55%, #f3dc95 80%, #a17a2c);
+    --tex1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .7 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    --tex2: radial-gradient(120% 80% at 70% 0%, #241f18 0%, transparent 60%);
+    color-scheme: dark;
+  }
+  [data-t="kintsugi"] .seams { display: block; position: absolute; inset: 0 -44px; width: calc(100% + 88px); height: 100%; z-index: -1; pointer-events: none; }
+  [data-t="kintsugi"] .seams path { fill: none; stroke: url(#goldGrad); stroke-width: 2.4; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgb(232 200 115 / .5)); stroke-dasharray: 900; stroke-dashoffset: 900; animation: draw 2.6s .4s ease-out forwards; }
+  [data-t="kintsugi"] .seams path:nth-child(2) { animation-delay: 1.2s; stroke-width: 1.6; }
+  [data-t="kintsugi"] .seams path:nth-child(4) { animation-delay: 1.5s; stroke-width: 1.4; }
+  [data-t="kintsugi"] .hero h1 em { background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  [data-t="kintsugi"] .hero h1 em svg path { stroke: #c9a24a; opacity: .35; }
+  [data-t="kintsugi"] .btn { background: var(--gold); color: #0f0e0d; }
+  [data-t="kintsugi"] .btn::after { border-color: #c9a24a; }
+  [data-t="kintsugi"] .btn.ghost { background: transparent; color: var(--sumi); border-color: #c9a24a; }
+  [data-t="kintsugi"] .cat { border-color: #3a342b; }
+  [data-t="kintsugi"] .cats { border-color: #3a342b; }
+  [data-t="kintsugi"] .cat:hover { box-shadow: inset 0 0 0 1px #c9a24a; }
+  [data-t="kintsugi"] .cat.big .kanji, [data-t="kintsugi"] .cat:hover .kanji { color: #d9b664; }
+  [data-t="kintsugi"] .card::before { border-color: #4a4236; }
+  [data-t="kintsugi"] .card::after { background: var(--gold); filter: none; width: 3px; height: 26px; border-radius: 2px; left: -2px; }
+  [data-t="kintsugi"] .card:hover::before { border-color: #c9a24a; box-shadow: none; }
+  [data-t="kintsugi"] .enso path:first-child { stroke: url(#goldGrad); }
+  [data-t="kintsugi"] .side::after { background: var(--gold); filter: none; width: 2px; opacity: .7; }
+
+  @media (max-width: 900px) {
+    [data-t="sumi-glas"] .main { padding: 0 14px 60px; }
+    [data-t="sumi-glas"] .sheet { margin: 0 -14px; padding: 10px 18px 30px; }
+    .tp-menu { width: min(340px, calc(100vw - 32px)); }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; } }
+</style>
+</head>
+<body>
+<!-- Filter: verwackelte Tuschelinie, Stempel-Textur, Tintenfleck, Schraffur -->
+<svg class="defs" aria-hidden="true">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+  <filter id="stamp"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.45" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency=".06" seed="2" result="w"/><feDisplacementMap in="c" in2="w" scale="2.4"/></filter>
+  <filter id="blot"><feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+  <filter id="brush" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".02 .4" numOctaves="3" seed="11" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="9" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="1" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.45" result="gm"/><feComposite in="d" in2="gm" operator="in"/></filter>
+  <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6a24"/><stop offset=".3" stop-color="#e8c873"/><stop offset=".55" stop-color="#b38a35"/><stop offset=".8" stop-color="#f3dc95"/><stop offset="1" stop-color="#a17a2c"/></linearGradient>
+  <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="7" class="pat" stroke-width="1.1" opacity=".22"/></pattern>
+  <pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V8M0 0H8" class="pat" stroke-width="1" opacity=".16"/></pattern>
+</svg>
+
+<div class="scene" aria-hidden="true"><svg id="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice"></svg></div>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="#"><span class="hanko">読</span><span><b>Yomi</b><small>547 WERKZEUGE</small></span></a>
+    <nav class="nav">
+      <a class="on" href="#"><span class="k">始</span>Start</a>
+      <a href="#"><span class="k">星</span>Favoriten<span class="n">4</span></a>
+      <a href="#"><span class="k">跡</span>Zuletzt benutzt</a>
+    </nav>
+    <div class="nav-h">KATEGORIEN</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="poem">道具は<span>手元</span>に残る</div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Werkzeug suchen …</div>
+      <div class="seal-note"><span>Nichts verlässt dein Gerät</span><i>私用</i></div>
+      <div class="tp">
+        <button class="tog" id="tpBtn" aria-haspopup="menu" aria-expanded="false" title="Theme wählen">墨</button>
+        <div class="tp-menu" id="tpMenu" role="menu" hidden></div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="deco petals" aria-hidden="true"></div>
+      <svg class="deco seams" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M590 -10 L630 80 L612 150 L690 205 L676 300 L740 430"/>
+        <path d="M690 205 L790 178 L852 232 L1010 196"/>
+        <path d="M630 80 L752 52 L836 -10"/>
+        <path d="M852 232 L900 330 L880 430"/>
+      </svg>
+      <div class="hero-copy">
+        <div class="eyebrow">YOMI · 読み · WERKZEUGKASTEN</div>
+        <h1>Werkzeuge,<br>die bei dir <em>bleiben.<svg viewBox="0 0 300 40" preserveAspectRatio="none"><path class="ink" d="M6 26 C 70 14, 160 30, 294 16"/></svg></em></h1>
+        <p>547 Werkzeuge für Bilder, PDFs, Daten, Code und Medien. Mit ruhiger Hand gemacht, laufen sie ganz in deinem Browser, nichts wird hochgeladen.</p>
+        <div class="btns"><a class="btn" href="#">Werkzeug suchen <span style="font:13px var(--fude)">⌘K</span></a><a class="btn ghost" href="#">Datei ablegen</a></div>
+      </div>
+      <div class="enso-wrap">
+        <div class="deco moon" aria-hidden="true"></div>
+        <div class="vert">一筆入魂</div>
+        <svg class="enso" viewBox="0 0 400 400">
+          <g filter="url(#brush)">
+            <path d="M232 62 C 120 40, 52 120, 60 214 C 68 312, 170 356, 252 330 C 334 304, 362 214, 330 142 C 306 88, 262 70, 214 74" stroke-width="30"/>
+            <path d="M226 66 C 150 54, 86 104, 74 176" stroke-width="12" style="animation-delay:.35s;opacity:.55"/>
+          </g>
+          <text class="k" x="200" y="262" text-anchor="middle">読</text>
+        </svg>
+        <div class="stamp">夜見</div>
+      </div>
+    </section>
+
+    <div class="sheet">
+    <div class="sec"><span class="num">一</span><h2>Kategorien</h2><svg class="rule" viewBox="0 0 400 8" preserveAspectRatio="none"><path class="ink" d="M0 4 Q 200 1 400 5" stroke-width="2" fill="none"/></svg><small>zwölf Fächer</small></div>
+    <div class="cats" id="cats"></div>
+
+    <div class="sec"><span class="num">二</span><h2>Meistgenutzt</h2><svg class="rule" viewBox="0 0 400 8" preserveAspectRatio="none"><path class="ink" d="M0 5 Q 200 2 400 4" stroke-width="2" fill="none"/></svg></div>
+    <div class="grid" id="grid"></div>
+
+    <div class="sec"><span class="num">三</span><h2>So sähe ein Werkzeug aus</h2><svg class="rule" viewBox="0 0 400 8" preserveAspectRatio="none"><path class="ink" d="M0 4 Q 200 6 400 3" stroke-width="2" fill="none"/></svg></div>
+    <div class="tool">
+      <div class="panel">
+        <h3><span>鍵</span>Passwort-Generator</h3>
+        <label>LÄNGE · 20</label><input type="range" min="8" max="64" value="20">
+        <label>ZEICHEN</label>
+        <div class="chips"><button class="chip on">A–Z</button><button class="chip on">a–z</button><button class="chip on">0–9</button><button class="chip">!#%</button></div>
+        <label>NOTIZ</label><input type="text" value="Für das Postfach">
+        <div style="margin-top:22px"><a class="btn" href="#">Neu erzeugen</a></div>
+      </div>
+      <div class="panel">
+        <h3><span>果</span>Ergebnis</h3>
+        <div class="result">Kq7·ume·Tz9wR2·hanaB</div>
+        <div class="meter"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="note">≈ 119 Bit Entropie · sehr stark</div>
+      </div>
+    </div>
+
+    <footer class="foot"><span><b>読</b> Yomi, privat und lokal</span><span id="footNote"></span></footer>
+    </div>
+  </div>
+</div>
+<div class="banner"><b>Vorlage</b> · Theme oben rechts wechseln (Taste T) · nur ein Designvorschlag</div>
+
+<script>
+  const CATS = [
+    ['画', 'Bilder', 'Bearbeiten, umwandeln, verkleinern und gestalten.', 99],
+    ['紙', 'PDF', 'Zusammenfügen, teilen, ordnen, signieren.', 59],
+    ['数', 'Daten', 'CSV, JSON, YAML und Statistik.', 38],
+    ['工', 'Entwickler', 'Kodieren, formatieren, testen.', 109],
+    ['文', 'Text', 'Zählen, bereinigen, vergleichen.', 50],
+    ['彩', 'Design', 'Farben, Verläufe, Schatten, CSS.', 21],
+    ['箱', 'Dateien', 'ZIP, Prüfsummen, Verschlüsselung.', 12],
+    ['暦', 'Alltag', 'Rechner, Umrechner, Zeit, QR.', 81],
+    ['商', 'Business', 'Rechnungen, Angebote, Kennzahlen.', 19],
+    ['話', 'Social', 'Bilder und Texte für Netzwerke.', 16],
+    ['守', 'Sicherheit', 'Passwörter, Schlüssel, Metadaten.', 8],
+    ['音', 'Audio & Video', 'Schneiden, umwandeln, aufnehmen.', 35],
+  ]
+  document.getElementById('nav').innerHTML = CATS.map(([k, n, , c]) => `<a href="#"><span class="k">${k}</span>${n}<span class="n">${c}</span></a>`).join('')
+  document.getElementById('cats').innerHTML = CATS.slice(0, 10).map(([k, n, d, c], i) => `
+    <a class="cat ${i === 0 || i === 3 ? 'big' : ''}" href="#">
+      <svg class="hatch" width="100%" height="100%"><rect width="100%" height="100%" fill="url(#${i % 2 ? 'cross' : 'hatch'})"/></svg>
+      <span class="kanji">${k}</span><span class="cnt">${String(c).padStart(3, '0')} WERKZEUGE</span><b>${n}</b><small>${d}</small>
+    </a>`).join('')
+  const TOP = [['Foto-Editor', 'Zuschneiden, anpassen, filtern und beschriften.', '画'], ['PDF-Editor', 'Text, Bilder und Unterschriften einfügen.', '紙'], ['Bild komprimieren', 'Verkleinern mit Live-Vorschau.', '画'], ['PDFs zusammenfügen', 'Mehrere PDFs in beliebiger Reihenfolge.', '紙'], ['Passwort-Generator', 'Starke Zufallspasswörter mit Entropie.', '守'], ['CSV Studio', 'Tabellen ansehen, filtern, umwandeln.', '数'], ['Rechnungs-Generator', 'Rechnungen als PDF, lokal erstellt.', '商'], ['JSON formatieren', 'Verschönern oder minifizieren.', '数']]
+  document.getElementById('grid').innerHTML = TOP.map(([n, d, k]) => `<a class="card" href="#"><span class="tag">${k}</span><b>${n}</b><small>${d}</small></a>`).join('')
+
+  // ── Tuschmalerei (Sumi-e): Sonne, Bergketten im Nebel, Vögel ──
+  ;(() => {
+    let seed = 7
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    const ridge = (base, amp, rough, steps = 9) => {
+      let pts = [[0, base], [1600, base + (rnd() - .5) * amp * .6]]
+      let a = amp
+      for (let k = 0; k < steps; k++) {
+        const n = [pts[0]]
+        for (let i = 1; i < pts.length; i++) {
+          const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]
+          n.push([(x0 + x1) / 2, (y0 + y1) / 2 + (rnd() - .62) * a], pts[i])
+        }
+        pts = n; a *= rough
+      }
+      return 'M' + pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join(' L') + ' L1600 1000 L0 1000 Z'
+    }
+    const layers = [
+      { base: 520, amp: 420, rough: .55, ink: .16, blur: 3.2 },
+      { base: 640, amp: 360, rough: .56, ink: .28, blur: 2 },
+      { base: 760, amp: 300, rough: .58, ink: .46, blur: 1 },
+      { base: 880, amp: 220, rough: .6, ink: .78, blur: 0 },
+    ]
+    let defs = `<defs>
+      <filter id="m-edge" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".012 .05" numOctaves="4" seed="9" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="22"/></filter>
+      <radialGradient id="sun"><stop offset="0" stop-color="#d23a22"/><stop offset=".7" stop-color="#c8341f"/><stop offset="1" stop-color="#c8341f" stop-opacity="0"/></radialGradient>
+      <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece4d2" stop-opacity="0"/><stop offset=".55" stop-color="#ece4d2" stop-opacity=".92"/><stop offset="1" stop-color="#ece4d2" stop-opacity="0"/></linearGradient>`
+    layers.forEach((l, i) => {
+      defs += `<linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17140f" stop-opacity="${l.ink}"/><stop offset=".35" stop-color="#17140f" stop-opacity="${l.ink * .55}"/><stop offset=".75" stop-color="#17140f" stop-opacity="0"/></linearGradient>`
+      if (l.blur) defs += `<filter id="b${i}"><feGaussianBlur stdDeviation="${l.blur}"/></filter>`
+    })
+    defs += '</defs>'
+    let body = `<circle cx="1190" cy="250" r="96" fill="url(#sun)" opacity=".9"/>`
+    layers.forEach((l, i) => {
+      body += `<g ${l.blur ? `filter="url(#b${i})"` : ''}><path d="${ridge(l.base, l.amp, l.rough)}" fill="url(#g${i})" filter="url(#m-edge)"/></g>`
+      body += `<rect x="0" y="${l.base - 40}" width="1600" height="${150 + i * 20}" fill="url(#mist)" opacity="${.85 - i * .15}"/>`
+    })
+    const birds = [[1040, 190, 1], [1080, 170, .8], [1112, 205, .7], [990, 220, .6]]
+    body += birds.map(([x, y, s]) => `<path d="M${x} ${y} q ${9 * s} ${-7 * s} ${17 * s} 0 q ${8 * s} ${-7 * s} ${17 * s} 0" fill="none" stroke="#17140f" stroke-width="${2.2 * s}" stroke-linecap="round" opacity=".8"/>`).join('')
+    // kleines Boot im Nebel
+    body += `<g opacity=".75" transform="translate(470 905)"><path d="M0 0 q 40 12 80 0 l -8 8 q -32 6 -64 0z" fill="#17140f"/><path d="M38 0 v -26 M38 -26 l 14 22" stroke="#17140f" stroke-width="2" fill="none"/></g>`
+    document.getElementById('scene').innerHTML = defs + body
+  })()
+
+  // ── Themes ──
+  const THEMES = [
+    { id: 'sumi', k: '墨', name: 'Sumi', desc: 'Tusche auf Washi-Papier, Zinnober-Stempel', sw: ['#f3ecdc', '#e9dfc8', '#17140f', '#c8341f'] },
+    { id: 'sumi-glas', k: '硝', name: 'Sumi-Glas', desc: 'Tuschlandschaft, Glas nur an Leiste und Kopfzeile', sw: ['#ece4d2', '#b9b2a3', '#17140f', '#c8341f'] },
+    { id: 'sakura', k: '桜', name: 'Sakura', desc: 'Blassrosa Papier, Pflaumentinte, Blüten', sw: ['#f8eded', '#f0dde0', '#3a2530', '#c2456a'] },
+    { id: 'ai', k: '藍', name: 'Ai', desc: 'Indigo-Färbung mit Seigaiha-Wellen', sw: ['#eaeef2', '#1d3260', '#15233d', '#b8402a'] },
+    { id: 'yoru', k: '夜', name: 'Yoru', desc: 'Nachtblau, Vollmond und Gold', sw: ['#11131d', '#1d2236', '#ebe5d6', '#d9b25f'] },
+    { id: 'kintsugi', k: '金', name: 'Kintsugi', desc: 'Schwarzer Lack mit goldenen Nähten', sw: ['#0f0e0d', '#1b1916', '#efe6d2', '#c9a24a'] },
+  ]
+  const html = document.documentElement
+  const btn = document.getElementById('tpBtn'), menu = document.getElementById('tpMenu')
+  // Seigaiha-Kacheln in den Farben des Ai-Themes
+  const wave = (fill, stroke) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='40' height='20'><g fill='${fill}' stroke='${stroke}' stroke-width='1.1'><g id='w'><circle r='19'/><circle r='14'/><circle r='9'/><circle r='4'/></g><use href='#w' x='40'/><use href='#w' x='20' y='10'/><use href='#w' y='20'/><use href='#w' x='40' y='20'/></g></svg>`)}")`
+  html.style.setProperty('--wave-side', wave('#eaeef2', '#9fb0c8'))
+  html.style.setProperty('--wave-big', wave('#1d3260', '#3a5288'))
+  // Blütenblätter für Sakura
+  document.querySelector('.petals').innerHTML = Array.from({ length: 16 }, (_, i) =>
+    `<i style="left:${(i * 37) % 100}%;animation-duration:${9 + (i % 5) * 1.6}s;animation-delay:${-((i * 1.7) % 11)}s;width:${9 + (i % 4) * 3}px;height:${9 + (i % 4) * 3}px;--dx:${(i % 2 ? 1 : -1) * (30 + (i * 13) % 60)}px"></i>`).join('')
+
+  const set = (id) => {
+    const t = THEMES.find((x) => x.id === id) || THEMES[0]
+    html.dataset.t = t.id
+    btn.textContent = t.k
+    btn.setAttribute('aria-label', `Theme wählen, aktuell ${t.name}`)
+    document.getElementById('footNote').textContent = `Vorschlag „${t.name}“: ${t.desc}`
+    menu.querySelectorAll('.tp-opt').forEach((o) => o.setAttribute('aria-checked', o.dataset.id === t.id))
+    menu.querySelector('.tp-h span').textContent = t.name
+    try { localStorage.setItem('yomi:vorschlag-theme', t.id) } catch {}
+    history.replaceState(null, '', '#' + t.id)
+  }
+  menu.innerHTML = `<div class="tp-h">Theme <span></span></div>` + THEMES.map((t) => `
+    <button class="tp-opt" role="menuitemradio" data-id="${t.id}" style="--s0:${t.sw[0]};--s1:${t.sw[1]};--s2:${t.sw[2]};--s3:${t.sw[3]}">
+      <span class="tp-sw"><i>${t.k}</i><em></em></span><span><b>${t.name}</b><small>${t.desc}</small></span><span class="ok">印</span>
+    </button>`).join('')
+  const open = (v) => { menu.hidden = !v; btn.setAttribute('aria-expanded', v); if (v) menu.querySelector('[aria-checked="true"]')?.focus() }
+  btn.onclick = () => open(menu.hidden)
+  menu.onclick = (e) => { const o = e.target.closest('.tp-opt'); if (o) set(o.dataset.id) }
+  menu.onkeydown = (e) => {
+    const items = [...menu.querySelectorAll('.tp-opt')], i = items.indexOf(document.activeElement)
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus() }
+    if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus() }
+  }
+  document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) open(false) })
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.hidden) { open(false); btn.focus() }
+    if ((e.key === 't' || e.key === 'T') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+      const i = THEMES.findIndex((x) => x.id === html.dataset.t); set(THEMES[(i + 1) % THEMES.length].id)
+    }
+  })
+  let start = location.hash.slice(1)
+  if (!THEMES.some((t) => t.id === start)) { try { start = localStorage.getItem('yomi:vorschlag-theme') } catch {} }
+  set(start)
+</script>
+</body>
+</html>
