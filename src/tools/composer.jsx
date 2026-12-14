@@ -18,8 +18,8 @@ export const SIZES = {
   tiktok: { l: 'TikTok (1080×1920)', w: 1080, h: 1920, safe: [60 / 1080, 160 / 1920, 840 / 1080, 1340 / 1920] },
   custom: { l: 'Eigene Größe' },
 }
-const FONTS = [['sans', 'Inter (Sans)'], ['serif', 'Fraunces (Serif)'], ['system', 'Systemschrift'], ['mono', 'Monospace']]
-const FAM = { sans: '"Inter Variable", system-ui, sans-serif', serif: '"Fraunces Variable", Georgia, serif', system: 'system-ui, -apple-system, "Segoe UI", sans-serif', mono: 'ui-monospace, Menlo, Consolas, monospace' }
+const FONTS = [['sans', 'Hanken Grotesk (Sans)'], ['serif', 'Serif'], ['system', 'Systemschrift'], ['mono', 'Monospace']]
+const FAM = { sans: '"Hanken Grotesk Variable", system-ui, sans-serif', serif: 'Charter, Georgia, "Times New Roman", serif', system: 'system-ui, -apple-system, "Segoe UI", sans-serif', mono: 'ui-monospace, Menlo, Consolas, monospace' }
 
 export function wrap(ctx, text, maxW) {
   const out = []
@@ -163,7 +163,7 @@ export function ImageMaker({ def = {} }) {
   const resize = def.mode === 'resize'
   const [fontsReady, setFR] = useState(0)
   useEffect(() => {
-    Promise.all(['750 40px "Inter Variable"', '400 40px "Inter Variable"', '700 40px "Fraunces Variable"'].map((f) => document.fonts.load(f))).then(() => setFR(1), () => setFR(1))
+    Promise.all(['750 40px "Hanken Grotesk Variable"', '400 40px "Hanken Grotesk Variable"', '800 40px "Bricolage Grotesque Variable"'].map((f) => document.fonts.load(f))).then(() => setFR(1), () => setFR(1))
   }, [])
   useEffect(() => {
     const c = ref.current

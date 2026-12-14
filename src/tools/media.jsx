@@ -546,13 +546,13 @@ function VideoThumbs() {
     const C = +o.cols, R = +o.rows, W = +o.w, G = +o.gap, tw = (W - G * (C + 1)) / C, th = (tw * v.h) / v.w, head = o.head ? 70 : 0
     const c = document.createElement('canvas'); c.width = W; c.height = Math.round(head + G + R * (th + G)); const g = c.getContext('2d'); g.fillStyle = o.bg; g.fillRect(0, 0, c.width, c.height)
     const light = parseInt(o.bg.slice(1, 3), 16) > 140, ink = light ? '#111' : '#eee'
-    if (o.head) { g.fillStyle = ink; g.font = '600 22px Inter Variable, sans-serif'; g.fillText(v.file.name, G + 4, 32); g.font = '16px Inter Variable, sans-serif'; g.globalAlpha = 0.7; g.fillText(`${v.w}×${v.h} · ${A.fmtTime(v.d, false)} · ${fmtBytes(v.file.size)}`, G + 4, 56); g.globalAlpha = 1 }
+    if (o.head) { g.fillStyle = ink; g.font = '600 22px Hanken Grotesk Variable, sans-serif'; g.fillText(v.file.name, G + 4, 32); g.font = '16px Hanken Grotesk Variable, sans-serif'; g.globalAlpha = 0.7; g.fillText(`${v.w}×${v.h} · ${A.fmtTime(v.d, false)} · ${fmtBytes(v.file.size)}`, G + 4, 56); g.globalAlpha = 1 }
     const el = await loadVideo(v.file), n = C * R
     for (let i = 0; i < n; i++) {
       setProg(i / n); const t = (v.d * (i + 0.5)) / n; await seek(el, t)
       const x = G + (i % C) * (tw + G), y = head + G + Math.floor(i / C) * (th + G)
       g.drawImage(el, x, y, tw, th)
-      if (o.ts) { const s = A.fmtTime(t, false); g.font = `600 ${Math.max(11, Math.round(tw / 14))}px Inter Variable, sans-serif`; const m = g.measureText(s).width; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x + tw - m - 14, y + th - 26, m + 10, 20); g.fillStyle = '#fff'; g.fillText(s, x + tw - m - 9, y + th - 11) }
+      if (o.ts) { const s = A.fmtTime(t, false); g.font = `600 ${Math.max(11, Math.round(tw / 14))}px Hanken Grotesk Variable, sans-serif`; const m = g.measureText(s).width; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x + tw - m - 14, y + th - 26, m + 10, 20); g.fillStyle = '#fff'; g.fillText(s, x + tw - m - 9, y + th - 11) }
     }
     setProg(null); setRes({ c, url: c.toDataURL('image/jpeg', 0.85) })
   })

@@ -69,7 +69,9 @@ export default function Home({ onSearch }) {
       const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
       tl.from('.h-logo', { scale: 0.86, filter: 'blur(14px)', opacity: 0, duration: 1.3 })
         .from('.h-line', { yPercent: 110, duration: 1, stagger: 0.08 }, 0.15)
-        .from('.h-fade', { y: 10, opacity: 0, duration: 0.8, stagger: 0.06 }, 0.45)
+        .from('.h-fade', { y: 14, opacity: 0, duration: 0.8, stagger: 0.07 }, 0.4)
+        .from('.h-hl', { rotate: 8, scale: 0.6, duration: 0.9, ease: 'back.out(2.2)' }, 0.55)
+        .from('.cat-tile', { y: 30, opacity: 0, duration: 0.7, stagger: 0.035 }, 0.5)
     })
   }, { scope: root })
 
@@ -83,11 +85,12 @@ export default function Home({ onSearch }) {
           <Suspense fallback={null}><Shader dark={dark} /></Suspense>
         </div>
         <div className="hero-in">
-          <div className="h-logo"><LiquidLogo text="読" size={200} dark={dark} /></div>
           <div className="h-copy">
+            <div className="h-kicker h-fade"><i>読</i> Yomi · Werkzeugkasten</div>
             <h1 className="h-title">
               <span className="h-mask"><span className="h-line">Werkzeuge,</span></span>
-              <span className="h-mask"><span className="h-line">die bei dir bleiben.</span></span>
+              <span className="h-mask"><span className="h-line">die bei dir</span></span>
+              <span className="h-mask"><span className="h-line"><span className="h-hl">bleiben.</span></span></span>
             </h1>
             <p className="h-fade h-sub">{ALL.length} Werkzeuge für Bilder, PDFs, Daten, Code und Medien. Alles läuft in deinem Browser, nichts wird hochgeladen.</p>
             <div className="row h-fade">
@@ -95,6 +98,13 @@ export default function Home({ onSearch }) {
               <button className={`btn lg glass ${hover ? 'hover' : ''}`} onClick={() => inp.current.click()}><Upload /> Datei ablegen</button>
               <input ref={inp} type="file" hidden onChange={(e) => onDrop([...e.target.files])} />
             </div>
+          </div>
+          <div className="h-logo h-fade-logo">
+            <svg className="h-ring" viewBox="0 0 326 326" aria-hidden="true">
+              <defs><path id="ring" d="M163,163 m-148,0 a148,148 0 1,1 296,0 a148,148 0 1,1 -296,0" /></defs>
+              <text><textPath href="#ring">Lokal · Privat · Kostenlos · Ohne Konto · Lokal · Privat · Kostenlos · Ohne Konto ·</textPath></text>
+            </svg>
+            <LiquidLogo text="読" size={190} dark />
           </div>
         </div>
       </section>
@@ -110,13 +120,33 @@ export default function Home({ onSearch }) {
         </section>
       )}
 
-      <h2>Schnellzugriff</h2>
+      <div className="marquee" aria-label="Beliebte Werkzeuge">
+        <div>{[0, 1].map((k) => TOP.map((s) => BY_SLUG[s]).filter(Boolean).map((t) => <Link key={k + t.slug} to={`/t/${t.slug}`} tabIndex={k ? -1 : 0} aria-hidden={k ? 'true' : undefined}>{t.name}</Link>))}</div>
+      </div>
+
+      <div className="sec-h"><span className="idx">01</span><h2>Kategorien</h2></div>
+      <div className="bento">
+        {CATS.map((c, i) => {
+          const I = c.icon
+          return (
+            <Link key={c.id} to={`/c/${c.id}`} className={`cat-tile ${i < 2 || i === CATS.length - 1 ? 'wide' : ''}`} style={{ '--c': c.color }}>
+              <span className="ic"><I /></span>
+              <span className="cnt">{ALL.filter((t) => t.cat === c.id).length}</span>
+              <b>{c.name}</b>
+              <small>{c.desc}</small>
+              <I className="bg" aria-hidden="true" />
+            </Link>
+          )
+        })}
+      </div>
+
+      <div className="sec-h"><span className="idx">02</span><h2>Schnellzugriff</h2></div>
       <div className="chips">{QUICK.map((s) => BY_SLUG[s]).filter(Boolean).map((t) => <Link key={t.slug} className="chip" to={`/t/${t.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>{t.name}</Link>)}</div>
 
-      {fav.length > 0 && (<><h2>Deine Favoriten</h2><Grid tools={fav} /></>)}
-      {recent.length > 0 && (<><h2>Zuletzt benutzt</h2><Grid tools={recent} /></>)}
+      {fav.length > 0 && (<><div className="sec-h"><span className="idx">★</span><h2>Deine Favoriten</h2></div><Grid tools={fav} /></>)}
+      {recent.length > 0 && (<><div className="sec-h"><span className="idx">↺</span><h2>Zuletzt benutzt</h2></div><Grid tools={recent} /></>)}
 
-      <h2>Meistgenutzt</h2>
+      <div className="sec-h"><span className="idx">03</span><h2>Meistgenutzt</h2></div>
       <Grid tools={TOP.map((s) => BY_SLUG[s]).filter(Boolean)} />
 
       {CATS.map((c) => {
@@ -124,9 +154,9 @@ export default function Home({ onSearch }) {
         const I = c.icon
         return (
           <section key={c.id}>
-            <div className="row" style={{ margin: '34px 0 12px' }}>
-              <I size={18} style={{ color: 'var(--acc)' }} />
-              <h2 style={{ margin: 0 }}>{c.name}</h2>
+            <div className="sec-h" style={{ alignItems: 'center' }}>
+              <span className="t-icon" style={{ '--c': c.color, width: 40, height: 40, borderRadius: 12, boxShadow: 'none' }}><I style={{ width: 20, height: 20 }} /></span>
+              <h2>{c.name}</h2>
               <span className="note" style={{ margin: 0 }}>{c.desc}</span>
               <span className="sp" />
               <Link to={`/c/${c.id}`} className="btn sm ghost">Alle {list.length} <ArrowRight /></Link>

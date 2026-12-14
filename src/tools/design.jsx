@@ -243,11 +243,11 @@ function Shadow() {
 }
 
 /* ── Schriften ── */
-const FONT_LIST = [['Inter Variable', 'Inter (mitgeliefert)'], ['Fraunces Variable', 'Fraunces (mitgeliefert)'], ['system-ui', 'Systemschrift'], ['ui-serif', 'System-Serif'], ['ui-rounded', 'System gerundet'], ['ui-monospace', 'System-Mono'], ['Georgia', 'Georgia'], ['Times New Roman', 'Times New Roman'], ['Palatino', 'Palatino'], ['Baskerville', 'Baskerville'], ['Garamond', 'Garamond'], ['Didot', 'Didot'], ['Charter', 'Charter'], ['Helvetica Neue', 'Helvetica Neue'], ['Arial', 'Arial'], ['Verdana', 'Verdana'], ['Trebuchet MS', 'Trebuchet MS'], ['Gill Sans', 'Gill Sans'], ['Futura', 'Futura'], ['Avenir', 'Avenir'], ['Optima', 'Optima'], ['Segoe UI', 'Segoe UI'], ['Courier New', 'Courier New']]
+const FONT_LIST = [['Hanken Grotesk Variable', 'Hanken Grotesk (mitgeliefert)'], ['Bricolage Grotesque Variable', 'Bricolage Grotesque (mitgeliefert)'], ['system-ui', 'Systemschrift'], ['ui-serif', 'System-Serif'], ['ui-rounded', 'System gerundet'], ['ui-monospace', 'System-Mono'], ['Georgia', 'Georgia'], ['Times New Roman', 'Times New Roman'], ['Palatino', 'Palatino'], ['Baskerville', 'Baskerville'], ['Garamond', 'Garamond'], ['Didot', 'Didot'], ['Charter', 'Charter'], ['Helvetica Neue', 'Helvetica Neue'], ['Arial', 'Arial'], ['Verdana', 'Verdana'], ['Trebuchet MS', 'Trebuchet MS'], ['Gill Sans', 'Gill Sans'], ['Futura', 'Futura'], ['Avenir', 'Avenir'], ['Optima', 'Optima'], ['Segoe UI', 'Segoe UI'], ['Courier New', 'Courier New']]
 const avail = (f) => { try { return ['system-ui', 'ui-serif', 'ui-rounded', 'ui-monospace'].includes(f) || document.fonts.check(`16px "${f}"`) } catch { return true } }
 const fam = (f) => (/^(system-ui|ui-)/.test(f) ? f : `"${f}"`)
 function FontPairing() {
-  const [h, setH] = useState('Fraunces Variable'), [b, setB] = useState('Inter Variable')
+  const [h, setH] = useState('Bricolage Grotesque Variable'), [b, setB] = useState('Hanken Grotesk Variable')
   const [hw, setHw] = useState(650), [size, setSize] = useState(17)
   const [custom, setCustom] = useState([])
   const list = [...custom.map((n) => [n, n + ' (eigene)']), ...FONT_LIST]
@@ -256,7 +256,7 @@ function FontPairing() {
     const ff = new FontFace(n, await f.arrayBuffer()); await ff.load(); document.fonts.add(ff)
     setCustom([...custom, n]); toast(`${n} geladen`)
   }
-  const PAIRS = [['Fraunces Variable', 'Inter Variable'], ['Georgia', 'Verdana'], ['Didot', 'Helvetica Neue'], ['Futura', 'Garamond'], ['Baskerville', 'Gill Sans'], ['Inter Variable', 'Charter'], ['Palatino', 'Optima'], ['ui-rounded', 'system-ui']]
+  const PAIRS = [['Bricolage Grotesque Variable', 'Hanken Grotesk Variable'], ['Georgia', 'Verdana'], ['Didot', 'Helvetica Neue'], ['Futura', 'Garamond'], ['Baskerville', 'Gill Sans'], ['Hanken Grotesk Variable', 'Charter'], ['Palatino', 'Optima'], ['ui-rounded', 'system-ui']]
   const css = `h1, h2, h3 {\n  font-family: ${fam(h)}, serif;\n  font-weight: ${hw};\n}\nbody {\n  font-family: ${fam(b)}, sans-serif;\n  font-size: ${size}px;\n  line-height: 1.6;\n}`
   const Sel = ({ v, on }) => <select value={v} onChange={(e) => on(e.target.value)}>{list.map(([k, l]) => <option key={k} value={k}>{l}{avail(k) ? '' : ' – nicht installiert'}</option>)}</select>
   return (

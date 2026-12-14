@@ -30,7 +30,7 @@ export function ToolCard({ t }) {
   const s = useStore()
   const on = s.favs.includes(t.slug)
   return (
-    <Link to={`/t/${t.slug}`} className="tcard">
+    <Link to={`/t/${t.slug}`} className="tcard" style={{ '--c': CAT[t.cat]?.color }}>
       <b>{t.name}</b>
       <small>{t.desc}</small>
       <button
@@ -90,9 +90,13 @@ function CategoryPage() {
   if (!c) return <NotFound />
   return (
     <>
-      <div className="crumb"><Link to="/">Start</Link><ChevronRight size={14} />{c.name}</div>
-      <h1>{c.name}</h1>
-      <p className="lede">{c.desc} {tools.length} Werkzeuge, alle lokal im Browser.</p>
+      <header className="cat-hero" style={{ '--c': c.color }}>
+        <div className="crumb"><Link to="/">Start</Link><ChevronRight size={14} />Kategorie</div>
+        <h1>{c.name}</h1>
+        <p>{c.desc}</p>
+        <span className="cnt">{tools.length} Werkzeuge · alle lokal</span>
+        <c.icon className="big-ic" aria-hidden="true" />
+      </header>
       <Grid tools={tools} />
     </>
   )
@@ -106,12 +110,14 @@ function ToolPage() {
   useEffect(() => { if (t) { s.visit(t.slug); document.title = `${t.name} · Yomi` } return () => { document.title = 'Yomi · 読み' } }, [slug]) // eslint-disable-line
   if (!t) return <NotFound />
   const E = t.C || ENGINES[t.kind]
+  const CatIcon = CAT[t.cat].icon
   const on = s.favs.includes(t.slug)
   const related = ALL.filter((x) => x.cat === t.cat && x.slug !== t.slug).slice(0, 8)
   return (
     <>
       <div className="crumb noprint"><Link to="/">Start</Link><ChevronRight size={14} /><Link to={`/c/${t.cat}`}>{CAT[t.cat].name}</Link></div>
-      <div className="row noprint" style={{ alignItems: 'flex-start' }}>
+      <div className="t-head noprint">
+        <span className="t-icon" style={{ '--c': CAT[t.cat].color }} aria-hidden="true"><CatIcon /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h1>{t.name}</h1>
           <p className="lede">{t.desc}</p>
@@ -125,7 +131,7 @@ function ToolPage() {
       </Suspense>
       {t.help && <p className="note noprint" style={{ marginTop: 16 }}>{t.help}</p>}
       <div className="noprint">
-        <h2>Mehr aus {CAT[t.cat].name}</h2>
+        <div className="sec-h"><h2>Mehr aus {CAT[t.cat].name}</h2><Link className="btn sm" to={`/c/${t.cat}`}>Alle ansehen <ChevronRight /></Link></div>
         <Grid tools={related} />
       </div>
     </>
@@ -168,24 +174,24 @@ export default function App() {
   const flip = () => {
     const n = theme === 'dark' ? 'light' : 'dark'
     setTheme(n); document.documentElement.dataset.theme = n; localStorage.setItem('yomi:theme', n)
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', n === 'dark' ? '#12110f' : '#f3efe6')
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', n === 'dark' ? '#121116' : '#f4f0e6')
   }
   const count = (c) => ALL.filter((t) => t.cat === c).length
   return (
     <div className="shell">
       <aside className={cx('side', menu && 'open')}>
-        <Link to="/" className="brand"><span className="mark">読</span><span><b>Yomi</b><small>{ALL.length} Werkzeuge · lokal</small></span></Link>
+        <Link to="/" className="brand"><span className="mark">読</span><span><b>Yomi</b><small>{ALL.length} Werkzeuge</small></span></Link>
         <nav className="nav">
-          <NavLink to="/" end><HomeIcon /> Start</NavLink>
-          <NavLink to="/favoriten"><Star /> Favoriten <span>{s.favs.length || ''}</span></NavLink>
-          <NavLink to="/verlauf"><Clock /> Zuletzt benutzt</NavLink>
+          <NavLink to="/" end style={{ '--c': '#ffd21f' }}><span className="ic"><HomeIcon /></span> Start</NavLink>
+          <NavLink to="/favoriten" style={{ '--c': '#ff5420' }}><span className="ic"><Star /></span> Favoriten <span className="n">{s.favs.length || ''}</span></NavLink>
+          <NavLink to="/verlauf" style={{ '--c': '#f4f0e6' }}><span className="ic"><Clock /></span> Zuletzt benutzt</NavLink>
         </nav>
         <div className="nav-h">Kategorien</div>
         <nav className="nav">
-          {CATS.map((c) => { const I = c.icon; return <NavLink key={c.id} to={`/c/${c.id}`}><I /> {c.name} <span>{count(c.id)}</span></NavLink> })}
+          {CATS.map((c) => { const I = c.icon; return <NavLink key={c.id} to={`/c/${c.id}`} style={{ '--c': c.color }}><span className="ic"><I /></span> {c.name} <span className="n">{count(c.id)}</span></NavLink> })}
         </nav>
         <div className="foot">
-          <button className="btn sm" onClick={flip} aria-label="Farbschema wechseln">{theme === 'dark' ? <Sun /> : <Moon />} {theme === 'dark' ? 'Hell' : 'Dunkel'}</button>
+          <div className="side-note"><b>Offline-fähig</b>Alles läuft in deinem Browser. Keine Uploads, kein Konto, kein Tracking.</div>
         </div>
       </aside>
       <div className="main" ref={mainRef}>
@@ -193,7 +199,8 @@ export default function App() {
           <button className="btn sm ghost menu-btn" onClick={() => setMenu((x) => !x)} aria-label="Menü" aria-expanded={menu}><Menu /></button>
           <button className="search-btn" onClick={() => setPal(true)}><Search size={16} /> Werkzeug suchen … <kbd>⌘K</kbd></button>
           <span className="sp" />
-          <span className="pill" title="Alle Werkzeuge laufen in deinem Browser. Dateien werden nicht hochgeladen."><Lock size={11} style={{ verticalAlign: -1 }} /> Nichts verlässt dein Gerät</span>
+          <span className="priv" title="Alle Werkzeuge laufen in deinem Browser. Dateien werden nicht hochgeladen."><Lock /> <span>Nichts verlässt dein Gerät</span></span>
+          <button className="theme-btn" onClick={flip} aria-label="Farbschema wechseln" title={theme === 'dark' ? 'Helles Design' : 'Dunkles Design'}>{theme === 'dark' ? <Sun /> : <Moon />}</button>
         </header>
         <main className="page">
           <Suspense fallback={<div className="skel" style={{ height: 300 }} />}>

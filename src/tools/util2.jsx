@@ -396,7 +396,7 @@ function Barcode({ def }) {
         else if (v.length === digits + 1) { const c = eanCheck(v.slice(0, -1)); if (c !== +v.slice(-1)) { setErr(`Prüfziffer falsch – korrekt wäre ${c} (${v.slice(0, -1)}${c}).`); return } setInfo('Prüfziffer korrekt ✓') }
         else { setErr(`Bitte ${digits} Ziffern (ohne Prüfziffer) oder ${digits + 1} (mit) eingeben.`); return }
       }
-      try { JsBarcode(ref.current, v, { format: fmt, height: o.h, width: o.w, displayValue: o.text, fontSize: o.fs, lineColor: o.fg, background: o.bg, margin: 12, font: 'Inter Variable, sans-serif', valid: (ok) => { if (!ok) setErr('Dieser Inhalt passt nicht zum gewählten Format.') } }) } catch (e) { setErr(String(e.message || e).replace(/^.*?: /, 'Ungültig: ')) }
+      try { JsBarcode(ref.current, v, { format: fmt, height: o.h, width: o.w, displayValue: o.text, fontSize: o.fs, lineColor: o.fg, background: o.bg, margin: 12, font: 'Hanken Grotesk Variable, sans-serif', valid: (ok) => { if (!ok) setErr('Dieser Inhalt passt nicht zum gewählten Format.') } }) } catch (e) { setErr(String(e.message || e).replace(/^.*?: /, 'Ungültig: ')) }
     })
     return () => { dead = true }
   }, [o, fmt])

@@ -1,6 +1,6 @@
 import { ShaderGradientCanvas, ShaderGradient } from '@shadergradient/react'
 
-// Warm washi-and-vermilion water plane behind the start-page hero.
+// Bright vermilion, sun-yellow and pink water plane behind the start-page hero.
 export default function ShaderBg({ dark }) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   return (
@@ -19,16 +19,16 @@ export default function ShaderBg({ dark }) {
         rotationX={50}
         rotationY={0}
         rotationZ={-60}
-        color1={dark ? '#3a160a' : '#d9521c'}
-        color2={dark ? '#c2410c' : '#f2a46e'}
-        color3={dark ? '#0d0b09' : '#7a2306'}
+        color1="#ff5420"
+        color2="#ffd21f"
+        color3="#ff7ac8"
         cDistance={3.4}
         cPolarAngle={80}
         cAzimuthAngle={180}
         lightType="3d"
-        brightness={dark ? 0.9 : 1.05}
+        brightness={dark ? 1.05 : 1.15}
         envPreset="city"
-        grain="on"
+        grain="off"
         reflection={0.1}
       />
     </ShaderGradientCanvas>
