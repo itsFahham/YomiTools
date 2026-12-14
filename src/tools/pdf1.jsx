@@ -221,7 +221,7 @@ function RemoveRanges() {
 }
 
 /* ── PDF zu Bildern ── */
-const toImages = (mime, ext) => ({
+export const toImages = (mime, ext) => ({
   f: [{ k: 'pages', l: 'Seiten', v: '', ph: 'Alle (oder z. B. 1-3, 5)' }, { k: 'dpi', l: 'Auflösung', t: 'select', v: '150', o: [['72', '72 dpi (Bildschirm)'], ['150', '150 dpi (Standard)'], ['200', '200 dpi'], ['300', '300 dpi (Druck)'], ['600', '600 dpi']] }, ...(ext !== 'png' ? [{ k: 'q', l: 'Qualität', t: 'range', v: 85, min: 30, max: 100, unit: ' %' }] : []), ...(ext === 'png' ? [{ k: 'tr', l: 'Transparenter Hintergrund', t: 'check' }] : [])],
   button: 'Seiten umwandeln',
   hint: () => (ext === 'webp' && !document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp') ? 'Dieser Browser kann kein WebP erzeugen – die Bilder werden als PNG gespeichert.' : null),

@@ -69,7 +69,7 @@ const EXIF_OPTS = { tiff: true, exif: true, gps: true, interop: true, ifd1: fals
 const GROUP = { ifd0: 'Kamera & Bild', exif: 'Aufnahme', gps: 'GPS-Standort', iptc: 'IPTC (Autor, Rechte)', xmp: 'XMP', jfif: 'JFIF', ihdr: 'PNG', interop: 'Interop' }
 const show = (v) => (v instanceof Date ? v.toLocaleString('de-DE') : v instanceof Uint8Array ? `${v.length} Byte` : Array.isArray(v) ? v.join(', ') : typeof v === 'object' && v ? JSON.stringify(v) : String(v))
 
-function ExifViewer() {
+export function ExifViewer() {
   const [file, setFile] = useState(null)
   const [data, setData] = useState(null)
   const [thumb, setThumb] = useState(null)
@@ -163,7 +163,7 @@ async function reencode(f) {
   return { bytes: new Uint8Array(await (await canvasBlob(c, type, 0.95)).arrayBuffer()), type }
 }
 
-function ExifRemover() {
+export function ExifRemover() {
   const [res, setRes] = useState([])
   const [keepIcc, setKeepIcc] = useState(true)
   const [busy, setBusy] = useState(false)
