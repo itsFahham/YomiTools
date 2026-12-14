@@ -175,7 +175,7 @@ export function KV({ items }) {
   return (
     <div className="kv">
       {items.filter(Boolean).map(([k, v, hero], i) => (
-        <div key={i} className={hero ? 'hero' : ''}><small>{k}</small><b>{v}</b></div>
+        <div key={i} className={hero ? 'kv-hero' : ''}><small>{k}</small><b>{v}</b></div>
       ))}
     </div>
   )
