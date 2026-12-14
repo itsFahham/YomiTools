@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yomi · Vorschlag „Skizzenbuch“ (neues Layout)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --desk: #e8e2d4;
+    --paper: #fdfcf7;
+    --paper2: #f6f3ea;
+    --ink: #2f2d2a;
+    --ink2: #4d4943;
+    --mute: #857e74;
+    --line: rgb(120 160 205 / .26);
+    --red: #d6452f;
+    --blue: #2f5fa8;
+    --marker: #f7d84a;
+    --hand: 'Caveat', 'Klee One', cursive;
+    --jp: 'Klee One', 'Caveat', serif;
+    --sans: 'Zen Kaku Gothic New', system-ui, sans-serif;
+    --spring: cubic-bezier(.3, 1.6, .5, 1);
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow-x: clip; }
+  body {
+    font: 15px/1.55 var(--sans); color: var(--ink); background-color: var(--desk); min-height: 100vh;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .25' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(120% 90% at 50% 20%, transparent 50%, rgb(60 45 30 / .14));
+  }
+  ::selection { background: var(--marker); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+  svg.defs { position: absolute; width: 0; height: 0; }
+  [data-boil="0"] .boil { filter: url(#boil0); }
+  [data-boil="1"] .boil { filter: url(#boil1); }
+  [data-boil="2"] .boil { filter: url(#boil2); }
+
+  /* ── Kopf: kein Menü, nur Name, Suche, Stempel ── */
+  .head { max-width: 1320px; margin: 0 auto; padding: 22px 32px 0; display: flex; align-items: center; gap: 28px; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); flex: none; }
+  .logo .ring { width: 50px; height: 50px; display: grid; place-items: center; font: 600 26px/1 var(--jp); color: var(--red); position: relative; }
+  .logo .ring svg { position: absolute; inset: -4px; width: 58px; height: 58px; }
+  .logo .ring svg path { fill: none; stroke: var(--red); stroke-width: 2.2; stroke-linecap: round; }
+  .logo b { font: 700 40px/1 var(--hand); }
+  .find { flex: 1; max-width: 620px; display: flex; align-items: baseline; gap: 10px; position: relative; }
+  .find label { font: 700 26px/1 var(--hand); white-space: nowrap; }
+  .find input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font: 700 28px/1.2 var(--hand); color: var(--blue); padding: 2px 4px 6px; }
+  .find input::placeholder { color: var(--mute); opacity: .7; }
+  .find .under { position: absolute; left: 106px; width: calc(100% - 106px); bottom: -2px; height: 8px; }
+  .find .under path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+  .find kbd { font: 12px var(--sans); color: var(--mute); border: 1.5px solid var(--mute); border-radius: 5px; padding: 0 5px; align-self: center; }
+  .seal { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink2); }
+  .seal i { font: 600 13px/1.1 var(--jp); font-style: normal; color: var(--red); border: 1.8px solid var(--red); border-radius: 50%; width: 46px; height: 46px; display: grid; place-items: center; transform: rotate(-8deg); text-align: center; }
+
+  /* ── Schreibtisch mit Skizzenbuch ── */
+  .desk { position: relative; max-width: 1320px; margin: 0 auto; padding: 34px 32px 40px; }
+  .book-wrap { position: relative; margin-right: 128px; }
+  .book {
+    position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 640px; perspective: 2400px;
+    filter: drop-shadow(0 26px 30px rgb(50 36 20 / .26)) drop-shadow(0 2px 3px rgb(50 36 20 / .3));
+  }
+  .page {
+    position: relative; overflow: hidden; padding: 44px 48px 56px; background-color: var(--paper);
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 24px 24px; background-position: -1px -1px;
+  }
+  .page.l { border-radius: 10px 2px 2px 10px; box-shadow: inset -26px 0 30px -26px rgb(0 0 0 / .3); }
+  .page.r { border-radius: 2px 10px 10px 2px; box-shadow: inset 26px 0 30px -26px rgb(0 0 0 / .3); }
+  .page .num { position: absolute; bottom: 18px; font: 700 22px var(--hand); color: var(--mute); }
+  .page.l .num { left: 26px; } .page.r .num { right: 26px; }
+  .spine { position: absolute; left: 50%; top: 22px; bottom: 22px; width: 34px; margin-left: -17px; z-index: 6; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+  .spine i { display: block; height: 14px; border-radius: 8px; border: 3px solid #8d8a84; border-left-color: #c9c6bf; border-top-color: #b4b0a9; background: transparent; box-shadow: 0 2px 2px rgb(0 0 0 / .25); }
+
+  /* Register-Reiter rechts am Buch */
+  .tabs { position: absolute; top: 18px; bottom: 18px; right: -124px; width: 140px; display: flex; flex-direction: column; gap: 3px; z-index: -1; }
+  .tab {
+    --c: #f6e3a1;
+    flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 26px; border: 0; cursor: pointer; text-align: left;
+    background: var(--c); border-radius: 0 9px 9px 0; box-shadow: inset 2px 0 0 rgb(0 0 0 / .06), 0 1px 1px rgb(0 0 0 / .15);
+    transition: transform .35s var(--spring); position: relative;
+  }
+  .tab .k { font: 600 17px/1 var(--jp); }
+  .tab .n { font: 700 19px/1 var(--hand); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tab:hover { transform: translateX(8px); }
+  .tab.on { transform: translateX(14px); box-shadow: inset 2px 0 0 rgb(0 0 0 / .06), 2px 2px 0 var(--ink); }
+  .tab.on::after { content: ''; position: absolute; right: 8px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border-radius: 50%; background: var(--red); }
+
+  /* Umblätter-Blatt */
+  .leaf { position: absolute; top: 0; bottom: 0; width: 50%; transform-style: preserve-3d; z-index: 5; pointer-events: none; }
+  .leaf.fwd { left: 50%; transform-origin: left center; }
+  .leaf.back { left: 0; transform-origin: right center; }
+  .leaf > .page { position: absolute; inset: 0; backface-visibility: hidden; }
+  .leaf > .page.backside { transform: rotateY(180deg); }
+  .cover { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 4; pointer-events: none; }
+  .cover > .page { position: absolute; inset: 0; }
+
+  /* ── Inhalt der Seiten ── */
+  .kick { font: 700 22px var(--hand); color: var(--ink2); display: flex; align-items: center; gap: 10px; }
+  .kick::before { content: ''; width: 34px; height: 2.5px; background: var(--ink); border-radius: 2px; transform: rotate(-3deg); }
+  h1 { font: 700 clamp(56px, 6.6vw, 92px)/.9 var(--hand); margin: 18px 0 18px; letter-spacing: -.01em; position: relative; isolation: isolate; }
+  h1 mark { background: none; color: inherit; position: relative; white-space: nowrap; }
+  h1 mark::before { content: ''; position: absolute; left: -.08em; right: -.06em; bottom: .04em; height: .36em; background: var(--marker); z-index: -1; border-radius: 3px 8px 4px 10px; transform: rotate(-1.4deg) scaleX(0); transform-origin: left; animation: mark .7s .5s var(--ease) forwards; }
+  @keyframes mark { to { transform: rotate(-1.4deg) scaleX(1); } }
+  .lede { font-size: 16.5px; max-width: 40ch; color: var(--ink2); margin: 0 0 26px; position: relative; }
+  .acts { display: flex; gap: 14px; flex-wrap: wrap; position: relative; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; cursor: pointer; font: 700 15px var(--sans);
+    background: var(--marker); color: var(--ink); border: 2px solid var(--ink); border-radius: 8px 12px 7px 13px;
+    box-shadow: 3px 3px 0 var(--ink); transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+  }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+  .btn.ghost { background: transparent; }
+  .sketch-enso { position: absolute; right: 30px; bottom: 50px; width: 170px; height: 170px; }
+  .sketch-enso path { fill: none; stroke: var(--ink); stroke-linecap: round; }
+  .sketch-enso text { font: 600 74px var(--jp); fill: var(--ink); }
+  .note-red { position: absolute; font: 700 24px/1 var(--hand); color: var(--red); transform: rotate(-6deg); white-space: nowrap; }
+  .note-red svg { position: absolute; overflow: visible; }
+  .note-red path { fill: none; stroke: var(--red); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .ph { font: 700 46px/1 var(--hand); margin: 0 0 4px; display: flex; align-items: baseline; gap: 12px; }
+  .ph small { font: 700 20px var(--hand); color: var(--mute); }
+  .toc { list-style: none; padding: 0; margin: 14px 0 0; }
+  .row {
+    width: 100%; display: flex; align-items: baseline; gap: 10px; padding: 5px 4px; border: 0; background: none; cursor: pointer; text-align: left;
+    position: relative; border-radius: 3px; min-height: 40px;
+  }
+  .row::before { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 13px; background: var(--marker); border-radius: 3px 7px 4px 8px; transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); z-index: 0; opacity: .8; }
+  .row:hover::before, .row:focus-visible::before { transform: scaleX(1); }
+  .row > * { position: relative; z-index: 1; }
+  .row .k { font: 600 19px/1 var(--jp); width: 26px; text-align: center; color: var(--ink2); }
+  .row .n { font: 700 25px/1.1 var(--hand); white-space: nowrap; }
+  .row .dots { flex: 1; border-bottom: 2px dotted var(--mute); transform: translateY(-5px); min-width: 20px; opacity: .7; }
+  .row .c { font: 700 22px var(--hand); color: var(--blue); }
+  .tools .row { align-items: center; min-height: 0; padding: 4px 4px; }
+  .tools .row .box { width: 15px; height: 15px; flex: none; border: 1.8px solid var(--ink); border-radius: 2px 4px 2px 3px; margin-top: 2px; }
+  .tools .row .n { font-size: 23px; }
+  .tools .row .d { font-size: 12.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+  .tools .row:hover .box { background: linear-gradient(45deg, transparent 45%, var(--red) 45% 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, var(--red) 45% 55%, transparent 55%); }
+  .big-k { position: absolute; right: 26px; top: 120px; font: 600 230px/1 var(--jp); color: var(--ink); opacity: .9; }
+  .big-k::after { content: ''; position: absolute; inset: 22% -8% 10% -6%; z-index: -1; background: repeating-linear-gradient(-38deg, rgb(47 45 42 / .18) 0 1.3px, transparent 1.3px 8px); border-radius: 50% 40% 55% 45%; }
+  .cat-desc { font-size: 16px; color: var(--ink2); max-width: 26ch; }
+  .count { display: inline-block; margin-top: 14px; font: 700 30px/1 var(--hand); color: var(--red); border: 2px solid var(--red); border-radius: 50%; padding: 12px 16px; transform: rotate(-7deg); }
+  .pager { position: absolute; bottom: 14px; display: flex; gap: 14px; }
+  .page.r .pager { right: 70px; } .page.l .pager { left: 70px; }
+  .pager button { border: 0; background: none; cursor: pointer; font: 700 24px var(--hand); color: var(--blue); padding: 2px 6px; }
+  .pager button:hover { text-decoration: underline wavy; }
+  .empty { font: 700 26px var(--hand); color: var(--mute); margin-top: 40px; }
+
+  /* ── Haftnotizen ── */
+  .notes-h { display: flex; align-items: baseline; gap: 14px; margin: 54px 0 10px; }
+  .notes-h h2 { font: 700 46px/1 var(--hand); margin: 0; }
+  .notes-h span { font: 700 22px var(--hand); color: var(--mute); }
+  .notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 26px 22px; padding: 10px 4px; }
+  .post {
+    --c: #fbe9a0; --r: -2deg;
+    position: relative; aspect-ratio: 1; padding: 22px 18px 16px; border: 0; cursor: pointer; text-align: left; display: flex; flex-direction: column;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 82%, #fff), var(--c) 60%);
+    transform: rotate(var(--r)); box-shadow: 0 14px 14px -10px rgb(50 36 20 / .35), 0 1px 1px rgb(50 36 20 / .2);
+    transition: transform .45s var(--spring), box-shadow .45s var(--ease);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%, 0 90%);
+  }
+  .post::after { content: ''; position: absolute; left: 0; bottom: 0; width: 12%; height: 10%; background: linear-gradient(45deg, transparent 50%, color-mix(in srgb, var(--c) 70%, #8a7a50) 50%); }
+  .post:hover, .post:focus-visible { transform: rotate(0deg) translateY(-8px) scale(1.04); box-shadow: 0 24px 22px -12px rgb(50 36 20 / .38); z-index: 2; }
+  .post b { font: 700 29px/1.02 var(--hand); }
+  .post small { font-size: 13px; color: var(--ink2); margin-top: 8px; line-height: 1.4; }
+  .post .k { margin-top: auto; font: 600 18px var(--jp); color: var(--red); align-self: flex-end; }
+  .pin { position: absolute; top: -9px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8a73, var(--red) 55%, #8f2414); box-shadow: 1px 3px 3px rgb(0 0 0 / .3); z-index: 2; }
+
+  /* Gegenstände auf dem Tisch */
+  .props { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .pencil { position: absolute; right: -40px; top: 700px; width: 320px; transform: rotate(-24deg); filter: drop-shadow(0 8px 6px rgb(50 36 20 / .3)); }
+  .eraser { position: absolute; left: -10px; top: 650px; width: 90px; height: 42px; border-radius: 8px; background: linear-gradient(90deg, #f2b3b5 0 62%, #5c7fb8 62%); transform: rotate(14deg); box-shadow: 0 8px 8px -4px rgb(50 36 20 / .35); }
+  .coffee { position: absolute; left: -60px; top: -10px; width: 150px; height: 150px; border-radius: 50%; border: 9px solid rgb(120 80 40 / .1); box-shadow: inset 0 0 0 3px rgb(120 80 40 / .06); transform: scaleX(1.05); }
+
+  .foot { max-width: 1320px; margin: 30px auto 0; padding: 0 32px 50px; display: flex; justify-content: space-between; align-items: baseline; color: var(--mute); font-size: 13px; }
+  .foot b { font: 700 30px var(--hand); color: var(--ink); }
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) rotate(-1deg); background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 10px 18px; font: 700 24px var(--hand); border-radius: 8px 12px 7px 13px; z-index: 50; animation: tin .35s var(--spring); }
+  @keyframes tin { from { opacity: 0; transform: translate(-50%, 14px) rotate(-1deg); } }
+  .banner { position: fixed; right: 16px; bottom: 16px; background: var(--ink); color: var(--paper); padding: 8px 14px; font-size: 12.5px; border-radius: 4px; z-index: 40; }
+  .banner b { color: var(--marker); }
+
+  @media (max-width: 1100px) {
+    .book-wrap { margin-right: 0; }
+    .book { grid-template-columns: 1fr; height: auto; }
+    .spine, .props { display: none; }
+    .page { min-height: 540px; padding: 34px 26px 60px; }
+    .page.l, .page.r { border-radius: 10px; box-shadow: none; }
+    .page.r { margin-top: 14px; }
+    .tabs { position: static; flex-direction: row; overflow-x: auto; width: auto; gap: 6px; margin-bottom: 10px; padding-bottom: 6px; }
+    .tabs { order: -1; }
+    .tab { flex: none; padding: 10px 14px; border-radius: 9px 9px 0 0; }
+    .notes { grid-template-columns: 1fr 1fr; gap: 18px 14px; }
+    .post { padding: 18px 12px 10px; }
+    .post b { font-size: 23px; }
+    .post small { font-size: 12px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .banner { display: none; }
+    .tab:hover, .tab.on { transform: translateY(-3px); }
+    .big-k { font-size: 150px; top: auto; bottom: 60px; }
+    .sketch-enso { display: none; }
+    .head { flex-wrap: wrap; padding: 16px 18px 0; gap: 14px; } .desk { padding: 20px 14px; }
+    .seal span { display: none; }
+    .find { order: 3; flex-basis: 100%; max-width: none; min-width: 0; }
+    .find input { width: 100%; font-size: 24px; } .find kbd { display: none; } .find .under { left: 96px; width: calc(100% - 96px); }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true">
+  <filter id="boil0"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+  <filter id="boil1"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+  <filter id="boil2"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="13"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+</svg>
+
+<header class="head">
+  <a class="logo" href="#" aria-label="Yomi, Startseite"><span class="ring">読<svg class="boil" viewBox="0 0 58 58" aria-hidden="true"><path d="M33 4 C 12 2, 2 20, 5 33 C 9 50, 30 56, 44 48 C 56 40, 56 20, 44 10 C 38 5, 30 5, 26 7"/></svg></span><b>Yomi</b></a>
+  <div class="find">
+    <label for="q">Ich suche</label>
+    <input id="q" type="search" placeholder="… etwa „PDF zusammenfügen“" autocomplete="off">
+    <kbd>/</kbd>
+    <svg class="under boil" viewBox="0 0 500 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4 Q 125 1 250 5 T 499 3"/></svg>
+  </div>
+  <div class="seal"><span>547 Werkzeuge, alles bleibt auf deinem Gerät</span><i>私用<br>読</i></div>
+</header>
+
+<main class="desk">
+  <div class="props" aria-hidden="true">
+    <div class="coffee"></div>
+    <svg class="pencil" viewBox="0 0 320 30">
+      <path d="M0 15 L26 4 L26 26 Z" fill="#e9c8a0"/><path d="M0 15 L9 11 L9 19 Z" fill="#2f2d2a"/>
+      <rect x="26" y="4" width="240" height="22" fill="#f2c230"/><rect x="26" y="4" width="240" height="7" fill="#f7d65a"/><rect x="26" y="19" width="240" height="7" fill="#d9a816"/>
+      <rect x="266" y="3" width="22" height="24" fill="#b8b5ae"/><rect x="288" y="3" width="30" height="24" rx="5" fill="#f2a0a4"/>
+    </svg>
+    <div class="eraser"></div>
+  </div>
+
+  <div class="book-wrap">
+    <div class="book" id="book">
+      <section class="page l" id="pl"></section>
+      <section class="page r" id="pr"></section>
+      <div class="spine" aria-hidden="true"></div>
+      <nav class="tabs" id="tabs" aria-label="Kategorien"></nav>
+    </div>
+  </div>
+
+  <div class="notes-h"><h2>Meistgenutzt</h2><span>an die Wand geklebt</span></div>
+  <div class="notes" id="notes"></div>
+</main>
+
+<footer class="foot"><span><b>読</b>&nbsp; Yomi, privat und lokal</span><span>Vorschlag „Skizzenbuch“: neues Layout ohne Seitenleiste</span></footer>
+<div class="banner"><b>Vorlage</b> · Reiter rechts anklicken, blättern, oben suchen</div>
+
+<script>
+  const TOOLS = {"text": [["Markdown-Editor", "Markdown schreiben mit sicherer Live-Vorschau."], ["Text bereinigen", "Leerzeichen kürzen, Duplikate entfernen, sortieren und aufräumen."], ["Wörter zählen", "Wörter zählen, während du tippst oder einfügst."], ["Groß-/Kleinschreibung", "GROSS, klein, Titel, Satz und Code-Schreibweisen."], ["Markdown-Vorschau", "Eine Markdown-Datei in voller Breite anzeigen."], ["Textanalyse", "Wörter, Sätze, Absätze, Lesezeit und häufigste Wörter."], ["Zeichen zählen", "Zeichen mit und ohne Leerzeichen, Bytes und Limits."], ["Lesezeit", "Lese- und Sprechdauer schätzen."], ["Doppelte Zeilen entfernen", "Behält das erste Vorkommen jeder Zeile."], ["Zeilen sortieren", "Alphabetisch, natürlich oder nach Länge."], ["Zeilen umkehren", "Die Reihenfolge der Zeilen umdrehen."], ["Leere Zeilen entfernen", "Alle leeren Zeilen löschen."], ["URLs extrahieren", "Alle Links aus einem Text ziehen."], ["E-Mails extrahieren", "Jede E-Mail-Adresse finden."], ["Hashtags extrahieren", "#Hashtags aus Beiträgen sammeln."], ["Erwähnungen extrahieren", "@Erwähnungen aus Beiträgen sammeln."], ["Lorem Ipsum", "Platzhalter-Absätze, -Sätze oder -Wörter."], ["Text vergleichen", "Zwei Versionen eines Textes vergleichen."], ["Suchen & Ersetzen", "Text ersetzen, einfach oder mit regulären Ausdrücken."], ["Zeilennummern", "Zeilennummern hinzufügen oder entfernen."], ["Markdown zu HTML", "Markdown in sauberes, bereinigtes HTML umwandeln."], ["HTML zu Markdown", "HTML (vorher bereinigt) in Markdown umwandeln."], ["Markdown-Inhaltsverzeichnis", "Inhaltsverzeichnis mit GitHub-Ankern erzeugen."], ["Markdown-Links extrahieren", "Alle Links, Bilder und Referenzen einer Markdown-Datei."], ["Markdown formatieren", "Einheitliche Überschriften, Aufzählungen und Abstände."], ["Wortwiederholungen finden", "Häufige Wörter und versehentliche Doppelungen wie „die die“."], ["Wiederholte Phrasen", "Wortgruppen, die mehrfach vorkommen."], ["Zeilen mischen", "Die Reihenfolge der Zeilen zufällig ändern."], ["Leerraum kürzen", "Leerzeichen am Anfang und Ende jeder Zeile entfernen."], ["Doppelte Leerzeichen entfernen", "Mehrere Leerzeichen zu einem zusammenfassen."], ["HTML-Tags entfernen", "Reinen Text aus HTML-Markup gewinnen."], ["Typografische zu geraden Anführungszeichen", "Geschwungene Anführungszeichen und Apostrophe ersetzen."], ["Zahlen extrahieren", "Jede Zahl aus einem Text ziehen."], ["Telefonnummern extrahieren", "Telefonnummern in einem Text finden."], ["Sätze zählen", "Sätze, durchschnittliche Länge und Lesbarkeit."], ["Absätze zählen", "Anzahl der Absätze und Wörter pro Absatz."], ["Zeilen zählen", "Zeilen, Leerzeilen und die längste Zeile."], ["Markdown vergleichen", "Zwei Markdown-Dokumente zeilenweise vergleichen."], ["Schicke Schriften", "30 Unicode-Stile: fett, Schreibschrift, Kreise, kopfüber, überall einfügbar."], ["Fetter Text", "𝐅𝐞𝐭𝐭𝐞𝐫 Unicode-Text für Beiträge und Profile."], ["Kursiver Text", "𝘒𝘶𝘳𝘴𝘪𝘷𝘦𝘳 Unicode-Text, der überall funktioniert."], ["Schreibschrift", "𝒮𝒸𝒽𝓇𝑒𝒾𝒷𝓈𝒸𝒽𝓇𝒾𝒻𝓉 als Unicode-Buchstaben."], ["Durchgestrichener Text", "D̶u̶r̶c̶h̶g̶e̶s̶t̶r̶i̶c̶h̶e̶n̶ mit kombinierenden Zeichen."], ["Text auf den Kopf stellen", "Text umdrehen (ʇxǝʇ)."], ["Kapitälchen", "ᴋᴀᴘɪᴛäʟᴄʜᴇɴ als Unicode-Text."], ["Blasen-Text", "Ⓑⓛⓐⓢⓔⓝ und Quadrat-Buchstaben."], ["Schicke Schrift zu normalem Text", "Unicode-Stile wieder in normale Buchstaben verwandeln."], ["Text schwärzen", "E-Mails, Telefonnummern, Kartennummern und Namen unkenntlich machen."], ["Text verschlüsseln", "Eine Nachricht in passwortgeschützten Base64-Text verwandeln (AES-256-GCM)."], ["Text entschlüsseln", "Eine mit „Text verschlüsseln“ geschützte Nachricht lesen."]], "developer": [["Regex-Tester", "Live-Treffer, Gruppen und Ersetzen mit regulären Ausdrücken."], ["Diff-Checker", "Text und Code vergleichen, Zeile für Zeile oder Wort für Wort."], ["JWT-Decoder", "Header und Claims lesen, HMAC- und RSA/EC-Signaturen prüfen."], ["Farbwähler", "Farben wählen und zwischen HEX, RGB, HSL, HSV und OKLCH umrechnen."], ["UUID-Generator", "UUID v4 und zeitlich sortierbare v7 erzeugen."], ["URL bereinigen", "utm_, fbclid, gclid und andere Tracking-Parameter aus Links entfernen."], ["Zeitstempel umrechnen", "Unix-Zeit, ISO 8601 und Zeitzonen."], ["Base64 kodieren", "Text als Base64 oder Data-URL kodieren."], ["Kontrast prüfen", "WCAG-2-Kontrastverhältnis für Text und Bedienelemente."], ["Regex-Muster", "Fertige Muster für E-Mails, URLs, Datumsangaben und mehr."], ["Base64 dekodieren", "Base64 zurück in Text oder eine Datei verwandeln."], ["URL kodieren", "Text prozentkodieren und Query-Strings zerlegen."], ["URL dekodieren", "Prozentkodierte URLs und Parameter lesbar machen."], ["HTML kodieren", "Text als HTML-Entitäten maskieren."], ["HTML dekodieren", "&amp;amp; und &amp;#x27; zurück in Zeichen verwandeln."], ["Hash-Generator", "MD5, SHA-1, SHA-256, SHA-384, SHA-512 und HMAC."], ["Nano-ID-Generator", "Kurze, URL-sichere Zufalls-IDs mit eigenem Alphabet."], ["SQL formatieren", "SQL für viele Dialekte formatieren."], ["SQL verkleinern", "SQL auf eine Zeile zusammenfassen."], ["YAML formatieren", "YAML prüfen, formatieren und in JSON umwandeln."], ["XML formatieren", "XML schön einrücken, verkleinern und prüfen."], ["XML prüfen", "Prüfen, ob XML wohlgeformt ist."], ["Cron-Ausdrücke", "Cron-Zeitpläne erklären und die nächsten Läufe anzeigen."], ["HTTP-Statuscodes", "Alle Statuscodes mit Bedeutung und Einsatz."], ["MIME-Typen", "MIME-Typ zu einer Dateiendung finden und umgekehrt."], ["User-Agent analysieren", "Browser, Engine, System und Gerät aus einem UA-String lesen."], ["Browser-Infos", "Bildschirm, Funktionen und Fähigkeiten dieses Browsers."], ["Tastatur-Inspektor", "key, code und Modifikatoren jeder Taste sehen."], ["Hex kodieren", "Text in hexadezimale UTF-8-Bytes umwandeln."], ["Hex dekodieren", "Hexadezimale Bytes zurück in Text."], ["Text ⇄ Binär", "Text in 8-Bit-Binärcode und zurück."], ["Text ⇄ ASCII-Codes", "Zeichen in Dezimal-Bytewerte und zurück."], ["Text ⇄ Oktal", "Zeichen in oktale Bytewerte und zurück."], ["Unicode-Escapes", "Text ⇄ \\u-Escapes, Codepunkte und zurück."], ["Text ⇄ Codepunkte", "U+0041-Schreibweise für jedes Zeichen."], ["Base32", "RFC-4648-Base32 kodieren und dekodieren (z. B. für TOTP)."], ["ROT13", "Die klassische Buchstabenverschiebung (auch ROT-n)."], ["Morsecode", "Text ⇄ Morsezeichen, mit Wiedergabe."], ["Unicode-Zeichen untersuchen", "Codepunkt, UTF-8/16-Bytes und Kategorie jedes Zeichens."], ["camelCase", "Text in camelCase umwandeln."], ["PascalCase", "Text in PascalCase umwandeln."], ["snake_case", "Text in snake_case umwandeln."], ["kebab-case", "Text in kebab-case umwandeln."], ["CONSTANT_CASE", "Text in CONSTANT_CASE umwandeln."], ["dot.case", "Text in dot.case umwandeln."], ["path/case", "Text in path/case umwandeln."], ["kleinschreibung", "Text in kleinschreibung umwandeln."], ["GROSSSCHREIBUNG", "Text in GROSSSCHREIBUNG umwandeln."], ["Titel-Schreibweise", "Text in Titel-Schreibweise umwandeln."], ["Satz-Schreibweise", "Text in Satz-Schreibweise umwandeln."], ["Slug-Generator", "Titel in saubere URL-Slugs verwandeln."], ["Leerraum sichtbar machen", "Tabs, geschützte Leerzeichen und unsichtbare Zeichen zeigen."], ["HTML/CSS/JS-Playground", "Code schreiben und in einer abgeschotteten Vorschau laufen lassen."], ["CSS-Playground", "CSS live an einem HTML-Beispiel ausprobieren."], ["JavaScript-Playground", "JavaScript mit Konsole ausführen, abgeschottet von deinen Daten."], ["HTML formatieren", "HTML mit einheitlicher Einrückung verschönern."], ["HTML verkleinern", "Leerraum und Kommentare aus HTML entfernen."], ["CSS formatieren", "CSS-Regeln und Media-Queries schön einrücken."], ["CSS verkleinern", "Kleineres CSS, Zeichenketten und Kommentare sicher behandelt."], ["Regex maskieren", "Sonderzeichen maskieren, damit Text wörtlich passt."], ["Mit Regex teilen", "Text an einem regulären Ausdruck aufteilen."], ["Regex-Treffer extrahieren", "Jeden Treffer oder jede Gruppe in eine Liste ziehen."], ["URL zerlegen", "Eine URL in Protokoll, Host, Pfad, Query und Fragment aufteilen."], ["UTM entfernen", "UTM-Kampagnenparameter aus Links löschen."], ["Query-String bauen", "Korrekt kodierte ?schlüssel=wert-Strings erstellen."], ["Query-String lesen", "Jeden Parameter einer URL dekodiert sehen."], ["UTM-Link-Builder", "Kampagnen-URLs mit utm_source, medium und campaign."], ["HTTP-Client", "GET-, POST-, PUT-, PATCH- und DELETE-Anfragen aus dem Browser senden."], ["cURL umwandeln", "cURL-Befehl in fetch, Axios, Python, Go oder PHP übersetzen."], ["cURL-Generator", "cURL-Befehl aus einem Formular bauen."], ["fetch()-Generator", "JavaScript-fetch-Code für jede Anfrage."], ["Axios-Generator", "Axios-Code für jede Anfrage."], ["HTTPie-Generator", "HTTPie-Befehle für jede Anfrage."], ["HTTP-Header", "Was jeder gängige Anfrage- und Antwort-Header tut."], ["Git-Befehle", "Alltägliche Git-Befehle, mit Rezepten zum Rückgängigmachen."], ["ASCII-Tabelle", "Alle 128 ASCII-Zeichen mit Dezimal, Hex, Oktal und Binär."], [".gitignore-Generator", "Vorlagen für Node, Python, Go, Rust, Next.js und mehr kombinieren."], ["Conventional Commit", "Saubere Commit-Nachrichten mit Typ, Bereich und Beschreibung."], ["Git-Branch-Namen", "Saubere Branch-Namen aus Ticket und Beschreibung."], ["SemVer-Rechner", "Versionen vergleichen, hochzählen und npm-Bereiche prüfen."], ["SemVer zerlegen", "Major, Minor, Patch, Pre-Release und Build-Teile."], ["GitHub-URL zerlegen", "Besitzer, Repo, Branch und Pfad, dazu Raw-, Clone- und ZIP-Links."], ["SQL-INSERT-Generator", "Stapel-INSERTs für PostgreSQL, MySQL, SQLite und SQL Server."], ["SQL-IN-Liste", "Eine Liste von Werten in IN (…) verwandeln."], ["Test-JSON erzeugen", "Synthetische JSON-Datensätze aus einem Schema."], ["JWT-Generator", "JWTs mit HS256, RS256, PS256, ES256 oder EdDSA signieren."], ["Subnetz-Rechner", "Netz, Broadcast, Host-Bereich und Maske für jede IPv4."], ["Subnetz aufteilen", "Ein Netz in gleich große kleinere Subnetze teilen."], ["IP-Bereich zu CIDR", "Die kleinste Menge an CIDR-Blöcken für einen Bereich."], ["IPv6-Rechner", "IPv6-Adressen und Präfixe kürzen, ausschreiben und analysieren."], ["IP-Adresse umrechnen", "IPv4 als Ganzzahl, Hex, Binär und IPv4-gemappte IPv6."], ["chmod-Rechner", "Unix-Rechte als Häkchen, Oktal, symbolisch und umask."], ["Code als Bild", "Schön hervorgehobene Code-Screenshots für Folien und Beiträge."], ["Unix-Zeitstempel", "Aktuelle Epoch-Zeit und Umrechnungen."], ["CSS-clamp()-Generator", "Fließende Schriftgrößen und Abstände zwischen zwei Viewport-Breiten."], ["Hex-Viewer", "Rohe Bytes jeder Datei in Hex und ASCII, mit Suche und Inspektor."], ["px ⇄ rem/em", "Pixel in rem und em umrechnen und zurück."], ["Viewport-Einheiten", "vw, vh, vmin und vmax in Pixel umrechnen."], ["8px-Raster", "Größen an ein 8-Punkt- (oder beliebiges) Raster anpassen."], ["Goldener Schnitt", "Eine Größe nach φ teilen und eine goldene Typo-Skala bauen."], ["Zahlensysteme", "Binär, Oktal, Dezimal, Hex und jede Basis 2–36, beliebig groß."], ["Zufallstext-Generator", "Zufällige Zeichenketten aus beliebigen Zeichensätzen."], ["Geheimschlüssel-Generator", "256-Bit-Schlüssel als Hex, Base64 oder Base64URL."], ["Datei-Prüfsumme", "SHA-256, SHA-512, SHA-1, MD5 und CRC32 jeder Datei, Downloads prüfen."], ["2FA-Codes (TOTP)", "Live-Authenticator-Codes aus einem Geheimnis oder otpauth-Link."], ["Schlüsselpaar-Generator", "Ed25519-, RSA- und ECDSA-Schlüssel als OpenSSH, PEM und JWK."], ["SSH-Schlüssel-Generator", "id_ed25519- und id_rsa-Paare für ~/.ssh und GitHub."], ["RSA-Schlüssel-Generator", "RSA-Schlüssel mit 2048–4096 Bit als PEM (SPKI / PKCS#8)."], ["Open-Graph-Bild", "Vorschaubilder (1200 × 630) für Websites und Blogs."]], "data": [["CSV Studio", "Tabellen erkunden, analysieren, bereinigen, visualisieren und exportieren."], ["JSON Studio", "JSON formatieren, prüfen, durchsuchen und umwandeln."], ["JSON formatieren", "JSON verschönern oder minifizieren, mit wählbarer Einrückung."], ["Testdaten-Generator", "Synthetische Nutzer, Bestellungen und mehr – als JSON, CSV, SQL oder TypeScript."], ["CSV analysieren", "Spaltentypen, Statistiken, Verteilungen und Ausreißer."], ["CSV bereinigen", "Trimmen, Duplikate entfernen, umbenennen und Werte vereinheitlichen."], ["CSV-Diagramme", "Balken, Linie, Histogramm, Streuung und Anteile."], ["Doppelte Zeilen finden", "Identische Zeilen zählen und entfernen."], ["Fehlende Werte", "Leere Zellen pro Spalte auf einen Blick."], ["Spalte aufteilen", "Eine Spalte anhand eines Trennzeichens in mehrere teilen."], ["Spalten zusammenführen", "Mehrere Spalten mit Trennzeichen zu einer verbinden."], ["CSV sortieren & filtern", "Nach jeder Spalte sortieren und Zeilen sofort filtern."], ["CSV zu JSON", "CSV-Zeilen in ein JSON-Array aus Objekten verwandeln."], ["JSON zu CSV", "JSON-Arrays flach machen und als Tabelle ausgeben."], ["JSON prüfen", "Syntaxfehler mit genauer Zeile und Spalte finden."], ["JSON-Baumansicht", "Auf- und zuklappbare Ansicht für große Dokumente."], ["JSON-Schema erzeugen", "Ein JSON Schema aus Beispieldaten ableiten."], ["JSON vergleichen", "Zwei JSON-Dokumente vergleichen – Reihenfolge der Schlüssel egal."], ["TSV zu CSV", "Tab-getrennt zu kommagetrennt – mit korrekten Anführungszeichen."], ["CSV zu TSV", "Kommagetrennt zu tab-getrennt."], ["CSV-Trennzeichen ändern", "Zwischen Komma, Semikolon, Tab und Pipe wechseln."], ["CSV prüfen", "Ungleich lange Zeilen, doppelte Kopfzeilen und Parse-Fehler finden."], ["CSV formatieren", "Anführungszeichen vereinheitlichen, Zellen trimmen, Zeilenenden reparieren."], ["Statistik-Rechner", "Mittelwert, Median, Modus, Standardabweichung, Perzentile und Ausreißer."], ["Standardabweichung", "Standardabweichung und Varianz für Stichprobe und Grundgesamtheit."], ["Perzentile", "Quartile, IQR und P10 bis P99."], ["YAML ⇄ JSON", "Zwischen YAML und JSON in beide Richtungen umwandeln."], ["JSON minifizieren", "Leerraum entfernen und die Ersparnis sehen."], ["JSON-Schlüssel sortieren", "Schlüssel auf jeder Ebene alphabetisch ordnen."], ["JSON flach machen", "Verschachtelte Objekte in Punkt-Pfade umwandeln."], ["JSON verschachteln", "Punkt-Pfade zurück in verschachteltes JSON."], ["JSON-String escapen", "Text in ein JSON-String-Literal verwandeln."], ["JSON-String entschlüsseln", "Ein JSON-String-Literal zurück in normalen Text."], ["JSONPath-Tester", "JSON mit $.store.book[*].title und Filtern abfragen."], ["JSON zu TypeScript", "Interfaces aus einem JSON-Beispiel erzeugen."], ["CSV zu SQL", "INSERT-Befehle (und CREATE TABLE) aus CSV."], ["JSON zu SQL", "INSERT-Befehle aus einem Array von JSON-Objekten."], ["Test-CSV erzeugen", "Synthetische CSV-Datensätze aus einem Schema."]], "utilities": [["Einheiten-Umrechner", "Länge, Gewicht, Temperatur, Daten, Geschwindigkeit und mehr."], ["Zinseszins-Rechner", "Vermögenswachstum mit Sparrate, Jahr für Jahr."], ["Längen umrechnen", "Längeneinheiten sofort umrechnen."], ["Gewicht umrechnen", "Gewichtseinheiten sofort umrechnen."], ["Temperatur umrechnen", "Temperaturen sofort umrechnen."], ["Geschwindigkeit umrechnen", "Geschwindigkeiten sofort umrechnen."], ["Fläche umrechnen", "Flächeneinheiten sofort umrechnen."], ["Volumen umrechnen", "Volumeneinheiten sofort umrechnen."], ["Datenmengen umrechnen", "Datenmengen (dezimal und binär) sofort umrechnen."], ["Prozentrechner", "Prozent von, wie viel Prozent, Veränderung und Unterschied."], ["Prozentuale Veränderung", "Zu- oder Abnahme zwischen zwei Werten."], ["Verhältnis-Rechner", "Verhältnisse kürzen und a : b = c : x lösen."], ["CAGR-Rechner", "Durchschnittliche jährliche Wachstumsrate zwischen zwei Werten."], ["Kreditrechner", "Monatsrate, Gesamtzinsen und Tilgungsplan."], ["Ratenrechner (Annuität)", "Gleichbleibende Monatsrate für jedes Darlehen."], ["Rabatt-Rechner", "Endpreis, Ersparnis und kombinierte Rabatte."], ["Trinkgeld-Rechner", "Trinkgeld berechnen und die Rechnung aufteilen."], ["Zeitrechner", "Stunden, Minuten und Sekunden addieren und subtrahieren."], ["Tage zwischen Daten", "Tage, Wochen und Werktage zwischen zwei Daten."], ["Einfache Zinsen", "Zinsen auf ein Kapital ohne Zinseszins."], ["Sparplan-Rechner", "Endwert eines monatlichen Sparplans (z. B. ETF)."], ["Inflationsrechner", "Künftige Preise und Kaufkraft über die Zeit."], ["Sparziel-Rechner", "Wie lange es bis zum Sparziel dauert – oder welche Rate nötig ist."], ["72er-Regel", "In wie vielen Jahren sich eine Geldanlage verdoppelt."], ["Grundpreis-Vergleich", "Welche Packung ist pro Gramm, Milliliter oder Stück günstiger?"], ["Mehrwertsteuer-Rechner", "Umsatzsteuer aufschlagen oder herausrechnen."], ["Durchschnitt", "Mittelwert, Summe und Anzahl einer Zahlenliste."], ["Gewichteter Durchschnitt", "Durchschnitt, bei dem jeder Wert ein Gewicht hat."], ["Primzahl-Prüfer", "Ist es eine Primzahl? Primfaktoren und nächste Primzahl."], ["ggT & kgV", "Größter gemeinsamer Teiler und kleinstes gemeinsames Vielfaches."], ["Fakultät", "Exaktes n! auch für große Zahlen."], ["Potenzen & Wurzeln", "Potenzen und n-te Wurzeln berechnen."], ["Logarithmus", "log zu jeder Basis, ln und log₂."], ["Modulo-Rechner", "Modulo vs. Rest und der ganzzahlige Quotient."], ["Quadratische Gleichung", "Reelle und komplexe Lösungen von ax² + bx + c = 0."], ["Bruchrechner", "Brüche addieren, subtrahieren, multiplizieren und dividieren."], ["Rechnung teilen", "Rechnung und Trinkgeld auf mehrere Personen aufteilen."], ["Dreisatz", "a : b = c : x lösen – direkt oder umgekehrt proportional."], ["Baufinanzierung", "Monatsrate, Zinsen und Tilgungsplan für Immobilienkredite."], ["Auflösungs-Rechner", "Megapixel, Seitenverhältnis und Pixeldichte."], ["Kalenderwoche", "ISO-Kalenderwoche, Tag im Jahr und Wochen-Zeitraum."], ["Datumsformate", "Ein Datum in ISO 8601, RFC 2822, Unix und mehr."], ["Relative Zeit", "„vor 3 Tagen“ oder „in 2 Stunden“ für jedes Datum."], ["Dauer-Rechner", "Zeitspannen wie 1h 30m + 2:20:00 addieren und in ISO 8601 umwandeln."], ["Arbeitstage-Rechner", "Werktage zwischen zwei Daten – ohne Wochenenden und Feiertage."], ["Tage addieren", "Das Datum N Tage vor oder nach einem anderen."], ["Römische Zahlen", "Zahlen in römische Ziffern und zurück (1–3999)."], ["Zahl in Worten", "Jede Zahl ausgeschrieben – auf Deutsch oder Englisch."], ["Betrag in Worten", "Geldbeträge ausgeschrieben – für Schecks, Quittungen und Rechnungen."], ["BMI-Rechner", "Body-Mass-Index und gesunder Gewichtsbereich für deine Größe."], ["Kalorienbedarf (TDEE)", "Tägliche Kalorien zum Halten, Ab- oder Zunehmen."], ["Altersrechner", "Genaues Alter in Jahren, Monaten und Tagen – und der nächste Geburtstag."], ["Spritkosten-Rechner", "Fahrtkosten aus Strecke, Verbrauch und Preis."], ["Stromkosten-Rechner", "Was ein Gerät pro Tag, Monat und Jahr kostet."], ["Lauf-Pace-Rechner", "Pace, Geschwindigkeit und Zielzeit-Prognosen."], ["Stundenlohn ⇄ Jahresgehalt", "Zwischen Stunden-, Wochen-, Monats- und Jahreslohn umrechnen."], ["ROI-Rechner", "Rendite einer Investition – auch annualisiert."], ["Freelancer-Stundensatz", "Stunden- und Tagessatz aus Einkommensziel, Kosten und Steuern."], ["Wissenschaftlicher Rechner Pro", "Mit Variablen, Speicher, Verlauf, nCr/nPr und Zahlenbasen."], ["Wissenschaftlicher Rechner", "Trigonometrie, Logarithmen, Potenzen und Verlauf."], ["Zeitzonen-Umrechner", "Eine Uhrzeit in alle Zeitzonen der Welt umrechnen."], ["Weltuhr", "Live-Uhrzeit in mehreren Städten auf einen Blick."], ["QR-Code-Generator", "QR-Codes für Links und Text – mit Farben, Logo, PNG und SVG."], ["WLAN-QR-Code", "Gäste scannen und sind sofort im WLAN."], ["Visitenkarten-QR (vCard)", "Kontakt als QR-Code oder .vcf-Datei."], ["QR-Code-Scanner", "QR-Codes aus Bildern oder mit der Kamera lesen."], ["Barcode-Generator", "Code 128, EAN, UPC, Code 39, ITF und mehr als PNG oder SVG."], ["EAN-Barcode", "EAN-13 und EAN-8 mit automatischer Prüfziffer."], ["UPC-Barcode", "UPC-A-Barcodes mit Prüfziffer-Check."], ["Countdown", "Live-Countdown bis zu einem Datum."], ["Zufallszahl", "Kryptografisch sichere Zufallszahlen in jedem Bereich."], ["Zufallsfarben", "Zufällige Farben – pastell, kräftig oder harmonisch."], ["Namensgenerator", "Zufällige Vor- und Nachnamen für Tests und Platzhalter."], ["Zufallsauswahl", "Gewinner ziehen, Reihenfolge auslosen oder Teams bilden."], ["Würfel", "Würfeln mit Notation wie 2d6+3 oder 4d6k3."], ["Stoppuhr", "Stoppuhr mit Rundenzeiten und Tastatursteuerung."], ["Timer", "Kurzzeitwecker mit Ton und Benachrichtigung."], ["Pomodoro-Timer", "Fokus- und Pausenphasen im Wechsel."], ["Tongenerator", "Sinus-, Rechteck-, Dreieck- und Sägezahntöne von 20 Hz bis 20 kHz."], ["Rauschgenerator", "Weißes, rosa und braunes Rauschen mit Sleep-Timer."], ["Metronom", "Präzises Metronom mit Taktart, Betonung und Tap-Tempo."]], "business": [["Rechnungs-Generator", "Professionelle Rechnungen mit Positionen, Steuer und Rabatt – als PDF."], ["Angebot / Kostenvoranschlag", "Preisangebote mit Gültigkeitsdatum."], ["Einfache Rechnung", "Schnelle Rechnung für einen Kunden."], ["Spesenabrechnung", "Ausgaben zur Erstattung auflisten."], ["Lieferschein", "Inhalt einer Sendung – ohne Preise."], ["Gewinnmarge", "Marge, Aufschlag und Gewinn aus Einkauf und Verkaufspreis."], ["Aufschlag-Rechner", "Verkaufspreis aus Kosten und Aufschlag."], ["Break-even-Rechner", "Wie viele Einheiten und wie viel Umsatz die Kosten decken."], ["Umsatz-Rechner", "Umsatz heute und mit monatlichem Wachstum hochgerechnet."], ["Provisions-Rechner", "Verkaufsprovision und Gesamtverdienst."], ["ROAS-Rechner", "Werbeerfolg: Umsatz pro ausgegebenem Euro."], ["Conversion-Rate", "Abschlüsse als Anteil der Besucher."], ["CTR-Rechner", "Klickrate aus Impressionen und Klicks."], ["CPM-Rechner", "Kosten pro tausend Impressionen."], ["CPC-Rechner", "Kosten pro Klick."], ["Stunden in Rechnung", "Stunden × Satz in eine fertige Rechnung verwandeln."], ["Bestellung", "Bestellungen an Lieferanten."], ["Proforma-Rechnung", "Vorläufige Rechnung für Angebote und Zoll."], ["Gutschrift", "Gutschriften für Erstattungen und Rechnungskorrekturen."]], "security": [["Passwort-Generator", "Starke Zufallspasswörter mit Entropie-Schätzung."], ["Passphrasen-Generator", "Merkbare Passphrasen aus mehreren Wörtern."], ["EXIF-Viewer", "Sieh genau, was deine Fotos verraten."], ["EXIF entfernen", "Standort- und Kameradaten aus Fotos löschen."], ["Token prüfen", "Claims und Ablauf eines JWT kontrollieren, bevor du es verwendest."], ["Zufälliger Hex-Wert", "Sichere zufällige Hexadezimal-Zeichenketten."], ["Zufallsbytes / Schlüssel", "Sichere Zufallsbytes als Hex, Base64 und Base64URL."], ["PIN-Generator", "Zufällige Zahlen-PINs."]], "design": [["Verlaufs-Generator", "Lineare, radiale und konische CSS-Verläufe."], ["SVG-Betrachter", "SVGs sicher ansehen, prüfen und als PNG exportieren."], ["Paletten-Generator", "Harmonien, Abstufungen und komplette Farbskalen."], ["Schatten-Generator", "Mehrschichtige CSS-Box-Schatten mit Live-Vorschau."], ["Eckenradius", "Border-Radius für jede Ecke einzeln."], ["Typografische Skala", "Modulare Schriftgrößen als CSS."], ["Schriftpaare", "Überschrift- und Textschriften kombinieren und vergleichen."], ["Schrift-Vorschau", "Lokale Schriftdateien und Schriftmuster ansehen."], ["SVG optimieren", "SVG verkleinern und Editor-Metadaten entfernen."], ["SVG-Inspektor", "viewBox, Maße, Elemente und Sicherheitsbericht."], ["Abstands-Rechner", "px ⇄ rem und Abstands-Skalen als CSS-Tokens."], ["Textschatten-Generator", "Weiche, 3D- und Neo-Brutalismus-Textschatten."], ["Glassmorphism", "Milchglas-Karten mit Hintergrund-Unschärfe."], ["Neumorphism", "Soft-UI-Flächen: flach, konkav, konvex, gedrückt."], ["Neo-Brutalismus", "Dicke Ränder, harte Schatten und spürbare Zustände."], ["Button-Generator", "Solide, Outline-, Soft- und Neo-Brutal-Buttons mit Hover-Zuständen."], ["Blob-Generator", "Organische Formen nur mit border-radius."], ["Rausch-Textur", "Körnige Textur als winziges Inline-SVG."], ["Responsive Schriftgröße", "Schriftgröße, die mit dem Viewport wächst – als clamp()."], ["Seitenverhältnis", "Verhältnis berechnen und Maße proportional skalieren."], ["DPI & Druckgröße", "Pixel, Zentimeter und DPI für den Druck."]], "social": [["Social-Media-Bild", "Post-Bilder für jede Plattform – Foto, Hintergrund, Überschrift."], ["Zeichenzähler für Social Media", "Live-Limits für X, Instagram, LinkedIn, TikTok, YouTube und mehr."], ["Caption formatieren", "Instagram-sichere Zeilenumbrüche und aufgeräumte Hashtags."], ["Bild für Social Media anpassen", "Foto auf jede Plattformgröße bringen – mit Sicherheitsbereichen."], ["Instagram-Post (1080×1080)", "Quadratische Beiträge."], ["Instagram-Story (1080×1920)", "Stories und Reel-Cover mit Sicherheitsbereich."], ["X-/Twitter-Bild (1600×900)", "Bilder im Feed, die nicht abgeschnitten werden."], ["X-/Twitter-Header (1500×500)", "Profil-Header mit Hilfslinie für das Profilbild."], ["LinkedIn-Post (1200×627)", "Feed-Bilder und Artikel-Cover."], ["LinkedIn-Banner (1584×396)", "Hintergrundbanner fürs Profil."], ["YouTube-Thumbnail (1280×720)", "Kräftige Thumbnails mit großer, lesbarer Schrift."], ["YouTube-Banner (2560×1440)", "Kanalbild mit Sicherheitsbereich für TV, Desktop und Handy."], ["Profilbild erstellen", "Quadratische oder runde Avatare aus jedem Foto."], ["Zeilenumbrüche erhalten", "Leerzeilen bleiben in Instagram- und LinkedIn-Posts erhalten."], ["Hashtags formatieren", "Wörter in saubere, eindeutige #CamelCase-Hashtags verwandeln."], ["Thread aufteilen", "Langen Text in nummerierte Posts für X, Threads, Bluesky oder Mastodon teilen."]], "images": [["Bildfilter", "Film-Looks wie Noir, Warm und Matt anwenden"], ["Bildeffekte", "21 Effekte: Duoton, Raster, Skizze, Relief, Kanten, Posterisieren und mehr"], ["Schwarzweiß", "Ein Foto in Schwarzweiß umwandeln"], ["Sepia", "Warme, alte Brauntöne"], ["Farben umkehren", "Negativ eines Bildes"], ["Duoton-Effekt", "Schatten und Lichter auf zwei Farben abbilden"], ["Posterisieren", "Auf wenige Farbstufen reduzieren"], ["Schwarzweiß-Schwelle", "Reines Schwarz und Weiß mit einstellbarer Schwelle"], ["Relief-Effekt", "Erhabener, geprägter Look"], ["Kantenerkennung", "Sobel-Kanten: die Umrisse eines Bildes"], ["Foto zu Bleistiftzeichnung", "Ein Foto in eine Bleistiftskizze verwandeln"], ["Rasterpunkte", "Comic-artige Punktraster"], ["Verpixeln (ganzes Bild)", "Klötzchen-Look für das ganze Bild"], ["Bild einfärben", "Ein Bild mit einer Farbe tönen"], ["Vignette", "Ränder abdunkeln, um den Blick zu lenken"], ["Filmkorn", "Analoges Korn und Rauschen hinzufügen"], ["Bild weichzeichnen", "Ein ganzes Bild weichzeichnen (z. B. für Hintergründe)"], ["Bild schärfen", "Feinere, knackigere Details"], ["Gammakorrektur", "Mitteltöne aufhellen oder abdunkeln"], ["Farbton drehen", "Alle Farben um den Farbkreis verschieben"], ["Solarisation", "Teilweise umgekehrte, surreale Töne"], ["Farbenblindheit prüfen (Bild)", "Screenshot oder Diagramm mit vier Arten von Farbsehschwäche ansehen"], ["Bildformat umwandeln", "Zwischen PNG, JPEG, WebP und AVIF umwandeln"], ["Bildgröße ändern", "Nach Pixeln oder Prozent skalieren, mit Seitenverhältnis-Sperre"], ["Bild drehen", "Drehen, spiegeln und begradigen"], ["Bild spiegeln", "Ein Bild horizontal oder vertikal spiegeln"], ["Bild-Optimierer", "Ein Klick: WebP-Optimierung fürs Web"], ["Stapel: Größe ändern", "Dutzende Bilder auf einmal skalieren"], ["Stapel: Umwandeln", "Viele Bilder in ein Format umwandeln"], ["Stapel: Komprimieren", "Einen ganzen Ordner Bilder verkleinern"], ["Stapel: Drehen", "Viele Bilder auf einmal drehen oder spiegeln"], ["Stapel: Zuschneiden auf Format", "Viele Bilder auf 1:1, 4:5, 16:9 und mehr zuschneiden"], ["Drehen, Spiegeln & Zuschneiden (Stapel)", "Drehen, spiegeln, auf Format zuschneiden und rahmen – ein Bild oder hunderte"], ["Rahmen & Passepartout", "Ränder, Innenabstand, Schatten und Hintergrund um Fotos"], ["Abgerundete Ecken", "Die Ecken eines Bildes abrunden (transparentes PNG)"], ["Kreis-Zuschnitt", "Auf einen Kreis zuschneiden – für Avatare und Profilbilder"], ["JPG zu PNG", "JPG-Bilder in PNG umwandeln – eins oder viele"], ["PNG zu JPG", "PNG-Bilder in JPG umwandeln – eins oder viele"], ["JPG zu WebP", "JPG-Bilder in WebP umwandeln – eins oder viele"], ["PNG zu WebP", "PNG-Bilder in WebP umwandeln – eins oder viele"], ["WebP zu JPG", "WebP-Bilder in JPG umwandeln – eins oder viele"], ["WebP zu PNG", "WebP-Bilder in PNG umwandeln – eins oder viele"], ["AVIF zu JPG", "AVIF-Bilder in JPG umwandeln – eins oder viele"], ["AVIF zu PNG", "AVIF-Bilder in PNG umwandeln – eins oder viele"], ["BMP zu PNG", "BMP-Bilder in PNG umwandeln – eins oder viele"], ["GIF zu PNG", "GIF-Bilder in PNG umwandeln – eins oder viele"], ["Einfarbigen Hintergrund entfernen", "Einfarbige oder weiße Hintergründe transparent machen – Logos, Produkte, Unterschriften"], ["Weißen Hintergrund entfernen", "Weiße Pixel transparent machen – auch innerhalb von Buchstaben"], ["Unterschrift freistellen", "Eine handschriftliche Unterschrift vom Papier als transparentes PNG lösen"], ["Greenscreen entfernen", "Grüne oder blaue Hintergründe per Chroma-Key mit Spill-Unterdrückung"], ["Meme-Generator", "Klassischer Text oben und unten auf jedem Bild"], ["Bildunterschrift hinzufügen", "Eine saubere Textleiste über oder unter einem Bild"], ["Text auf Bild", "Text mit Kontur, Schrift und Position auf ein Foto setzen"], ["Bild-Wasserzeichen", "Text über ein oder viele Bilder stempeln"], ["SVG zu PNG", "SVG in beliebiger Größe rastern"], ["Foto-Editor", "Zuschneiden, anpassen, filtern, beschriften und Ebenen auf Fotos"], ["Screenshot-Studio", "Screenshots mit Hintergrund, Schatten und Rahmen in Szene setzen"], ["Bild komprimieren", "Bilder verkleinern – mit Live-Vorschau der Qualität"], ["Bilder zu PDF", "Mehrere Bilder zu einem PDF zusammenfassen"], ["PDF zu Bildern", "Seiten als PNG oder JPEG in beliebiger Auflösung speichern"], ["Metadaten entfernen", "EXIF- und GPS-Daten ohne Neukodierung entfernen"], ["Bild zuschneiden", "Auf jedes Seitenverhältnis zuschneiden und exportieren"], ["Bild-Metadaten", "EXIF, Kamera, GPS und Abmessungen ansehen"], ["Unkenntlich machen", "Gesichter, Namen und Nummern vor dem Teilen verbergen"], ["Bereiche verpixeln", "Ausgewählte Bereiche eines Bildes verpixeln"], ["Bild aufteilen", "Ein Bild in ein Raster aus Kacheln schneiden"], ["Bilder kombinieren", "Bilder nebeneinander oder untereinander zusammenfügen"], ["Kontaktbogen", "Viele Bilder in einem beschrifteten Raster anordnen"], ["Farben extrahieren", "Die dominanten Farben eines Bildes ermitteln"], ["Palette aus Bild", "Aus einem Foto eine CSS-fertige Palette machen"], ["Bildabmessungen", "Breite, Höhe, Seitenverhältnis und Megapixel"], ["Bilder vergleichen", "Zwei Bilder mit Schieberegler oder Differenzbild vergleichen"], ["Bildbetrachter", "Zoomen, verschieben und mit der Tastatur durch Bilder blättern"], ["Screenshots untereinander", "Screenshots zu einem langen Bild verbinden"], ["Bilder nebeneinander", "Bilder von links nach rechts verbinden"], ["Browser-Mockup", "Screenshot in ein Browserfenster setzen"], ["macOS-Fensterrahmen", "Screenshot in einem macOS-Fenster mit Ampel-Knöpfen"], ["Windows-Fensterrahmen", "Screenshot mit Windows-Titelleiste"], ["Smartphone-Mockup", "Screenshot in einem modernen Smartphone-Rahmen"], ["Laptop-Mockup", "Screenshot auf einem Laptop-Bildschirm"], ["GIF-Maker", "Animierte GIFs aus einer Bildfolge erstellen"], ["Favicon-Generator", "favicon.ico, PNG-Favicons, Apple-Touch- und PWA-Icons aus einem Logo"], ["Buchstaben- & Emoji-Favicon", "Ein Favicon aus einem Buchstaben, Initialen oder einem Emoji"], ["Bild zu ICO", "PNG, JPG oder SVG in eine .ico-Datei mit mehreren Größen umwandeln"], ["App-Icon-Generator", "Alle iOS- und Android-Icongrößen aus einem Bild"], ["Bild zu ASCII-Art", "Textkunst aus einem Bild – einfach, Unicode-Blöcke oder farbiges HTML"], ["Sprite-Sheet-Generator", "Icons oder Einzelbilder in ein PNG mit CSS und JSON packen"], ["Platzhalterbild", "Dummy-Bilder in jeder Größe als PNG, JPG, WebP oder SVG"], ["Bild zu Base64", "Ein Bild als Base64-Data-URI für HTML oder CSS kodieren"], ["Stapel-Bildverarbeitung", "Viele Bilder skalieren, umwandeln und komprimieren – als ZIP"], ["Bilder aus PDF extrahieren", "Die in einer PDF eingebetteten Bilder speichern"], ["Farbenblindheit-Simulator", "Bilder und Paletten so sehen wie Menschen mit Farbsehschwäche"], ["Hintergrund-Generator", "Hintergrundbilder: Mesh, Verläufe, Rauschen und Muster in jeder Größe"], ["Mesh-Verlauf-Generator", "Weiche, ineinanderfließende Mehrfarb-Verläufe"], ["Muster-Generator", "Punkte, Raster, Streifen, Wellen, Karos und geometrische Muster"], ["Rauschtextur-Generator", "Körnige Texturen als PNG"], ["CSS-Muster-Generator", "Muster als reinen CSS-Hintergrund kopieren"], ["GIF-Einzelbilder", "Ein animiertes GIF in einzelne Bilder zerlegen"], ["Webcam-Foto", "Fotos mit der Kamera aufnehmen, mit Countdown"]], "pdf": [["PDF teilen", "Nach Bereichen, jede Seite einzeln oder alle N Seiten."], ["PDFs zusammenfügen", "Mehrere PDFs (und Bilder) in beliebiger Reihenfolge kombinieren."], ["Seiten extrahieren", "Seiten auswählen und als neue PDF speichern."], ["Seiten löschen", "Unerwünschte Seiten entfernen."], ["Seiten neu anordnen", "Seiten per Ziehen in eine neue Reihenfolge bringen."], ["Seiten drehen", "Einzelne oder alle Seiten drehen."], ["Seiten duplizieren", "Seiten innerhalb des Dokuments kopieren."], ["Reihenfolge umkehren", "Die Seitenreihenfolge umdrehen."], ["Seiten-Organizer", "Übersicht aller Seiten: sortieren, drehen, duplizieren, löschen."], ["PDF zu Text", "Den Text aller Seiten extrahieren."], ["PDF-Metadaten", "Titel, Autor und Dokumentinfos ansehen und bearbeiten."], ["Metadaten entfernen", "Autor, Software und XMP-Metadaten entfernen."], ["PDF-Größenanalyse", "Was eine PDF groß macht: Bilder, Schriften, Seiten."], ["Seiten nach Bereich entfernen", "Seitenbereiche wie 2-4, 9 entfernen – leere Seiten automatisch finden."], ["PDF-Struktur", "Version, Seiten, Schriften, Anhänge, Farbräume und Anmerkungen."], ["Seitenzähler", "Wie viele Seiten – plus Papierformate und Ausrichtung, auch für viele Dateien."], ["Seitengröße & Ausrichtung", "Genaue Größe, Papierformat, Drehung und Boxen jeder Seite."], ["PDF-Version prüfen", "Version, Verschlüsselung, Tagging, PDF/A und schnelle Webansicht."], ["PDF-Schriften", "Welche Schriften verwendet, eingebettet oder ersetzt werden."], ["PDF-Anhänge extrahieren", "Eingebettete Dateien auflisten und speichern."], ["PDF-Farbräume", "Farbräume der Bilder (RGB, CMYK, Grau) und Anmerkungstypen."], ["PDF-Wörter zählen", "Wörter, Zeichen, Lesezeit und Zählung pro Seite."], ["PDF zu HTML", "Den Text in einfaches, semantisches HTML umwandeln."], ["PDF zu WebP", "Seiten als WebP-Bilder speichern."], ["PDF zu JPG", "Seiten als JPEG-Bilder speichern."], ["PDF zu PNG", "Seiten als verlustfreie PNG-Bilder speichern."], ["Gerade/ungerade Seiten", "Gerade oder ungerade Seiten herauslösen (z. B. für Duplex-Scans)."], ["Vorder- & Rückseiten mischen", "Zwei PDFs verschachteln: Vorderseite 1, Rückseite 1, Vorderseite 2 …"], ["PDF komprimieren", "PDFs lokal verkleinern – Bilder neu komprimieren oder Seiten rastern."], ["PDF entsperren", "Passwort oder Druck-/Kopiersperren einer PDF entfernen."], ["Wasserzeichen", "Text diagonal über die Seiten stempeln."], ["Seitenzahlen", "Seiten nummerieren – Format und Position frei wählbar."], ["Kopf- & Fußzeilen", "Dateiname, Datum und Seitenzahlen oben und unten einfügen."], ["Datum stempeln", "Das heutige (oder ein beliebiges) Datum auf jede Seite."], ["Bates-Nummerierung", "Fortlaufende juristische Nummern wie ACME-000001."], ["Formular fixieren", "Ausgefüllte Formularfelder in festen Seiteninhalt umwandeln."], ["PDF schützen", "Eine PDF mit Passwort verschlüsseln (AES-256)."], ["PDF-Passwort ändern", "Passwort oder Rechte einer geschützten PDF ersetzen."], ["Rechte einschränken", "Kopieren, Bearbeiten oder Drucken sperren – ohne Passwort zum Öffnen."], ["Mehrere Seiten pro Blatt", "2, 4, 6, 9 oder 16 Seiten auf ein Blatt – spart Papier."], ["Broschüre erstellen", "Seiten für den Druck als gefaltetes Heft anordnen."], ["PDF zuschneiden", "Seitenränder entfernen – mit automatischer Weißraum-Erkennung."], ["Seitengröße ändern", "Seiten auf A4, Letter, A3, A5 oder Legal skalieren."], ["Ränder hinzufügen", "Weißraum um die Seiten für Bindung oder Notizen."], ["PDF-Editor", "Text, Bilder, Unterschriften und Formen einfügen, Formulare ausfüllen, Seiten ordnen und abdecken"], ["PDF-Studio", "Seiten ordnen, kommentieren, unterschreiben und mit Wasserzeichen versehen – alles in einem Arbeitsbereich"], ["PDF kommentieren", "Markieren, unterstreichen, zeichnen und Notizen hinzufügen"], ["PDF unterschreiben", "Unterschrift zeichnen oder tippen und platzieren"], ["PDF schwärzen (sicher)", "Text wirklich entfernen: suchen oder markieren, dann endgültig schwärzen"], ["PDF-Betrachter", "PDFs schnell und privat lesen – mit Zoom und Suche"], ["PDF-Präsentationsmodus", "Vollbild-Folien mit Tastatursteuerung und Timer"], ["PDFs vergleichen", "Nebeneinander, überlagert, blinkend oder als Unterschiedsbild – mit Änderungswert je Seite"], ["PDF-Bildschirmfoto", "Einen Bereich einer Seite als scharfes PNG speichern"], ["Text zu PDF", "Einfachen Text in ein sauberes, mehrseitiges PDF verwandeln"], ["Markdown zu PDF", "Markdown als gestaltetes PDF ausgeben (jede Sprache über den Druckweg)"], ["HTML zu PDF", "Bereinigtes HTML als PDF ausgeben – direkt oder über den Browser-Druck"], ["Word zu PDF", "Word-Dokumente (DOCX) in PDF mit auswählbarem Text umwandeln"], ["PowerPoint zu PDF", "PowerPoint-Folien (PPTX) in ein PDF umwandeln, eine Folie pro Seite"], ["LaTeX-Editor", "LaTeX schreiben, live ansehen und als PDF drucken"]], "files": [["Datei-Inspektor", "Typ, Signatur, Prüfsummen und Hex-Ansicht jeder Datei."], ["ZIP entpacken", "ZIP durchsuchen und ausgewählte Dateien entpacken."], ["ZIP erstellen", "Dateien und Ordner zu einem ZIP bündeln."], ["Dateityp erkennen", "Dateien am Inhalt erkennen – nicht am Namen."], ["Speicherplatz-Analyse", "Sieh, was in einem Ordner den Platz belegt."], ["Stapel-Umbenennen", "Viele Dateien nach Muster umbenennen und als ZIP laden."], ["Doppelte Dateien finden", "Identische Dateien anhand des Inhalts finden."], ["Dateien vergleichen", "Prüfen, ob zwei Dateien Byte für Byte gleich sind."], ["Ordner-Übersicht", "Dateien eines Ordners nach Typ zählen."], ["Archiv ansehen", "In ZIP-Dateien schauen, ohne zu entpacken."], ["Datei verschlüsseln", "Jede Datei mit Passwort schützen (AES-256-GCM)."], ["Datei entschlüsseln", ".enc-Dateien aus „Datei verschlüsseln“ öffnen."]], "media": [["Audio-Info", "Format, Dauer, Abtastrate, Pegel, Tags und Wellenform."], ["Audio schneiden", "Einen Abschnitt ausschneiden und als WAV speichern."], ["Video-Standbilder", "Einzelbilder an jeder Stelle oder im Intervall speichern."], ["Video kürzen", "Einen Ausschnitt aus einem Video speichern (Echtzeit-Neukodierung)."], ["Wellenform-Bild", "Ein Wellenform-Bild aus jeder Audiodatei erzeugen."], ["Video-Info", "Dauer, Auflösung, Codecs, Bildrate und Vorschaubilder."], ["Video-Vorschauraster", "Ein Raster gleichmäßig verteilter Vorschaubilder."], ["Video zu GIF", "Einen kurzen Clip in ein animiertes GIF verwandeln."], ["Spektrogramm", "Frequenzen über die Zeit sehen und die dominante Tonhöhe finden."], ["Ton aus Video extrahieren", "Die Tonspur eines Videos als WAV speichern – optional gekürzt."], ["Lautstärke ändern", "Audio lauter oder leiser machen, mit Ein- und Ausblenden."], ["Ein- und Ausblenden", "Weiche Übergänge am Anfang und Ende."], ["Video zuschneiden", "Auf 1:1, 9:16, 4:5 oder 16:9 zuschneiden."], ["Video komprimieren", "Kleinere Videos durch geringere Auflösung und Bitrate."], ["Video skalieren", "Ein Video auf jede Größe verkleinern."], ["Ton aus Video entfernen", "Eine stumme Kopie des Videos."], ["Bilder zu GIF", "Aus mehreren Bildern ein animiertes GIF machen."], ["Bildschirmaufnahme", "Bildschirm, Fenster oder Tab aufnehmen – mit Mikrofon und Systemton."], ["Webcam-Aufnahme", "Video mit Kamera und Mikrofon aufnehmen."], ["Sprachaufnahme", "Mit dem Mikrofon aufnehmen – als WebM, M4A oder WAV."], ["Audio-Geschwindigkeit", "Schneller oder langsamer – die Tonhöhe ändert sich mit (wie ein Band)."], ["Tempo ändern (Tonhöhe bleibt)", "Schneller oder langsamer ohne Mickymaus-Effekt."], ["Tonhöhe ändern", "Um Halbtöne höher oder tiefer – die Länge bleibt."], ["Audio rückwärts", "Eine Aufnahme rückwärts abspielen."], ["Audio normalisieren", "Pegel anheben, bis die lauteste Stelle das Ziel erreicht."], ["Stille entfernen", "Lange Pausen herausschneiden und Anfang/Ende kürzen."], ["Stereo ↔ Mono", "Zu Mono mischen, verdoppeln, Kanäle tauschen oder extrahieren."], ["Audio zu WAV", "MP3, M4A, Ogg, FLAC oder Videoton in WAV umwandeln (16/24/32 Bit, jede Abtastrate)."], ["Audio zusammenfügen", "Mehrere Audiodateien verbinden – mit Pausen oder Überblendung."], ["Frequenz-Sweep", "Ein Ton, der von tief nach hoch gleitet – für Lautsprecher- und Hörtests."], ["Binaurale Beats", "Leicht unterschiedliche Töne auf jedem Ohr (Kopfhörer)."], ["DTMF-Töne", "Telefon-Tastentöne für jede Nummer."], ["Video drehen / spiegeln", "Ein seitliches Video aufrichten oder spiegeln."], ["Video-Geschwindigkeit", "Videos schneller oder langsamer machen (Tonhöhe bleibt)."], ["Video umwandeln (WebM / MP4)", "Ein Video neu kodieren – in jedes Format, das dieser Browser aufnehmen kann."]]}
+  const CATS = [
+    { id: 'images', k: '画', name: 'Bilder', desc: 'Bearbeiten, umwandeln, verkleinern und gestalten.', c: '#f6c9b5' },
+    { id: 'pdf', k: '紙', name: 'PDF', desc: 'Zusammenfügen, teilen, ordnen, signieren und umwandeln.', c: '#f6e3a1' },
+    { id: 'data', k: '数', name: 'Daten', desc: 'CSV, JSON, YAML und Statistik.', c: '#bfd6ec' },
+    { id: 'developer', k: '工', name: 'Entwickler', desc: 'Kodieren, formatieren, testen und generieren.', c: '#d7cbe8' },
+    { id: 'text', k: '文', name: 'Text', desc: 'Zählen, bereinigen, umwandeln und vergleichen.', c: '#cfe3c3' },
+    { id: 'design', k: '彩', name: 'Design', desc: 'Farben, Verläufe, Schatten und CSS.', c: '#f3cfd9' },
+    { id: 'files', k: '箱', name: 'Dateien', desc: 'ZIP, Prüfsummen, Verschlüsselung und Analyse.', c: '#e6dcc6' },
+    { id: 'utilities', k: '暦', name: 'Alltag', desc: 'Rechner, Umrechner, Zeit, QR-Codes und Zufall.', c: '#f6c9b5' },
+    { id: 'business', k: '商', name: 'Business', desc: 'Rechnungen, Angebote und Kennzahlen.', c: '#f6e3a1' },
+    { id: 'social', k: '話', name: 'Social', desc: 'Bilder und Texte für soziale Netzwerke.', c: '#bfd6ec' },
+    { id: 'security', k: '守', name: 'Sicherheit', desc: 'Passwörter, Schlüssel und Metadaten.', c: '#cfe3c3' },
+    { id: 'media', k: '音', name: 'Audio & Video', desc: 'Schneiden, umwandeln, aufnehmen und erzeugen.', c: '#d7cbe8' },
+  ]
+  const CAT = Object.fromEntries(CATS.map((c) => [c.id, c]))
+  const ALL = CATS.flatMap((c) => (TOOLS[c.id] || []).map(([n, d]) => ({ n, d, cat: c.id })))
+  const PER = 12
+  const esc = (s) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]))
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const pl = document.getElementById('pl'), pr = document.getElementById('pr'), book = document.getElementById('book')
+
+  // ── Seiteninhalte ──
+  const toolRows = (list) => `<ul class="toc tools">${list.map((t) => `<li><button class="row" data-tool="${esc(t.n)}"><span class="box"></span><span class="n">${esc(t.n)}</span><span class="d">${esc(t.d)}</span></button></li>`).join('')}</ul>`
+  const views = {
+    home: () => ({
+      l: `<div class="kick">読み · Werkzeugkasten</div>
+          <h1>Werkzeuge,<br>die bei dir <mark>bleiben.</mark></h1>
+          <p class="lede">${ALL.length} Werkzeuge für Bilder, PDFs, Daten, Code und Medien. Alles läuft in deinem Browser, nichts wird hochgeladen.</p>
+          <div class="acts"><button class="btn" data-act="search">Werkzeug suchen</button><button class="btn ghost" data-act="random">Zufällig aufschlagen</button></div>
+          <svg class="sketch-enso boil" viewBox="0 0 170 170" aria-hidden="true"><path d="M100 18 C 46 8, 12 52, 18 96 C 24 140, 76 162, 116 146 C 156 128, 164 80, 144 48 C 132 30, 112 22, 92 24" stroke-width="3"/><path d="M96 24 C 60 20, 30 46, 26 80" stroke-width="1.6" opacity=".6"/><text x="85" y="110" text-anchor="middle">読</text></svg>
+          <span class="num">1</span>`,
+      r: `<h2 class="ph">Inhalt <small>zwölf Kapitel</small></h2>
+          <ul class="toc">${CATS.map((c) => `<li><button class="row" data-cat="${c.id}"><span class="k">${c.k}</span><span class="n">${c.name}</span><span class="dots"></span><span class="c">${(TOOLS[c.id] || []).length}</span></button></li>`).join('')}</ul>
+          <span class="num">2</span>`,
+    }),
+    cat: (id, p) => {
+      const c = CAT[id], list = ALL.filter((t) => t.cat === id), pages = Math.ceil(list.length / PER)
+      return {
+        l: `<div class="kick">Kapitel ${CATS.indexOf(c) + 1}</div>
+            <h1 style="font-size:clamp(52px,6vw,84px)">${c.name}</h1>
+            <p class="cat-desc">${c.desc}</p>
+            <span class="count">${list.length} Werkzeuge</span>
+            <span class="big-k boil" aria-hidden="true">${c.k}</span>
+            <div class="pager">${p > 0 ? `<button data-go="${id}:${p - 1}">← zurück</button>` : `<button data-go="home">← Inhalt</button>`}</div>
+            <span class="num">${p * 2 + 3}</span>`,
+        r: `<h2 class="ph">${c.name} <small>Seite ${p + 1} von ${pages}</small></h2>
+            ${toolRows(list.slice(p * PER, p * PER + PER))}
+            <div class="pager">${p < pages - 1 ? `<button data-go="${id}:${p + 1}">weiter →</button>` : ''}</div>
+            <span class="num">${p * 2 + 4}</span>`,
+      }
+    },
+    search: (q) => {
+      const words = q.toLowerCase().split(/\s+/).filter(Boolean)
+      const hits = ALL.filter((t) => words.every((w) => (t.n + ' ' + t.d).toLowerCase().includes(w)))
+      return {
+        l: `<div class="kick">Suche</div>
+            <h1 style="font-size:clamp(48px,5.4vw,76px)">„${esc(q)}“</h1>
+            <p class="cat-desc">${hits.length ? `${hits.length} Treffer im ganzen Buch.` : 'Dazu steht nichts im Buch.'}</p>
+            <div class="pager"><button data-go="home">← Inhalt</button></div><span class="num">?</span>`,
+        r: hits.length ? `<h2 class="ph">Treffer <small>${Math.min(hits.length, 13)} von ${hits.length}</small></h2>${toolRows(hits.slice(0, 13))}<span class="num">?</span>`
+                       : `<p class="empty">Versuch es mit einem anderen Wort, etwa „Bild“, „JSON“ oder „Rechnung“.</p><span class="num">?</span>`,
+      }
+    },
+  }
+
+  // ── Umblättern ──
+  let cur = 'home', busy = false
+  const order = (v) => v === 'home' ? 0 : v.startsWith('search') ? 1e6 : (CATS.findIndex((c) => c.id === v.split(':')[0]) + 1) * 100 + +(v.split(':')[1] || 0)
+  const render = (v) => {
+    if (v === 'home') return views.home()
+    if (v.startsWith('search:')) return views.search(v.slice(7))
+    const [id, p] = v.split(':'); return views.cat(id, +(p || 0))
+  }
+  const pageEl = (side, html, extra = '') => `<section class="page ${side} ${extra}">${html}</section>`
+  function go(v, instant) {
+    if (v === cur || busy) return
+    const dir = order(v) >= order(cur) ? 1 : -1
+    const old = { l: pl.innerHTML, r: pr.innerHTML }
+    const nw = render(v)
+    cur = v
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', v.split(':')[0] === t.dataset.cat))
+    if (instant || still || matchMedia('(max-width: 1100px)').matches) { pl.innerHTML = nw.l; pr.innerHTML = nw.r; return }
+    busy = true
+    pl.innerHTML = nw.l; pr.innerHTML = nw.r
+    const leaf = document.createElement('div'), cover = document.createElement('div')
+    leaf.className = 'leaf ' + (dir > 0 ? 'fwd' : 'back')
+    leaf.innerHTML = dir > 0 ? pageEl('r', old.r) + pageEl('l', nw.l, 'backside') : pageEl('l', old.l) + pageEl('r', nw.r, 'backside')
+    cover.className = 'cover'; cover.style.left = dir > 0 ? '0' : '50%'
+    cover.innerHTML = dir > 0 ? pageEl('l', old.l) : pageEl('r', old.r)
+    book.append(cover, leaf)
+    const a = leaf.animate([{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${dir > 0 ? -180 : 180}deg)` }], { duration: 900, easing: 'cubic-bezier(.45,.05,.25,1)' })
+    setTimeout(() => cover.remove(), 450)
+    a.onfinish = () => { leaf.remove(); busy = false }
+  }
+
+  // Reiter
+  document.getElementById('tabs').innerHTML = CATS.map((c) => `<button class="tab" data-cat="${c.id}" style="--c:${c.c}" title="${c.name}"><span class="k">${c.k}</span><span class="n">${c.name}</span></button>`).join('')
+
+  const toast = (m) => { document.querySelector('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2200) }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return
+    if (b.dataset.cat) go(b.dataset.cat + ':0')
+    else if (b.dataset.go) go(b.dataset.go.includes(':') || b.dataset.go === 'home' ? b.dataset.go : b.dataset.go + ':0')
+    else if (b.dataset.tool) toast(`Hier würde „${b.dataset.tool}“ aufgehen.`)
+    else if (b.dataset.act === 'search') q.focus()
+    else if (b.dataset.act === 'random') { const c = CATS[Math.floor(Math.random() * CATS.length)]; go(c.id + ':0') }
+  })
+
+  // Suche: tippen blättert zu den Treffern
+  const q = document.getElementById('q'); let qt
+  q.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { const v = q.value.trim(); if (v) { if (cur.startsWith('search:')) { const n = render('search:' + v); pl.innerHTML = n.l; pr.innerHTML = n.r; cur = 'search:' + v } else go('search:' + v) } else go('home') }, 260) })
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus() }
+    if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; go('home'); q.blur() }
+  })
+
+  // Haftnotizen
+  const TOP = ['Foto-Editor', 'PDF-Editor', 'Bild komprimieren', 'PDFs zusammenfügen', 'Passwort-Generator', 'CSV Studio', 'Rechnungs-Generator', 'JSON formatieren', 'QR-Code-Generator', 'Markdown-Editor', 'Screenshot-Studio', 'Farben extrahieren']
+  const COL = ['#fbe9a0', '#f9c9d4', '#c4e0f2', '#cfe8bd', '#fbd3a8']
+  document.getElementById('notes').innerHTML = TOP.map((n, i) => {
+    const t = ALL.find((x) => x.n === n); if (!t) return ''
+    const r = [-3, 2, -1.5, 3, -2.5, 1, 2.5, -2, 1.5, -3, 2, -1][i]
+    return `<button class="post" data-tool="${esc(t.n)}" style="--c:${COL[i % COL.length]};--r:${r}deg">${i % 3 === 0 ? '<span class="pin"></span>' : ''}<b>${esc(t.n)}</b><small>${esc(t.d)}</small><span class="k">${CAT[t.cat].k}</span></button>`
+  }).join('')
+
+  // Ringbindung
+  document.querySelector('.spine').innerHTML = '<i></i>'.repeat(16)
+
+  // Start: Ansicht aus der Adresse (#cat:images, #suche:pdf)
+  const h = decodeURIComponent(location.hash.slice(1))
+  const first = h.startsWith('cat:') ? h.slice(4) + ':0' : h.startsWith('suche:') ? 'search:' + h.slice(6) : 'home'
+  const n0 = render(first); pl.innerHTML = n0.l; pr.innerHTML = n0.r; cur = first
+  if (first.startsWith('search:')) q.value = first.slice(7)
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', first.split(':')[0] === t.dataset.cat))
+
+  // Linien zittern wie gezeichnet
+  if (!still) { let b = 0; setInterval(() => { if (!document.hidden) document.documentElement.dataset.boil = b = (b + 1) % 3 }, 140) }
+</script>
+</body>
+</html>
