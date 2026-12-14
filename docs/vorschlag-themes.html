@@ -6,7 +6,7 @@
 <title>Yomi · Vorschlag: japanische Themes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --washi: #f3ecdc;
@@ -372,7 +372,7 @@
   .pill:hover { transform: rotate(-1.2deg) scale(1.03); }
   .pill:hover::after, .pill:focus-visible::after { opacity: .7; }
   .pill:focus-visible { outline: 2px solid var(--shu); outline-offset: 4px; }
-  .pill svg { width: 52px; height: 52px; overflow: visible; flex: none; filter: url(#rough); }
+  .pill svg { width: 52px; height: 52px; overflow: visible; flex: none; }
   .pill svg .s { stroke: var(--sumi); stroke-width: 3.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .pill svg .f { fill: var(--sumi); }
   .pill svg .w { fill: var(--washi2); }
@@ -391,6 +391,45 @@
   .pill:hover .star8 { transform: rotate(180deg) scale(1.12); }
   .eye-g { transform-origin: 32px 32px; transform-box: view-box; }
   @media (max-width: 900px) { .pill { padding: 10px 26px 10px 14px; } .pill svg { width: 40px; height: 40px; } }
+
+  /* ═════════ Skizzen: Papierfetzen, Bleistift, zitternde Linien ═════════ */
+  :root { --hand: 'Caveat', 'Segoe Print', cursive; --pencil: #4f4840; }
+  .pills-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 10px 36px; align-items: center; }
+  .pills-wrap > .note { grid-column: 1 / -1; }
+  .pills-col { position: relative; padding-top: 62px; }
+  [data-boil="0"] .boil { filter: url(#boil0); }
+  [data-boil="1"] .boil { filter: url(#boil1); }
+  [data-boil="2"] .boil { filter: url(#boil2); }
+  .hint { position: absolute; left: 96px; top: 0; display: flex; align-items: flex-start; gap: 6px; color: var(--sumi2); pointer-events: none; }
+  .hint svg { width: 60px; height: 52px; overflow: visible; }
+  .hint path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .hint span { font: 700 30px/1 var(--hand); transform: rotate(-4deg); margin-top: -4px; }
+
+  .collage { position: relative; height: 390px; }
+  .scrap { position: absolute; width: 230px; filter: drop-shadow(0 10px 14px rgb(30 24 16 / .22)) drop-shadow(0 1px 1px rgb(30 24 16 / .25)); transition: transform .6s cubic-bezier(.3,1.6,.5,1); cursor: default; }
+  .scrap .paper { padding: 18px 16px 14px; background-color: #f8f3e6; background-image: var(--paper-grain), repeating-linear-gradient(transparent 0 23px, rgb(90 120 160 / .16) 23px 24px); color: var(--pencil); }
+  .scrap.plain .paper { background-image: var(--paper-grain); }
+  .scrap::before { /* Klebeband */
+    content: ''; position: absolute; z-index: 2; top: -10px; left: 50%; width: 86px; height: 24px; margin-left: -43px;
+    background: rgb(236 222 180 / .78); transform: rotate(-4deg);
+    clip-path: polygon(0 8%, 4% 0, 9% 10%, 14% 2%, 100% 0, 97% 50%, 100% 100%, 0 100%, 3% 55%);
+  }
+  .scrap svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .scrap .sk { fill: none; stroke: var(--pencil); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .scrap .sk.ghost { stroke-width: 1; opacity: .45; }
+  .scrap .sk.h { stroke-width: .9; opacity: .55; }
+  .scrap .sk.ink { stroke: #b8402a; stroke-width: 2; }
+  .scrap figcaption { font: 700 25px/1 var(--hand); margin-top: 4px; transform: rotate(-2deg); }
+  .scrap:hover { transform: rotate(0deg) translateY(-8px) scale(1.04) !important; z-index: 5; }
+  .scrap.draw .sk { stroke-dasharray: 1; stroke-dashoffset: 1; animation: skdraw 1.4s cubic-bezier(.5,.1,.3,1) forwards; }
+  @keyframes skdraw { to { stroke-dashoffset: 0; } }
+  .s1 { left: 0; top: 18px; transform: rotate(-6deg); z-index: 2; }
+  .s2 { right: 0; top: 0; width: 200px; transform: rotate(5deg); z-index: 1; }
+  .s3 { right: 30px; bottom: 0; width: 190px; transform: rotate(-2deg); z-index: 3; }
+  .s3 .paper { background-color: #2a2622; color: #e9e1cf; background-image: var(--paper-grain); }
+  .s3 .sk { stroke: #e9e1cf; }
+  @media (max-width: 1180px) { .pills-wrap { grid-template-columns: 1fr; } .collage { max-width: 440px; } }
+  @media (max-width: 900px) { .hint { left: 30px; } .hint span { font-size: 24px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; } }
 </style>
 </head>
@@ -401,6 +440,9 @@
   <filter id="stamp"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.45" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency=".06" seed="2" result="w"/><feDisplacementMap in="c" in2="w" scale="2.4"/></filter>
   <filter id="blot"><feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
   <filter id="brush" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".02 .4" numOctaves="3" seed="11" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="9" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="1" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.45" result="gm"/><feComposite in="d" in2="gm" operator="in"/></filter>
+  <filter id="boil0"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+  <filter id="boil1"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+  <filter id="boil2"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="13"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
   <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6a24"/><stop offset=".3" stop-color="#e8c873"/><stop offset=".55" stop-color="#b38a35"/><stop offset=".8" stop-color="#f3dc95"/><stop offset="1" stop-color="#a17a2c"/></linearGradient>
   <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="7" class="pat" stroke-width="1.1" opacity=".22"/></pattern>
   <pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V8M0 0H8" class="pat" stroke-width="1" opacity=".16"/></pattern>
@@ -461,24 +503,70 @@
     <div class="sheet">
     <div class="pills-wrap">
       <p class="note">Fahr mit der Maus über die Knöpfe. Der Hammer schlägt auf das Wort, bis es zerbricht.</p>
+      <div class="pills-col">
       <nav class="pills" aria-label="Schnellwahl">
         <a class="pill" href="#" data-fx="hammer">
-          <svg viewBox="0 0 64 64" aria-hidden="true"><g class="ham"><path class="s" d="M10 58 L38 26" style="stroke-width:5"/><path class="s w" d="M26 6 L54 34 L45 43 L17 15 Z"/><path class="s" d="M21 10 L15 4"/></g></svg>
+          <svg class="boil" viewBox="0 0 64 64" aria-hidden="true"><g class="ham"><path class="s" d="M10 58 L38 26" style="stroke-width:5"/><path class="s w" d="M26 6 L54 34 L45 43 L17 15 Z"/><path class="s" d="M21 10 L15 4"/></g></svg>
           <span class="lbl">Werkzeuge</span>
         </a>
         <a class="pill" href="#" data-fx="eyes">
-          <svg viewBox="0 0 64 64" aria-hidden="true"><g class="eye-g"><ellipse class="s w" cx="19" cy="32" rx="12" ry="19"/><ellipse class="s w" cx="46" cy="32" rx="12" ry="19"/><circle class="f pupil" cx="19" cy="34" r="5.5"/><circle class="f pupil" cx="46" cy="34" r="5.5"/></g></svg>
+          <svg class="boil" viewBox="0 0 64 64" aria-hidden="true"><g class="eye-g"><ellipse class="s w" cx="19" cy="32" rx="12" ry="19"/><ellipse class="s w" cx="46" cy="32" rx="12" ry="19"/><circle class="f pupil" cx="19" cy="34" r="5.5"/><circle class="f pupil" cx="46" cy="34" r="5.5"/></g></svg>
           <span class="lbl">Über Yomi</span>
         </a>
         <a class="pill" href="#" data-fx="heart">
-          <svg viewBox="0 0 64 64" aria-hidden="true"><g class="heart"><path class="s fillh" d="M32 52 C 12 38, 6 22, 18 16 C 26 12, 31 19, 32 24 C 34 18, 40 11, 48 15 C 59 21, 52 38, 32 52 Z"/></g></svg>
+          <svg class="boil" viewBox="0 0 64 64" aria-hidden="true"><g class="heart"><path class="s fillh" d="M32 52 C 12 38, 6 22, 18 16 C 26 12, 31 19, 32 24 C 34 18, 40 11, 48 15 C 59 21, 52 38, 32 52 Z"/></g></svg>
           <span class="lbl">Favoriten</span>
         </a>
         <a class="pill" href="#" data-fx="star">
-          <svg viewBox="0 0 64 64" aria-hidden="true"><g class="star8"><path class="s" d="M32 10 V54 M13 21 L51 43 M13 43 L51 21"/><circle class="f" cx="32" cy="32" r="4"/></g></svg>
+          <svg class="boil" viewBox="0 0 64 64" aria-hidden="true"><g class="star8"><path class="s" d="M32 10 V54 M13 21 L51 43 M13 43 L51 21"/><circle class="f" cx="32" cy="32" r="4"/></g></svg>
           <span class="lbl">Neu</span>
         </a>
       </nav>
+      <div class="hint boil" aria-hidden="true">
+        <svg viewBox="0 0 74 64"><path d="M64 8 C 40 6, 18 16, 12 52"/><path d="M4 42 L12 54 L21 44"/></svg>
+        <span>hau drauf!</span>
+      </div>
+      </div>
+      <div class="collage" aria-hidden="true">
+        <figure class="scrap s1" style="margin:0"><div class="paper">
+          <svg class="boil" viewBox="0 0 200 140">
+            <path class="sk" d="M30 62 L170 60 L165 126 L35 125 Z"/>
+            <path class="sk ghost" d="M32 60 L168 62 L163 124 L37 127 Z"/>
+            <path class="sk" d="M31 77 L169 75"/>
+            <path class="sk" d="M80 61 C 80 40, 120 40, 120 60"/>
+            <path class="sk" d="M52 61 L62 26 M59 27 L67 12 M57 25 L66 28"/>
+            <path class="sk" d="M96 61 L100 28 L105 28 L102 61 M100 28 L103 18 L105 28"/>
+            <path class="sk" d="M141 61 L150 26 M136 22 L160 31 L157 38 L133 29 Z"/>
+            <path class="sk" d="M94 84 L106 84 L106 95 L94 95 Z"/>
+            <path class="sk h" d="M120 82 L110 122 M127 82 L117 122 M134 82 L124 122 M141 82 L131 122 M148 82 L138 122 M155 82 L145 122 M162 82 L152 122"/>
+            <path class="sk h" d="M120 64 L116 74 M128 64 L124 74 M136 64 L132 74 M144 64 L140 74 M152 64 L148 74 M160 64 L156 74"/>
+          </svg>
+          <figcaption>Werkzeugkasten, v1</figcaption>
+        </div></figure>
+        <figure class="scrap s2 plain" style="margin:0"><div class="paper">
+          <svg class="boil" viewBox="0 0 200 150">
+            <path class="sk" d="M40 60 L150 60 C 150 110, 122 130, 95 130 C 68 130, 40 110, 40 60 Z"/>
+            <path class="sk ghost" d="M42 62 L149 58 C 152 112, 120 132, 96 128"/>
+            <path class="sk" d="M150 72 C 176 70, 176 102, 144 106"/>
+            <path class="sk" d="M22 134 C 60 146, 132 146, 174 133"/>
+            <path class="sk" d="M75 46 C 64 36, 86 26, 75 12 M100 46 C 89 36, 111 26, 100 10 M125 46 C 114 36, 136 26, 125 14"/>
+            <path class="sk h" d="M50 92 L62 120 M60 92 L74 124 M70 92 L86 127 M80 92 L97 128 M90 92 L108 127 M100 92 L119 124 M110 92 L127 118 M120 92 L134 110 M130 92 L140 102"/>
+            <path class="sk ink" d="M86 82 C 92 74, 104 76, 104 84 C 104 92, 92 94, 88 88"/>
+          </svg>
+          <figcaption>erst mal Tee</figcaption>
+        </div></figure>
+        <figure class="scrap s3 plain" style="margin:0"><div class="paper">
+          <svg class="boil" viewBox="0 0 200 120">
+            <path class="sk" d="M4 104 L48 52 L66 70 L100 26 L136 78 L156 64 L196 104"/>
+            <path class="sk ghost" d="M6 106 L50 55 L67 73 L101 30 L134 80 L157 67 L194 106"/>
+            <path class="sk" d="M88 40 L100 26 L112 42 L104 38 L100 44 L95 38 Z"/>
+            <circle class="sk ink" cx="160" cy="28" r="13"/>
+            <path class="sk" d="M40 30 q 5 -4 10 0 q 5 -4 10 0 M62 20 q 4 -3 8 0 q 4 -3 8 0"/>
+            <path class="sk h" d="M110 46 L96 104 M118 56 L106 104 M126 66 L116 104 M134 76 L126 104"/>
+          </svg>
+          <figcaption>Berge, später</figcaption>
+        </div></figure>
+      </div>
     </div>
     <div class="sec"><span class="num">一</span><h2>Kategorien</h2><svg class="rule" viewBox="0 0 400 8" preserveAspectRatio="none"><path class="ink" d="M0 4 Q 200 1 400 5" stroke-width="2" fill="none"/></svg><small>zwölf Fächer</small></div>
     <div class="cats" id="cats"></div>
@@ -706,6 +794,31 @@
       }
       setTimeout(blink, 1800)
     }
+  })()
+
+  // ── Skizzen: gerissene Ränder, Linien zeichnen sich, Linien zittern ──
+  ;(() => {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.documentElement.style.setProperty('--paper-grain', `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .13 0'/></filter><rect width='200' height='200' filter='url(#g)'/></svg>")}")`)
+    document.querySelectorAll('.scrap .paper').forEach((el, k) => {
+      let seed = 11 + k * 7
+      const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+      const n = 22, pts = []
+      for (let i = 0; i <= n; i++) pts.push([i / n * 100, r() * 2.2])
+      for (let i = 1; i <= n; i++) pts.push([100 - r() * 2.4, i / n * 100])
+      for (let i = 1; i <= n * 2; i++) pts.push([100 - i / (n * 2) * 100, 100 - r() * (k === 0 ? 6 : 3.5)]) // unten stärker gerissen
+      for (let i = 1; i < n; i++) pts.push([r() * 2.4, 100 - i / n * 100])
+      el.style.clipPath = `polygon(${pts.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(',')})`
+    })
+    document.querySelectorAll('.scrap .sk').forEach((p) => p.setAttribute('pathLength', '1'))
+    if (still) return
+    // Skizzen zeichnen sich, sobald sie ins Bild kommen, und beim Drüberfahren neu
+    const draw = (sc) => { sc.classList.remove('draw'); void sc.offsetWidth; sc.classList.add('draw') }
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { setTimeout(() => draw(e.target), 200 + [...e.target.parentNode.children].indexOf(e.target) * 350); io.unobserve(e.target) } }), { threshold: .4 })
+    document.querySelectorAll('.scrap').forEach((sc) => { io.observe(sc); sc.addEventListener('pointerenter', () => draw(sc)) })
+    // zitternde Linien wie im Trickfilm (ca. 7 Bilder pro Sekunde)
+    let b = 0
+    setInterval(() => { if (!document.hidden) document.documentElement.dataset.boil = b = (b + 1) % 3 }, 140)
   })()
 </script>
 </body>
