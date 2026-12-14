@@ -79,7 +79,8 @@ export async function zipAndDownload(files, name = 'yomi.zip') {
 
 export function useLocal(key, init) {
   const [v, setV] = useState(() => {
-    try { const s = localStorage.getItem('yomi:' + key); return s != null ? JSON.parse(s) : init } catch { return init }
+    const def = () => (typeof init === 'function' ? init() : init)
+    try { const s = localStorage.getItem('yomi:' + key); return s != null ? JSON.parse(s) : def() } catch { return def() }
   })
   useEffect(() => { try { localStorage.setItem('yomi:' + key, JSON.stringify(v)) } catch { /* ignore */ } }, [key, v])
   return [v, setV]

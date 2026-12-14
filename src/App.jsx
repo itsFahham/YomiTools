@@ -110,8 +110,8 @@ function ToolPage() {
   const related = ALL.filter((x) => x.cat === t.cat && x.slug !== t.slug).slice(0, 8)
   return (
     <>
-      <div className="crumb"><Link to="/">Start</Link><ChevronRight size={14} /><Link to={`/c/${t.cat}`}>{CAT[t.cat].name}</Link></div>
-      <div className="row" style={{ alignItems: 'flex-start' }}>
+      <div className="crumb noprint"><Link to="/">Start</Link><ChevronRight size={14} /><Link to={`/c/${t.cat}`}>{CAT[t.cat].name}</Link></div>
+      <div className="row noprint" style={{ alignItems: 'flex-start' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h1>{t.name}</h1>
           <p className="lede">{t.desc}</p>
@@ -123,9 +123,11 @@ function ToolPage() {
       <Suspense fallback={<div className="skel" style={{ height: 200 }} />}>
         {E ? <E key={t.slug} def={t} /> : <div className="empty">Dieses Werkzeug fehlt noch.</div>}
       </Suspense>
-      {t.help && <p className="note" style={{ marginTop: 16 }}>{t.help}</p>}
-      <h2>Mehr aus {CAT[t.cat].name}</h2>
-      <Grid tools={related} />
+      {t.help && <p className="note noprint" style={{ marginTop: 16 }}>{t.help}</p>}
+      <div className="noprint">
+        <h2>Mehr aus {CAT[t.cat].name}</h2>
+        <Grid tools={related} />
+      </div>
     </>
   )
 }
