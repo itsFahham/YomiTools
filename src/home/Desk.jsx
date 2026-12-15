@@ -190,14 +190,19 @@ export default function Desk({ onSearch }) {
           <rect x="318" y="10" width="10" height="20" rx="2" fill="#1d1a17" />
           <path d="M328 20 C 342 10, 350 22, 340 28 C 334 31, 330 25, 328 20" fill="none" stroke="#c8432b" strokeWidth="2.2" />
         </svg>
-        <div className="suzuri" />
       </div>
 
       <div className="book-wrap">
         <div className="book" ref={book}>
           <section className="page l" ref={pl}>{pages.l}</section>
           <section className="page r" ref={pr}>{pages.r}</section>
-          <div className="spine" aria-hidden="true"><span className="himo" /></div>
+          <div className="spine" aria-hidden="true" />
+          <svg className="himo" viewBox="0 0 70 736" preserveAspectRatio="none" aria-hidden="true">
+            <path className="s" d="M6 0 C 10 160, 30 300, 34 420 C 38 540, 30 620, 40 700 L 41 728" />
+            <path className="f" d="M6 0 C 10 160, 30 300, 34 420 C 38 540, 30 620, 40 700 L 41 728" />
+            <path className="h" d="M5 4 C 9 160, 29 300, 33 420 C 37 540, 29 620, 39 700" />
+            <path d="M37.5 722 L 44.5 722 L 44 736 L 41 731 L 38 736 Z" fill="#a72e1b" />
+          </svg>
           <nav className="tabs" aria-label="Kapitel">
             {CATS.map((c) => (
               <Link key={c.id} to={`/c/${c.id}`} className={`tab ${view.cat === c.id ? 'on' : ''}`} style={{ '--c': c.tab }} aria-current={view.cat === c.id ? 'page' : undefined}>
