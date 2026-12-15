@@ -160,7 +160,7 @@ kbd { font: 600 11px var(--mono); border: 1.5px solid var(--line2); border-botto
 .page.l .num { left: 26px; } .page.r .num { right: 26px; }
 .spine { position: absolute; left: 50%; top: 22px; bottom: 22px; width: 34px; margin-left: -17px; z-index: 6; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
 .spine i { display: block; height: 14px; border-radius: 8px; border: 3px solid #8d8a84; border-left-color: #c9c6bf; border-top-color: #b4b0a9; box-shadow: 0 2px 2px rgb(0 0 0 / 0.25); }
-.tabs-col, .book .tabs { position: absolute; top: 14px; bottom: 14px; right: -142px; width: 158px; display: flex; flex-direction: column; gap: 3px; z-index: -1; margin: 0; padding: 0; background: none; border-radius: 0; overflow: visible; }
+.tabs-col, .book .tabs { position: absolute; top: 14px; bottom: 14px; right: -142px; width: 158px; display: flex; flex-direction: column; gap: 3px; z-index: -1; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; overflow: visible; }
 .book .tab {
   --c: #f6e3a1;
   flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 26px; text-decoration: none; color: #2f2d2a; min-height: 0;
@@ -438,7 +438,7 @@ mark { background: color-mix(in srgb, var(--marker) 70%, transparent); color: in
 .empty { text-align: center; color: var(--mute); padding: 44px 10px; border: 2px dashed var(--line2); border-radius: 12px; font: 700 24px var(--hand); }
 
 /* ── Schnellsuche (⌘K) ───────────────── */
-.cmdk-back { position: fixed; inset: 0; background: rgb(27 26 24 / 0.45); backdrop-filter: blur(2px); z-index: 100; display: flex; justify-content: center; align-items: flex-start; padding-top: 12vh; animation: fade 0.15s var(--ease); }
+.cmdk-back { position: fixed; inset: 0; background: rgb(27 26 24 / 0.45); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); z-index: 100; display: flex; justify-content: center; align-items: flex-start; padding-top: 12vh; animation: fade 0.15s var(--ease); }
 .cmdk { width: min(680px, 92vw); border: 2px solid var(--edge); border-radius: 6px 12px 8px 14px; box-shadow: 6px 6px 0 var(--shc); overflow: hidden; animation: pop 0.25s var(--spring); transform-origin: top center; }
 .cmdk input { border: 0 !important; box-shadow: none !important; border-bottom: 2px solid var(--edge) !important; border-radius: 0 !important; padding: 16px 20px !important; font: 700 28px var(--hand) !important; background: transparent !important; color: var(--blue); }
 .cmdk ul { list-style: none; margin: 0; padding: 8px; max-height: 56vh; overflow: auto; }
@@ -460,24 +460,28 @@ mark { background: color-mix(in srgb, var(--marker) 70%, transparent); color: in
 @keyframes sk { to { background-position: -200% 0; } }
 
 /* ── Schmale Bildschirme ─────────────── */
+@media (max-width: 1320px) { .sk-enso { display: none; } }
 @media (max-width: 1100px) {
+  .seal span { display: none; }
   .book-wrap { margin-right: 0; }
   .book { grid-template-columns: 1fr; height: auto; }
   .spine, .props { display: none; }
-  .book > .page { min-height: 520px; padding: 34px 26px 60px; }
+  .book > .page { min-height: 0; padding: 34px 26px 64px; }
+  .big-k { position: relative; display: block; top: auto; right: auto; bottom: auto; text-align: right; font-size: 150px; margin: -40px 0 -10px; }
   .page.l, .page.r { border-radius: 10px; box-shadow: none; }
   .page.r { margin-top: 14px; }
   .book .tabs { position: static; flex-direction: row; overflow-x: auto; width: auto; gap: 6px; margin-bottom: 10px; padding-bottom: 6px; order: -1; z-index: 0; scrollbar-width: none; }
   .book .tab { flex: none; padding: 10px 14px; border-radius: 9px 9px 0 0; }
   .book .tab:hover, .book .tab.on { transform: translateY(-3px); }
   .book .tab.extra:first-of-type { margin-top: 0; margin-left: 10px; }
-  .big-k { font-size: 150px; top: auto; bottom: 60px; }
   .sk-enso { display: none; }
 }
-@media (max-width: 760px) {
-  .head { flex-wrap: wrap; padding: 16px 16px 0; gap: 12px; }
-  .seal span { display: none; }
+@media (max-width: 960px) {
+  .head { flex-wrap: wrap; row-gap: 12px; }
   .find { order: 3; flex-basis: 100%; max-width: none; }
+}
+@media (max-width: 760px) {
+  .head { padding: 16px 16px 0; gap: 12px; }
   .find input { font-size: 24px; }
   .find .under { left: 96px; width: calc(100% - 96px); }
   .kbd-btn { display: none; }
@@ -743,7 +747,7 @@ label.inline input { width: 92px; font-family: var(--mono); }
 .pe-note { width: 100%; height: 100%; padding: 4px; box-sizing: border-box; font-family: Helvetica, Arial, sans-serif; color: #332600; white-space: pre-wrap; overflow: hidden; line-height: 1.25; pointer-events: none; }
 .find-hl { fill: #facc15; opacity: .45; mix-blend-mode: multiply; }
 .find-hl.cur { fill: #f97316; opacity: .6; }
-.modal-bg { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / .4); backdrop-filter: blur(2px); }
+.modal-bg { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / .4); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 .modal { width: min(620px, 100%); margin: 0; box-shadow: 0 20px 60px -20px rgb(0 0 0 / .5); }
 .modal .tabs { margin: 0; border: 0; }
 .sig-pad { width: 100%; aspect-ratio: 560 / 200; background: #fff; border: 1px dashed var(--line2); border-radius: 8px; touch-action: none; cursor: crosshair; display: block; margin-top: 10px; }
@@ -847,3 +851,4 @@ label.inline input { width: 92px; font-family: var(--mono); }
 @media (max-width: 900px) { .phe { grid-template-columns: 1fr; } .phe-side { position: static; max-height: none; } }
 
 :root[data-theme='dark'] .hero-h mark::before { background: color-mix(in srgb, var(--marker) 55%, transparent); }
+@media (hover: none) { .kbd-btn { display: none; } }
