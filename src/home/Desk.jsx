@@ -178,20 +178,26 @@ export default function Desk({ onSearch }) {
       onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={(e) => { if (e.currentTarget === e.target) setDrag(false) }}
       onDrop={(e) => { e.preventDefault(); setDrag(false); drop([...e.dataTransfer.files]) }}>
       <div className="props" aria-hidden="true">
-        <div className="coffee" />
-        <svg className="pencil" viewBox="0 0 320 30">
-          <path d="M0 15 L26 4 L26 26 Z" fill="#e9c8a0" /><path d="M0 15 L9 11 L9 19 Z" fill="#2f2d2a" />
-          <rect x="26" y="4" width="240" height="22" fill="#f2c230" /><rect x="26" y="4" width="240" height="7" fill="#f7d65a" /><rect x="26" y="19" width="240" height="7" fill="#d9a816" />
-          <rect x="266" y="3" width="22" height="24" fill="#b8b5ae" /><rect x="288" y="3" width="30" height="24" rx="5" fill="#f2a0a4" />
+        <svg className="fude" viewBox="0 0 350 40">
+          <defs>
+            <linearGradient id="fude-tip" x1="0" x2="1"><stop offset="0" stopColor="#111" /><stop offset=".55" stopColor="#2a2622" /><stop offset=".8" stopColor="#d9cfb8" /><stop offset="1" stopColor="#efe7d2" /></linearGradient>
+            <linearGradient id="fude-bamboo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e2c48d" /><stop offset=".45" stopColor="#c9a265" /><stop offset="1" stopColor="#9c7841" /></linearGradient>
+          </defs>
+          <path d="M2 20 C 18 18, 40 11, 66 10 L66 30 C 40 29, 18 22, 2 20 Z" fill="url(#fude-tip)" />
+          <rect x="64" y="9" width="22" height="22" rx="2" fill="#1d1a17" /><rect x="64" y="11" width="22" height="4" fill="#3a3430" />
+          <rect x="86" y="11" width="236" height="18" rx="3" fill="url(#fude-bamboo)" />
+          <rect x="150" y="11" width="3" height="18" fill="#8a6a3a" opacity=".7" /><rect x="236" y="11" width="3" height="18" fill="#8a6a3a" opacity=".7" />
+          <rect x="318" y="10" width="10" height="20" rx="2" fill="#1d1a17" />
+          <path d="M328 20 C 342 10, 350 22, 340 28 C 334 31, 330 25, 328 20" fill="none" stroke="#c8432b" strokeWidth="2.2" />
         </svg>
-        <div className="eraser" />
+        <div className="suzuri" />
       </div>
 
       <div className="book-wrap">
         <div className="book" ref={book}>
           <section className="page l" ref={pl}>{pages.l}</section>
           <section className="page r" ref={pr}>{pages.r}</section>
-          <div className="spine" aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i key={i} />)}</div>
+          <div className="spine" aria-hidden="true"><span className="himo" /></div>
           <nav className="tabs" aria-label="Kapitel">
             {CATS.map((c) => (
               <Link key={c.id} to={`/c/${c.id}`} className={`tab ${view.cat === c.id ? 'on' : ''}`} style={{ '--c': c.tab }} aria-current={view.cat === c.id ? 'page' : undefined}>
