@@ -1,5 +1,8 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { PageFlip } from 'page-flip'
+import Himo from './Himo.jsx'
 import { CATS, CAT } from '../tools/cats.js'
 import { ALL, BY_SLUG, search } from '../tools/index.js'
 import { pending, fmtBytes } from '../lib/ui.jsx'
@@ -36,9 +39,9 @@ const Enso = () => (
   </svg>
 )
 
-function Rows({ tools, favs, onPick }) {
+function Rows({ tools, favs, onPick, two }) {
   return (
-    <ul className="toc tools">
+    <ul className={`toc tools ${two ? 'two' : ''}`}>
       {tools.map((t) => (
         <li key={t.slug}>
           <Link className="row" to={`/t/${t.slug}`} onClick={onPick ? (e) => { e.preventDefault(); onPick(t) } : undefined}>
@@ -51,56 +54,89 @@ function Rows({ tools, favs, onPick }) {
   )
 }
 
-// Inhalt der zwei Buchseiten für jede Ansicht
-function spread(view, ctx) {
-  const { favs, file, onSearch, onUpload, onPick, query } = ctx
-  if (view.kind === 'cat') {
-    const c = CAT[view.cat], list = ALL.filter((t) => t.cat === view.cat), pages = Math.ceil(list.length / PER), p = Math.min(view.p, pages - 1)
-    return {
-      l: <>
-        <div className="kick">Kapitel {CATS.indexOf(c) + 1}</div>
-        <h1 className="cat-h">{c.name}</h1>
-        <p className="cat-desc">{c.desc}</p>
-        <span className="count">{list.length} Werkzeuge</span>
-        <span className="big-k boil" aria-hidden="true">{c.k}</span>
-        <div className="pager">{p > 0 ? <Link to={`/c/${c.id}?p=${p}`}>← zurück</Link> : <Link to="/">← Inhalt</Link>}</div>
-        <span className="num">{p * 2 + 3}</span>
-      </>,
-      r: <>
-        <h2 className="ph">{c.name} <small>Seite {p + 1} von {pages}</small></h2>
-        <Rows tools={list.slice(p * PER, p * PER + PER)} favs={favs} />
-        <div className="pager">{p < pages - 1 && <Link to={`/c/${c.id}?p=${p + 2}`}>weiter →</Link>}</div>
-        <span className="num">{p * 2 + 4}</span>
-      </>,
-    }
+/* ── Das Buch: jede Seite steht fest, wie in einem echten Buch ── */
+const CAT_LIST = Object.fromEntries(CATS.map((c) => [c.id, ALL.filter((t) => t.cat === c.id)]))
+function buildPages() {
+  const out = [{ kind: 'hero' }, { kind: 'toc' }]
+  for (const c of CATS) {
+    const n = Math.ceil(CAT_LIST[c.id].length / PER)
+    out.push({ kind: 'intro', cat: c.id })
+    for (let p = 0; p < n; p++) out.push({ kind: 'list', cat: c.id, p, n })
+    if ((n + 1) % 2) out.push({ kind: 'blank', cat: c.id })
   }
-  if (view.kind === 'search') {
-    const hits = search(query)
-    return {
-      l: <>
-        <div className="kick">Suche</div>
-        <h1 className="cat-h q">„{query}“</h1>
-        <p className="cat-desc">{hits.length ? `${hits.length} Treffer im ganzen Buch. Mit Enter öffnest du den ersten.` : 'Dazu steht nichts im Buch.'}</p>
-        <div className="pager"><Link to="/">← Inhalt</Link></div><span className="num">?</span>
-      </>,
-      r: hits.length
-        ? <><h2 className="ph">Treffer <small>{Math.min(hits.length, 13)} von {hits.length}</small></h2><Rows tools={hits.slice(0, 13)} favs={favs} /><span className="num">?</span></>
-        : <><p className="empty-hand">Versuch es mit einem anderen Wort, etwa „Bild“, „JSON“ oder „Rechnung“.</p><span className="num">?</span></>,
-    }
+  out.push({ kind: 'fav-l' }, { kind: 'fav-r' }, { kind: 'rec-l' }, { kind: 'rec-r' }, { kind: 'search-l' }, { kind: 'search-r' }, { kind: 'file-l' }, { kind: 'file-r' })
+  return out
+}
+const PAGES = buildPages()
+const AT = {}
+PAGES.forEach((pg, i) => {
+  if (pg.kind === 'intro') AT['intro:' + pg.cat] = i
+  else if (pg.kind === 'list') AT[`list:${pg.cat}:${pg.p}`] = i
+  else AT[pg.kind] = i
+})
+
+function routeToIndex(path, sp, hasFile) {
+  if (path === '/favoriten') return AT['fav-l']
+  if (path === '/verlauf') return AT['rec-l']
+  const m = path.match(/^\/c\/([^/]+)/)
+  if (m) {
+    const c = m[1]
+    if (!CAT[c]) return -1
+    const n = Math.ceil(CAT_LIST[c].length / PER)
+    const p = Math.min(Math.max(1, +sp.get('p') || 1), n)
+    return AT[`list:${c}:${p - 1}`]
   }
-  if (view.kind === 'file' && file) {
-    return {
-      l: <>
-        <div className="kick">Abgelegt</div>
-        <h1 className="cat-h q">{file.name}</h1>
-        <p className="cat-desc">{fmtBytes(file.size)} · {file.type || 'unbekannter Typ'}. Die Datei bleibt auf deinem Gerät und öffnet sich direkt im gewählten Werkzeug.</p>
-        <div className="pager"><Link to="/">← Inhalt</Link></div><span className="num">?</span>
-      </>,
-      r: <><h2 className="ph">Was damit tun?</h2><Rows tools={suggest(file)} favs={favs} onPick={onPick} /><span className="num">?</span></>,
-    }
+  if ((sp.get('q') || '').trim()) return AT['search-l']
+  if (sp.get('datei') && hasFile) return AT['file-l']
+  return 0
+}
+function indexToRoute(i, q) {
+  const l = PAGES[i - (i % 2)], r = PAGES[i - (i % 2) + 1]
+  if (!l) return '/'
+  if (l.kind === 'hero') return '/'
+  if (l.kind === 'intro') return `/c/${l.cat}`
+  if (l.kind === 'list') return `/c/${l.cat}?p=${(r && r.kind === 'list' ? r.p : l.p) + 1}`
+  if (l.kind === 'fav-l') return '/favoriten'
+  if (l.kind === 'rec-l') return '/verlauf'
+  if (l.kind === 'search-l') return q ? `/?q=${encodeURIComponent(q)}` : '/'
+  if (l.kind === 'file-l') return '/?datei=1'
+  return '/'
+}
+const spreadOf = (i) => Math.floor(i / 2)
+
+function Pager({ i, q }) {
+  const left = i % 2 === 0
+  const pg = PAGES[i]
+  if (/^(fav|rec|search|file)/.test(pg.kind)) return left ? <div className="pager"><Link to="/">← Inhalt</Link></div> : null
+  if (left) {
+    if (i === 0) return null
+    const back = indexToRoute(i - 2, q)
+    return <div className="pager"><Link to={back}>{pg.kind === 'intro' && PAGES[i - 2].kind !== 'hero' ? '← voriges Kapitel' : '← zurück'}</Link></div>
   }
-  return {
-    l: <>
+  const nx = PAGES[i + 1]
+  if (!nx || /^(fav|rec|search|file)/.test(nx.kind)) return null
+  return <div className="pager"><Link to={indexToRoute(i + 1, q)}>{nx.kind === 'intro' ? `${CAT[nx.cat].name} →` : 'weiter →'}</Link></div>
+}
+
+/* Liste für Merkzettel, Verlauf und Suche: bis 13 mit Beschreibung, darüber zweispaltig */
+function Listing({ title, list, favs, empty, onMore }) {
+  const two = list.length > 13
+  const shown = list.slice(0, two ? 26 : 13)
+  return <>
+    <h2 className="ph">{title} <small>{!list.length ? 'leer' : list.length > shown.length ? `${shown.length} von ${list.length}` : list.length === 1 ? '1 Werkzeug' : `${list.length} Werkzeuge`}</small></h2>
+    {list.length ? <Rows tools={shown} favs={favs} two={two} /> : <p className="empty-hand">{empty}</p>}
+    {list.length > shown.length && onMore && <p className="more-hint">{onMore}</p>}
+  </>
+}
+
+function PageBody({ i, ctx }) {
+  const pg = PAGES[i]
+  const { favs, recent, file, query, onSearch, onUpload, onPick, clearRecent } = ctx
+  const num = <span className="num">{i + 1}</span>
+  const favList = favs.map((x) => BY_SLUG[x]).filter(Boolean)
+  const foot = <><Pager i={i} q={query} />{num}</>
+  switch (pg.kind) {
+    case 'hero': return <>
       <div className="kick">読み · Werkzeugkasten</div>
       <h1 className="hero-h">Werkzeuge,<br />die bei dir <mark>bleiben.</mark></h1>
       <p className="lede">{ALL.length} Werkzeuge für Bilder, PDFs, Daten, Code und Medien. Alles läuft in deinem Browser, nichts wird hochgeladen.</p>
@@ -108,70 +144,189 @@ function spread(view, ctx) {
         <button className="btn p" onClick={onSearch}>Werkzeug suchen</button>
         <button className="btn" onClick={onUpload}>Datei ablegen</button>
       </div>
-      <Enso />
-      <span className="num">1</span>
-    </>,
-    r: <>
+      <Enso />{num}
+    </>
+    case 'toc': return <>
       <h2 className="ph">Inhalt <small>zwölf Kapitel</small></h2>
       <ul className="toc">
         {CATS.map((c) => (
-          <li key={c.id}><Link className="row" to={`/c/${c.id}`}><span className="k">{c.k}</span><span className="n">{c.name}</span><span className="dots" /><span className="c">{ALL.filter((t) => t.cat === c.id).length}</span></Link></li>
+          <li key={c.id}><Link className="row" to={`/c/${c.id}`}><span className="k">{c.k}</span><span className="n">{c.name}</span><span className="dots" /><span className="c">{AT['intro:' + c.id] + 1}</span></Link></li>
         ))}
+        <li><Link className="row" to="/favoriten"><span className="k">星</span><span className="n">Merkzettel</span><span className="dots" /><span className="c">{AT['fav-l'] + 1}</span></Link></li>
       </ul>
-      <span className="num">2</span>
-    </>,
+      {num}
+    </>
+    case 'intro': {
+      const c = CAT[pg.cat]
+      return <>
+        <div className="kick">Kapitel {CATS.indexOf(c) + 1}</div>
+        <h1 className="cat-h">{c.name}</h1>
+        <p className="cat-desc">{c.desc}</p>
+        <span className="count">{CAT_LIST[c.id].length} Werkzeuge</span>
+        <span className="big-k" aria-hidden="true">{c.k}</span>
+        {foot}
+      </>
+    }
+    case 'list': {
+      const c = CAT[pg.cat]
+      return <>
+        <h2 className="ph">{c.name} <small>{pg.n > 1 ? `Teil ${pg.p + 1} von ${pg.n}` : `${CAT_LIST[c.id].length} Werkzeuge`}</small></h2>
+        <Rows tools={CAT_LIST[c.id].slice(pg.p * PER, pg.p * PER + PER)} favs={favs} />
+        {foot}
+      </>
+    }
+    case 'blank': return <><div className="blank-k" aria-hidden="true">{CAT[pg.cat].k}</div>{foot}</>
+    case 'fav-l': return <>
+      <div className="kick">Anhang</div>
+      <h1 className="cat-h">Merkzettel</h1>
+      <p className="cat-desc">{favList.length ? 'Deine angeklebten Werkzeuge. Auf jeder Werkzeugseite kannst du mit „Merken“ weitere dazulegen.' : 'Noch leer. Öffne ein Werkzeug und tippe oben rechts auf „Merken“.'}</p>
+      {favList.length > 0 && <span className="count">{favList.length} gemerkt</span>}
+      <span className="big-k" aria-hidden="true">星</span>
+      {foot}
+    </>
+    case 'fav-r': {
+      return <>
+        <Listing title="Gemerkt" list={favList} favs={[]} empty="Hier landet, was du dir merkst." />
+        {foot}
+      </>
+    }
+    case 'rec-l': return <>
+      <div className="kick">Anhang</div>
+      <h1 className="cat-h">Verlauf</h1>
+      <p className="cat-desc">Die Werkzeuge, die du zuletzt aufgeschlagen hast. Gespeichert nur in diesem Browser.</p>
+      {recent.some((x) => BY_SLUG[x]) && <button className="btn sm" onClick={clearRecent}>Verlauf löschen</button>}
+      <span className="big-k" aria-hidden="true">跡</span>
+      {foot}
+    </>
+    case 'rec-r': {
+      const list = recent.map((x) => BY_SLUG[x]).filter(Boolean)
+      return <>
+        <Listing title="Zuletzt aufgeschlagen" list={list} favs={favs} empty="Noch nichts aufgeschlagen." />
+        {foot}
+      </>
+    }
+    case 'search-l': {
+      const hits = query ? search(query) : []
+      return <>
+        <div className="kick">Suche</div>
+        <h1 className="cat-h q">{query ? `„${query}“` : 'Suche'}</h1>
+        <p className="cat-desc">{!query ? 'Tippe oben bei „Ich suche“ ein Wort ein.' : hits.length ? `${hits.length} Treffer im ganzen Buch. Mit Enter öffnest du den ersten.` : 'Dazu steht nichts im Buch.'}</p>
+        {foot}
+      </>
+    }
+    case 'search-r': {
+      const hits = query ? search(query) : []
+      return <>
+        {hits.length
+          ? <Listing title="Treffer" list={hits} favs={favs} onMore="Für den Rest genauer suchen, etwa mit zwei Wörtern." />
+          : <p className="empty-hand">Versuch es mit einem anderen Wort, etwa „Bild“, „JSON“ oder „Rechnung“.</p>}
+        {foot}
+      </>
+    }
+    case 'file-l': return <>
+      <div className="kick">Abgelegt</div>
+      <h1 className="cat-h q">{file ? file.name : 'Keine Datei'}</h1>
+      <p className="cat-desc">{file ? `${fmtBytes(file.size)}, ${file.type || 'unbekannter Typ'}. Die Datei bleibt auf deinem Gerät und öffnet sich direkt im gewählten Werkzeug.` : 'Zieh eine Datei auf den Tisch oder tippe auf „Datei ablegen“.'}</p>
+      {foot}
+    </>
+    case 'file-r': return <>
+      {file ? <><h2 className="ph">Was damit tun?</h2><Rows tools={suggest(file)} favs={favs} onPick={onPick} /></> : null}
+      {foot}
+    </>
+    default: return num
   }
 }
 
-const orderOf = (v) => v.kind === 'home' ? 0 : v.kind === 'cat' ? (CATS.findIndex((c) => c.id === v.cat) + 1) * 100 + v.p : 1e6
-const keyOf = (v) => v.kind === 'cat' ? `cat:${v.cat}:${v.p}` : v.kind
+const WIDE = '(min-width: 1240px)'
+const PW = 540, PH = 660
+function useMatch(q) {
+  const [m, setM] = useState(() => matchMedia(q).matches)
+  useEffect(() => { const mq = matchMedia(q); const f = () => setM(mq.matches); mq.addEventListener('change', f); return () => mq.removeEventListener('change', f) }, [q])
+  return m
+}
+const stack = (n, side) => {
+  const sx = side === 'l' ? -1 : 1, out = []
+  for (let k = 1; k <= n; k++) out.push(`${sx * k}px ${k}px 0 var(${k % 2 ? '--edge-a' : '--edge-b'})`)
+  out.push(`${sx * (n - 2)}px ${n + 3}px ${n + 4}px rgb(0 0 0 / 0.3)`)
+  return out.join(', ')
+}
 
 export default function Desk({ onSearch }) {
-  const { cat } = useParams()
+  const loc = useLocation()
   const [sp] = useSearchParams()
   const nav = useNavigate()
   const s = useStore()
   const [file, setFile] = useState(null)
   const [drag, setDrag] = useState(false)
   const inp = useRef()
+  const wide = useMatch(WIDE)
+  const reduced = useMatch('(prefers-reduced-motion: reduce)')
   const q = (sp.get('q') || '').trim()
 
-  const view = cat && CAT[cat] ? { kind: 'cat', cat, p: Math.max(0, (+sp.get('p') || 1) - 1) }
-    : q ? { kind: 'search' } : file && sp.get('datei') ? { kind: 'file' } : { kind: 'home' }
-  const pages = spread(view, {
-    favs: s.favs, file, query: q, onSearch,
+  const target = routeToIndex(loc.pathname, sp, !!file)
+  const [cur, setCur] = useState(target < 0 ? 0 : target)
+  useEffect(() => { if (target < 0) nav('/', { replace: true }) }, [target, nav])
+  const catNow = PAGES[target]?.cat || (loc.pathname.match(/^\/c\/([^/]+)/) || [])[1]
+
+  const ctx = {
+    favs: s.favs, recent: s.recent, file, query: q, onSearch,
     onUpload: () => inp.current.click(),
     onPick: (t) => { pending.files = [file]; nav(`/t/${t.slug}`) },
-  })
+    clearRecent: s.clearRecent,
+  }
 
-  // ── Umblättern: altes Blatt dreht sich über die neue Seite ──
-  const book = useRef(), pl = useRef(), pr = useRef(), last = useRef(null)
+  // ── Blätterbuch (breite Bildschirme) ──
+  const els = useMemo(() => PAGES.map((_, i) => { const el = document.createElement('section'); el.className = `page ${i % 2 ? 'r' : 'l'}`; return el }), [])
+  const host = useRef(), pf = useRef(null), want = useRef(target), lastT = useRef(target), qRef = useRef(q)
+  if (lastT.current !== target) { lastT.current = target; want.current = target }
+  qRef.current = q
+  const [ready, setReady] = useState(false)
+
   useLayoutEffect(() => {
-    const now = { l: pl.current.innerHTML, r: pr.current.innerHTML, key: keyOf(view), order: orderOf(view) }
-    const old = last.current
-    last.current = now
-    if (!old || old.key === now.key) return
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(max-width: 1100px)').matches) return
-    book.current.querySelectorAll('.leaf, .cover').forEach((x) => x.remove())
-    const fwd = now.order >= old.order
-    const page = (side, html, extra = '') => `<section class="page ${side} ${extra}">${html}</section>`
-    const leaf = document.createElement('div'), cover = document.createElement('div')
-    leaf.className = 'leaf ' + (fwd ? 'fwd' : 'back')
-    leaf.setAttribute('aria-hidden', 'true'); cover.setAttribute('aria-hidden', 'true')
-    leaf.innerHTML = fwd ? page('r', old.r) + page('l', now.l, 'backside') : page('l', old.l) + page('r', now.r, 'backside')
-    cover.className = 'cover ' + (fwd ? 'at-l' : 'at-r')
-    cover.innerHTML = fwd ? page('l', old.l) : page('r', old.r)
-    book.current.append(cover, leaf)
-    const a = leaf.animate([{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${fwd ? -180 : 180}deg)` }], { duration: 850, easing: 'cubic-bezier(.45,.05,.25,1)' })
-    const t = setTimeout(() => cover.remove(), 425)
-    a.onfinish = () => leaf.remove()
-    return () => { clearTimeout(t) }
-  })
+    if (!wide) return
+    const holder = document.createElement('div')
+    holder.className = 'pf-holder'
+    host.current.appendChild(holder)
+    const start = want.current >= 0 ? want.current : 0
+    const book = new PageFlip(holder, {
+      width: PW, height: PH, size: 'fixed', showCover: false, usePortrait: false, autoSize: false,
+      drawShadow: true, maxShadowOpacity: 0.55, flippingTime: 950, startPage: start,
+      mobileScrollSupport: false, showPageCorners: true, disableFlipByClick: true, clickEventForward: true, swipeDistance: 60,
+    })
+    book.loadFromHTML(els)
+    book.on('flip', (e) => {
+      const i = e.data
+      setCur(i)
+      if (want.current >= 0 && spreadOf(want.current) === spreadOf(i)) return
+      want.current = i
+      nav(indexToRoute(i, qRef.current))
+    })
+    book.on('changeState', (e) => {
+      if (e.data !== 'read') return
+      setTimeout(() => {
+        const t = want.current
+        if (pf.current !== book || book.getState() !== 'read') return
+        if (t >= 0 && spreadOf(t) !== spreadOf(book.getCurrentPageIndex())) book.flip(t)
+      }, 30)
+    })
+    pf.current = book
+    setCur(start)
+    setReady(true)
+    return () => { pf.current = null; setReady(false); try { book.destroy() } catch { holder.remove() } }
+  }, [wide, els, nav])
+
+  useEffect(() => {
+    const book = pf.current
+    if (!book || target < 0) { if (!wide && target >= 0) setCur(target); return }
+    if (spreadOf(book.getCurrentPageIndex()) === spreadOf(target)) return
+    if (book.getState() !== 'read') return
+    if (reduced) { book.turnToPage(target); setCur(target) } else book.flip(target)
+  }, [target, wide, reduced, ready])
 
   const drop = (fs) => { if (fs[0]) { setFile(fs[0]); nav('/?datei=1') } }
-  const fav = s.favs.map((x) => BY_SLUG[x]).filter(Boolean)
-  const recent = s.recent.map((x) => BY_SLUG[x]).filter(Boolean).slice(0, 10)
   const top = TOP.map((x) => BY_SLUG[x]).filter(Boolean)
+  const sl = Math.round(Math.min(10, Math.max(1, (spreadOf(cur) / spreadOf(PAGES.length - 1)) * 10)))
+  const shown = target >= 0 ? target - (target % 2) : 0
 
   return (
     <div className={`desk ${drag ? 'dragging' : ''}`}
@@ -193,38 +348,31 @@ export default function Desk({ onSearch }) {
       </div>
 
       <div className="book-wrap">
-        <div className="book" ref={book}>
-          <section className="page l" ref={pl}>{pages.l}</section>
-          <section className="page r" ref={pr}>{pages.r}</section>
-          <div className="spine" aria-hidden="true" />
-          <svg className="himo" viewBox="0 0 70 736" preserveAspectRatio="none" aria-hidden="true">
-            <path className="s" d="M6 0 C 10 160, 30 300, 34 420 C 38 540, 30 620, 40 700 L 41 728" />
-            <path className="f" d="M6 0 C 10 160, 30 300, 34 420 C 38 540, 30 620, 40 700 L 41 728" />
-            <path className="h" d="M5 4 C 9 160, 29 300, 33 420 C 37 540, 29 620, 39 700" />
-            <path d="M37.5 722 L 44.5 722 L 44 736 L 41 731 L 38 736 Z" fill="#a72e1b" />
-          </svg>
+        <div className={`book ${wide ? 'flip' : 'flat'}`}>
+          {wide ? <>
+            <div className="stack l" style={{ boxShadow: stack(sl, 'l') }} aria-hidden="true" />
+            <div className="stack r" style={{ boxShadow: stack(11 - sl, 'r') }} aria-hidden="true" />
+            <div className="pf-host" ref={host} />
+            {els.map((el, i) => createPortal(<PageBody i={i} ctx={ctx} />, el, 'p' + i))}
+            <Himo width={PW * 2} height={PH} />
+          </> : <>
+            <section className="page l"><PageBody i={shown} ctx={ctx} /></section>
+            <section className="page r"><PageBody i={shown + 1} ctx={ctx} /></section>
+          </>}
           <nav className="tabs" aria-label="Kapitel">
             {CATS.map((c) => (
-              <Link key={c.id} to={`/c/${c.id}`} className={`tab ${view.cat === c.id ? 'on' : ''}`} style={{ '--c': c.tab }} aria-current={view.cat === c.id ? 'page' : undefined}>
+              <Link key={c.id} to={`/c/${c.id}`} className={`tab ${catNow === c.id ? 'on' : ''}`} style={{ '--c': c.tab }} aria-current={catNow === c.id ? 'page' : undefined}>
                 <span className="k">{c.k}</span><span className="n">{c.name}</span>
               </Link>
             ))}
-            <Link to="/favoriten" className="tab extra" style={{ '--c': '#fffef9' }}><span className="k">星</span><span className="n">Merkzettel</span></Link>
-            <Link to="/verlauf" className="tab extra" style={{ '--c': '#fffef9' }}><span className="k">跡</span><span className="n">Verlauf</span></Link>
+            <Link to="/favoriten" className={`tab extra ${loc.pathname === '/favoriten' ? 'on' : ''}`} style={{ '--c': '#fffef9' }}><span className="k">星</span><span className="n">Merkzettel</span></Link>
+            <Link to="/verlauf" className={`tab extra ${loc.pathname === '/verlauf' ? 'on' : ''}`} style={{ '--c': '#fffef9' }}><span className="k">跡</span><span className="n">Verlauf</span></Link>
           </nav>
         </div>
         {drag && <div className="drop-hint">Loslassen, dann schlage ich passende Werkzeuge auf.</div>}
       </div>
-      <input ref={inp} type="file" hidden onChange={(e) => drop([...e.target.files])} />
+      <input ref={inp} type="file" hidden onChange={(e) => { drop([...e.target.files]); e.target.value = '' }} />
 
-      {fav.length > 0 && <>
-        <div className="notes-h"><h2>Merkzettel</h2><span>deine Favoriten</span></div>
-        <div className="notes">{fav.map((t, i) => <PostIt key={t.slug} t={t} i={i} />)}</div>
-      </>}
-      {recent.length > 0 && <>
-        <div className="notes-h"><h2>Zuletzt aufgeschlagen</h2></div>
-        <div className="tickets">{recent.map((t) => <Link key={t.slug} className="ticket" to={`/t/${t.slug}`}><span className="k">{CAT[t.cat].k}</span>{t.name}</Link>)}</div>
-      </>}
       <div className="notes-h"><h2>Meistgenutzt</h2><span>an die Wand geklebt</span></div>
       <div className="notes">{top.map((t, i) => <PostIt key={t.slug} t={t} i={i} />)}</div>
     </div>

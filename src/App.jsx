@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Star, Moon, Sun } from 'lucide-react'
-import { CATS, CAT } from './tools/cats.js'
+import { CAT } from './tools/cats.js'
 import { ALL, BY_SLUG, search } from './tools/index.js'
 import { useLocal, cx } from './lib/ui.jsx'
 import { TextTool, CalcTool, UnitTool, ImageTool, FileTool, CssTool } from './lib/engines.jsx'
@@ -55,7 +55,11 @@ function Palette({ open, onClose }) {
   const [i, setI] = useState(0)
   const nav = useNavigate()
   const s = useStore()
-  const res = useMemo(() => (q.trim() ? search(q) : s.recent.map((x) => BY_SLUG[x]).filter(Boolean).concat(ALL.filter((t) => t.top)).slice(0, 40)), [q, s.recent])
+  const res = useMemo(() => {
+    if (q.trim()) return search(q)
+    const seen = new Set()
+    return s.recent.map((x) => BY_SLUG[x]).filter(Boolean).concat(ALL.filter((t) => t.top)).filter((t) => !seen.has(t.slug) && seen.add(t.slug)).slice(0, 40)
+  }, [q, s.recent])
   useEffect(() => { setI(0) }, [q])
   useEffect(() => { if (open) setQ('') }, [open])
   if (!open) return null
@@ -125,26 +129,6 @@ function ToolPage() {
   )
 }
 
-function ListPage({ kind }) {
-  const s = useStore()
-  const list = (kind === 'fav' ? s.favs : s.recent).map((x) => BY_SLUG[x]).filter(Boolean)
-  return (
-    <div className="sheet-wrap">
-      <nav className="crumbs" aria-label="Pfad"><Link to="/">Inhalt</Link></nav>
-      <article className="sheet" style={{ '--c': '#fffef9' }}>
-        <span className="sheet-tab"><span className="k">{kind === 'fav' ? '星' : '跡'}</span>{kind === 'fav' ? 'Merkzettel' : 'Verlauf'}</span>
-        <header className="t-head">
-          <div style={{ flex: 1 }}>
-            <h1>{kind === 'fav' ? 'Merkzettel' : 'Zuletzt aufgeschlagen'}</h1>
-            <p className="lede">{kind === 'fav' ? 'Tippe bei einem Werkzeug auf den Stern, um es hier anzukleben.' : 'Die Werkzeuge, die du zuletzt geöffnet hast. Gespeichert nur in diesem Browser.'}</p>
-          </div>
-          {kind !== 'fav' && list.length > 0 && <button className="btn sm" onClick={s.clearRecent}>Ausradieren</button>}
-        </header>
-        {list.length ? <Grid tools={list} /> : <div className="empty">{kind === 'fav' ? 'Noch nichts angeklebt.' : 'Noch nichts aufgeschlagen.'} <Link to="/">Zum Inhalt</Link></div>}
-      </article>
-    </div>
-  )
-}
 function NotFound() {
   return <div className="sheet-wrap"><article className="sheet"><div className="empty">Diese Seite fehlt im Buch. <Link to="/">Zum Inhalt</Link></div></article></div>
 }
@@ -161,7 +145,9 @@ function Header({ onPalette, inputRef }) {
     setTheme(n); document.documentElement.dataset.theme = n; localStorage.setItem('yomi:theme', n)
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', n === 'dark' ? '#1b1a18' : '#e8e2d4')
   }
-  const set = (v) => nav(v ? `/?q=${encodeURIComponent(v)}` : '/', { replace: home && !!q })
+  const [val, setVal] = useState(q)
+  useEffect(() => { if (document.activeElement !== inputRef.current) setVal(q) }, [q, inputRef])
+  const set = (v) => { setVal(v); nav(v.trim() ? `/?q=${encodeURIComponent(v.trim())}` : '/', { replace: home && !!q }) }
   return (
     <header className="head noprint">
       <Link to="/" className="logo" aria-label="Yomi, zum Inhalt">
@@ -170,10 +156,11 @@ function Header({ onPalette, inputRef }) {
       </Link>
       <div className="find">
         <label htmlFor="find">Ich suche</label>
-        <input id="find" ref={inputRef} type="search" value={q} autoComplete="off" placeholder="… etwa „PDF zusammenfügen“"
+        <input id="find" ref={inputRef} type="search" value={val} autoComplete="off" placeholder="… etwa „PDF zusammenfügen“"
           onChange={(e) => set(e.target.value)}
+          onBlur={() => { if (!home) setVal('') }}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && q.trim()) { const h = search(q)[0]; if (h) nav(`/t/${h.slug}`) }
+            if (e.key === 'Enter' && val.trim()) { const h = search(val)[0]; if (h) { e.currentTarget.blur(); setVal(''); nav(`/t/${h.slug}`) } }
             if (e.key === 'Escape') { set(''); e.currentTarget.blur() }
           }} />
         <button className="kbd-btn" onClick={onPalette} title="Schnellsuche (⌘K)">⌘K</button>
@@ -216,11 +203,13 @@ export default function App() {
       <main className="page">
         <Suspense fallback={<div className="skel" style={{ height: 300 }} />}>
           <Routes>
-            <Route path="/" element={<Desk onSearch={() => findRef.current?.focus()} />} />
-            <Route path="/c/:cat" element={<Desk onSearch={() => findRef.current?.focus()} />} />
+            <Route element={<Desk onSearch={() => findRef.current?.focus()} />}>
+              <Route index element={null} />
+              <Route path="c/:cat" element={null} />
+              <Route path="favoriten" element={null} />
+              <Route path="verlauf" element={null} />
+            </Route>
             <Route path="/t/:slug" element={<ToolPage />} />
-            <Route path="/favoriten" element={<ListPage kind="fav" />} />
-            <Route path="/verlauf" element={<ListPage kind="recent" />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

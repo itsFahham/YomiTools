@@ -155,7 +155,7 @@ kbd { font: 600 11px var(--mono); border: 1.5px solid var(--line2); border-botto
   position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 640px; perspective: 2400px;
   filter: drop-shadow(0 26px 30px var(--drop)) drop-shadow(0 2px 3px var(--drop));
 }
-.book > .page, .leaf > .page, .cover > .page { position: relative; overflow: hidden; padding: 44px 48px 56px; }
+.book .page, .leaf > .page, .cover > .page { position: relative; overflow: hidden; padding: 44px 48px 56px; }
 .page.l { border-radius: 10px 2px 2px 10px; box-shadow: inset -26px 0 30px -26px rgb(0 0 0 / 0.3); }
 .page.r { border-radius: 2px 10px 10px 2px; box-shadow: inset 26px 0 30px -26px rgb(0 0 0 / 0.3); }
 .page .num { position: absolute; bottom: 18px; font: 700 16px var(--hand); color: var(--mute); }
@@ -479,12 +479,12 @@ html { font-synthesis: none; }
 .page, .sheet, .cmdk { background-image: var(--washi); background-size: 360px 360px, 200px 200px; background-position: 0 0; }
 
 /* Deckel, Druckrahmen, Falz und Lesebändchen */
-.book > .page::before, .leaf > .page::before, .cover > .page::before {
+.book .page::before, .leaf > .page::before, .cover > .page::before {
   content: ''; position: absolute; inset: 22px 26px 40px; pointer-events: none; border-radius: 1px;
   border: 1.6px solid color-mix(in srgb, var(--ink) 30%, transparent);
   box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px color-mix(in srgb, var(--ink) 16%, transparent);
 }
-.book > .page::before, .leaf > .page::before, .cover > .page::before { background: none; }
+.book .page::before, .leaf > .page::before, .cover > .page::before { background: none; }
 .spine i { display: none; }
 
 
@@ -496,11 +496,11 @@ html { font-synthesis: none; }
   background: var(--cloth), radial-gradient(140% 120% at 50% 0%, var(--cover-hi), var(--cover) 60%, var(--cover-edge));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07), inset 0 -3px 0 rgb(0 0 0 / 0.25), 0 1px 0 rgb(255 255 255 / 0.04);
 }
-.book > .page.l, .leaf > .page.l, .cover > .page.l { border-radius: 4px 0 0 5px; }
-.book > .page.r, .leaf > .page.r, .cover > .page.r { border-radius: 0 4px 5px 0; }
-.book > .page.l { box-shadow: -1px 1px 0 var(--edge-a), -2px 2px 0 var(--edge-b), -3px 3px 0 var(--edge-a), -4px 4px 0 var(--edge-b), -5px 5px 0 var(--edge-a), -6px 6px 0 var(--edge-b), -7px 7px 0 var(--edge-a), -8px 8px 1px var(--edge-b), -6px 10px 10px rgb(0 0 0 / 0.28); }
-.book > .page.r { box-shadow: 1px 1px 0 var(--edge-a), 2px 2px 0 var(--edge-b), 3px 3px 0 var(--edge-a), 4px 4px 0 var(--edge-b), 5px 5px 0 var(--edge-a), 6px 6px 0 var(--edge-b), 7px 7px 0 var(--edge-a), 8px 8px 1px var(--edge-b), 6px 10px 10px rgb(0 0 0 / 0.28); }
-.book > .page::after, .leaf > .page::after, .cover > .page::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.book .page.l, .leaf > .page.l, .cover > .page.l { border-radius: 4px 0 0 5px; }
+.book .page.r, .leaf > .page.r, .cover > .page.r { border-radius: 0 4px 5px 0; }
+.book .page.l { box-shadow: -1px 1px 0 var(--edge-a), -2px 2px 0 var(--edge-b), -3px 3px 0 var(--edge-a), -4px 4px 0 var(--edge-b), -5px 5px 0 var(--edge-a), -6px 6px 0 var(--edge-b), -7px 7px 0 var(--edge-a), -8px 8px 1px var(--edge-b), -6px 10px 10px rgb(0 0 0 / 0.28); }
+.book .page.r { box-shadow: 1px 1px 0 var(--edge-a), 2px 2px 0 var(--edge-b), 3px 3px 0 var(--edge-a), 4px 4px 0 var(--edge-b), 5px 5px 0 var(--edge-a), 6px 6px 0 var(--edge-b), 7px 7px 0 var(--edge-a), 8px 8px 1px var(--edge-b), 6px 10px 10px rgb(0 0 0 / 0.28); }
+.book .page::after, .leaf > .page::after, .cover > .page::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .page.l::after {
   background:
     linear-gradient(90deg, rgb(0 0 0 / 0.07), transparent 5%, transparent 70%, rgb(70 45 20 / 0.07) 84%, rgb(50 30 10 / 0.2) 94%, rgb(30 18 6 / 0.4) 100%),
@@ -513,11 +513,35 @@ html { font-synthesis: none; }
 }
 .leaf > .page.backside.l::after, .leaf > .page.backside.r::after { opacity: 0.9; }
 .spine { top: 0; bottom: 0; width: 26px; margin-left: -13px; display: block; background: linear-gradient(90deg, transparent, rgb(25 15 5 / 0.22) 42%, rgb(15 8 2 / 0.38) 50%, rgb(25 15 5 / 0.22) 58%, transparent); }
-.himo { position: absolute; left: 50%; top: -10px; margin-left: -6px; width: 70px; height: calc(100% + 96px); overflow: visible; filter: drop-shadow(1.5px 2px 1.5px rgb(0 0 0 / 0.35)); }
 .himo .s { fill: none; stroke: #8f2414; stroke-width: 7; stroke-linecap: butt; }
 .himo .f { fill: none; stroke: #c8432b; stroke-width: 5; }
 .himo .h { fill: none; stroke: rgb(255 255 255 / 0.22); stroke-width: 1.2; }
-.book > .page::before, .leaf > .page::before, .cover > .page::before { border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); box-shadow: none; }
+.book .page::before, .leaf > .page::before, .cover > .page::before { border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); box-shadow: none; }
+
+
+/* Blätterbuch (page-flip) */
+.stf__parent { position: relative; display: block; box-sizing: border-box; transform: translateZ(0); touch-action: pan-y; }
+.sft__wrapper, .stf__wrapper { position: relative; width: 100%; box-sizing: border-box; }
+.stf__block { position: absolute; width: 100%; height: 100%; box-sizing: border-box; perspective: 2000px; }
+.stf__item { display: none; position: absolute; transform-style: preserve-3d; }
+.stf__outerShadow, .stf__innerShadow, .stf__hardShadow, .stf__hardInnerShadow { position: absolute; left: 0; top: 0; }
+.book.flip { display: block; width: 1080px; height: 660px; margin: 0 auto; perspective: none; }
+@media (min-width: 1101px) { .book.flat { height: 660px; } }
+.book.flip .pf-host { position: absolute; inset: 0; z-index: 1; }
+.book.flip .pf-holder, .book.flip .stf__parent, .book.flip .stf__wrapper { width: 100%; height: 100%; }
+.book.flip .stf__block { inset: 0; }
+.book.flip .page { position: absolute; box-shadow: none; overflow: hidden; }
+.book.flip .page.l { border-radius: 4px 0 0 5px; }
+.book.flip .page.r { border-radius: 0 4px 5px 0; }
+.book .stack { position: absolute; top: 0; bottom: 0; width: 50%; background: var(--paper); z-index: 0; }
+.book .stack.l { left: 0; border-radius: 4px 0 0 5px; }
+.book .stack.r { right: 0; border-radius: 0 4px 5px 0; }
+.himo { position: absolute; left: 0; top: 0; z-index: 8; overflow: visible; pointer-events: none; }
+.himo-g { filter: drop-shadow(1.5px 2px 1.5px rgb(0 0 0 / 0.35)); }
+.himo .tail { fill: #a72e1b; }
+.himo .hit { fill: none; stroke: transparent; stroke-width: 24; stroke-linecap: round; pointer-events: stroke; cursor: grab; touch-action: none; }
+.himo.grab .hit { cursor: grabbing; }
+.blank-k { position: absolute; inset: 0; display: grid; place-items: center; font: 400 180px/1 var(--jp); color: var(--ink); opacity: 0.06; pointer-events: none; }
 
 /* Pinselstrich statt Textmarker */
 .hero-h mark::before {
@@ -561,10 +585,10 @@ html { font-synthesis: none; }
   .book-wrap { margin-right: 0; }
   .book { grid-template-columns: 1fr; height: auto; }
   .spine, .props, .book::before, .himo { display: none; }
-  .book > .page::before { inset: 12px 12px 46px; }
-  .book > .page { min-height: 0; padding: 34px 26px 64px; }
+  .book .page::before { inset: 12px 12px 46px; }
+  .book .page { min-height: 0; padding: 34px 26px 64px; }
   .big-k { position: relative; display: block; top: auto; right: auto; bottom: auto; text-align: right; font-size: 150px; margin: -40px 0 -10px; }
-  .page.l, .page.r, .book > .page.l, .book > .page.r { border-radius: 6px; box-shadow: 0 1px 0 var(--edge-b), 0 2px 0 var(--edge-a), 0 3px 0 var(--edge-b), 0 8px 14px -6px rgb(0 0 0 / 0.3); }
+  .page.l, .page.r, .book .page.l, .book .page.r { border-radius: 6px; box-shadow: 0 1px 0 var(--edge-b), 0 2px 0 var(--edge-a), 0 3px 0 var(--edge-b), 0 8px 14px -6px rgb(0 0 0 / 0.3); }
   .page.l::after, .page.r::after { background: linear-gradient(180deg, rgb(255 255 255 / 0.15), transparent 25%); }
   .page.r { margin-top: 14px; }
   .book .tabs { position: static; flex-direction: row; overflow-x: auto; width: auto; gap: 6px; margin-bottom: 10px; padding-bottom: 6px; order: -1; z-index: 0; scrollbar-width: none; }
@@ -956,3 +980,11 @@ label.inline input { width: 92px; font-family: var(--mono); }
 
 :root[data-theme='dark'] .hero-h mark::before { background: color-mix(in srgb, var(--marker) 55%, transparent); }
 @media (hover: none) { .kbd-btn { display: none; } }
+
+/* Zweispaltige Listen (Merkzettel, Verlauf, Suche) */
+.toc.tools.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 22px; }
+.toc.tools.two .d { display: none; }
+.toc.tools.two .row { min-width: 0; }
+.toc.tools.two .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-size: 17px; }
+.more-hint { margin: 10px 0 0; font-size: 13px; color: var(--mute); }
+@media (max-width: 560px) { .toc.tools.two { grid-template-columns: minmax(0, 1fr); } }
