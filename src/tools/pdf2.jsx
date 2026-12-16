@@ -1,6 +1,8 @@
 import { baseName, fmtBytes, fmtN, canvasBlob } from '../lib/ui.jsx'
 import { openLib, savePdf, renderPage, parseRanges, fmtRanges, PDFDocument, degrees, rgb, PDFName, PDFRawStream, PDFArray, PDFRef, PDFNumber, PAPER, pt, mm, embedFonts, hexRgb, fillTemplate, drawUpright, objects } from '../lib/pdf.js'
 import { PdfTool } from './pdfui.jsx'
+import { decodePDFRawStream, PDFDict } from '@cantoo/pdf-lib'
+import { stripMarked, isWatermarkProps } from '../lib/pdfwm.js'
 
 const POS9 = [['tl', 'Oben links'], ['tc', 'Oben Mitte'], ['tr', 'Oben rechts'], ['bl', 'Unten links'], ['bc', 'Unten Mitte'], ['br', 'Unten rechts']]
 const PAGES = { k: 'pages', l: 'Seiten', v: '', ph: 'Alle (oder z. B. 2-, 1-5)' }
@@ -100,6 +102,69 @@ const flatten = {
     try { form.updateFieldAppearances() } catch { /* einige Felder ohne Schrift */ }
     form.flatten({ updateFieldAppearances: false })
     return { blob: await savePdf(doc), name: `${baseName(file.name)}-fixiert.pdf`, kv: [['Fixierte Felder', fields.length, 1], ['Feldtypen', [...new Set(fields.map((f) => f.constructor.name.replace('PDF', '')))].join(', ')]] }
+  },
+}
+
+/* ── Wasserzeichen entfernen ── */
+const WM_WORDS = 'watermark, wasserzeichen, draft, entwurf, vertraulich, confidential'
+const unwatermark = {
+  f: [
+    { k: 'art', l: 'Wasserzeichen-Inhalte (Acrobat & Co.)', t: 'check', v: true },
+    { k: 'annot', l: 'Wasserzeichen-Anmerkungen', t: 'check', v: true },
+    { k: 'stamp', l: 'Auch Stempel-Anmerkungen', t: 'check' },
+    { k: 'layers', l: 'Ebenen mit diesen Namen', t: 'text', v: WM_WORDS, w: 1 },
+  ],
+  button: 'Wasserzeichen entfernen',
+  hint: 'Entfernt nur Wasserzeichen, die als eigenes Objekt gespeichert sind. Ein ins Seitenbild eingebranntes Wasserzeichen (z. B. in einem Scan) bleibt.',
+  run: async ({ bytes, password, file, o }) => {
+    const doc = await openLib(bytes, password), ctx = doc.context
+    const L = (x) => (x instanceof PDFRef ? ctx.lookup(x) : x)
+    const words = o.layers.split(',').map((w) => w.trim().toLowerCase()).filter(Boolean)
+    const ocgs = new Set(), layerNames = []
+    const ocp = L(doc.catalog.get(PDFName.of('OCProperties')))
+    const list = ocp instanceof PDFDict ? L(ocp.get(PDFName.of('OCGs'))) : null
+    if (list instanceof PDFArray && words.length) for (const r of list.asArray()) {
+      const g = L(r), nm = g instanceof PDFDict ? g.get(PDFName.of('Name'))?.decodeText?.() || '' : ''
+      if (words.some((w) => nm.toLowerCase().includes(w))) { ocgs.add(r.toString()); layerNames.push(nm) }
+    }
+    const inSet = (v) => { if (v instanceof PDFRef && ocgs.has(v.toString())) return true; const d = L(v); const g = d instanceof PDFDict ? L(d.get(PDFName.of('OCGs'))) : null; return g instanceof PDFArray ? g.asArray().some((x) => x instanceof PDFRef && ocgs.has(x.toString())) : !!(g instanceof PDFRef && ocgs.has(g.toString())) }
+    let annots = 0, blocks = 0, xobj = 0
+    for (const page of doc.getPages()) {
+      const node = page.node
+      if (o.annot) {
+        const an = L(node.get(PDFName.of('Annots')))
+        if (an instanceof PDFArray) {
+          const keep = an.asArray().filter((a) => { const t = L(a)?.get?.(PDFName.of('Subtype'))?.toString(); const drop = t === '/Watermark' || (o.stamp && t === '/Stamp'); if (drop) annots++; return !drop })
+          if (keep.length !== an.size()) node.set(PDFName.of('Annots'), ctx.obj(keep))
+        }
+      }
+      const props = new Set()
+      const res = L(node.get(PDFName.of('Resources')))
+      const pr = res instanceof PDFDict ? L(res.get(PDFName.of('Properties'))) : null
+      if (pr instanceof PDFDict) for (const [k, v] of pr.entries()) if (inSet(v)) props.add(k.asString())
+      if (!o.art && !props.size) continue
+      const cs = L(node.get(PDFName.of('Contents')))
+      const parts = cs instanceof PDFArray ? cs.asArray().map(L) : cs ? [cs] : []
+      if (!parts.length || parts.some((x) => !(x instanceof PDFRawStream))) continue
+      const src = parts.map((x) => new TextDecoder('latin1').decode(decodePDFRawStream(x).decode())).join('\n')
+      const { text, removed } = stripMarked(src, (p) => (o.art && isWatermarkProps(p)) || [...props].some((n) => new RegExp(`/OC\\s*\\${n}\\b`).test(p)))
+      if (!removed) continue
+      blocks += removed
+      const out = Uint8Array.from(text, (c) => c.charCodeAt(0) & 255)
+      node.set(PDFName.of('Contents'), ctx.register(ctx.flateStream(out)))
+    }
+    if (ocgs.size) for (const [ref, obj] of objects(doc)) {
+      if (obj instanceof PDFRawStream && inSet(obj.dict.get(PDFName.of('OC')))) {
+        const bbox = obj.dict.get(PDFName.of('BBox'))
+        ctx.assign(ref, ctx.flateStream(new Uint8Array(0), { Type: 'XObject', Subtype: 'Form', ...(bbox ? { BBox: bbox } : { BBox: [0, 0, 0, 0] }) }))
+        xobj++
+      }
+    }
+    if (!annots && !blocks && !xobj) throw new Error('Keine entfernbaren Wasserzeichen gefunden. Ist es ins Seitenbild eingebrannt, lässt es sich so nicht entfernen.')
+    return {
+      blob: await savePdf(doc), name: `${baseName(file.name)}-ohne-wasserzeichen.pdf`,
+      kv: [['Entfernte Inhaltsabschnitte', blocks, 1], ['Entfernte Anmerkungen', annots], ['Geleerte Ebenen-Objekte', xobj], ['Erkannte Ebenen', layerNames.join(', ') || '–']],
+    }
   },
 }
 
@@ -358,6 +423,7 @@ export default [
   T('pdf-header-footer', 'Kopf- & Fußzeilen', 'Dateiname, Datum und Seitenzahlen oben und unten einfügen.', headerFooter, { k: 'kopfzeile fußzeile' }),
   T('pdf-add-date', 'Datum stempeln', 'Das heutige (oder ein beliebiges) Datum auf jede Seite.', addDate, { k: 'datum stempel' }),
   T('pdf-bates', 'Bates-Nummerierung', 'Fortlaufende juristische Nummern wie ACME-000001.', bates, { k: 'bates nummerierung juristisch' }),
+  T('pdf-watermark-remover', 'PDF-Wasserzeichen entfernen', 'Von Programmen hinzugefügte Wasserzeichen, Stempel und Ebenen entfernen.', unwatermark, { k: 'wasserzeichen draft entwurf stempel ebene' }),
   T('pdf-flatten', 'Formular fixieren', 'Ausgefüllte Formularfelder in festen Seiteninhalt umwandeln.', flatten, { k: 'flatten formular' }),
   T('pdf-protect', 'PDF schützen', 'Eine PDF mit Passwort verschlüsseln (AES-256).', protect, { top: 1, k: 'passwort verschlüsseln' }),
   T('pdf-change-password', 'PDF-Passwort ändern', 'Passwort oder Rechte einer geschützten PDF ersetzen.', changePw, { k: 'passwort ändern' }),

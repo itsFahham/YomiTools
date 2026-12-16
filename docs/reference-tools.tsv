@@ -546,3 +546,7 @@ media	dtmf-generator	DTMF Tone Generator Telephone keypad tones for any number
 media	video-rotate	Video Rotate / Flip Video Turn a sideways video upright or mirror it
 media	video-speed	Video Change Video Speed Speed up or slow down a video (audio pitch is kept)
 media	video-converter	Video Video Converter (WebM / MP4) Re-encode a video to WebM or MP4, whatever this browser can encode
+images	heic-to-jpg	Images HEIC to JPG Convert iPhone HEIC photos to JPG
+images	image-watermark-remover	Images Watermark Remover Brush over a mark and fill it from surrounding pixels
+pdf	pdf-watermark-remover	PDF Watermark Remover Remove watermark annotations, layers and stamps added by software
+pdf	xlsx-to-pdf	Excel to PDF Convert spreadsheets to PDF

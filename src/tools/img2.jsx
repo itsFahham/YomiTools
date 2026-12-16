@@ -343,6 +343,53 @@ function RegionsInner({ p, def }) {
   )
 }
 
+/* Wasserzeichen entfernen: Fläche übermalen, aus der Umgebung auffüllen */
+function WatermarkRemover() {
+  const p = useImage()
+  return p.ready ? <WmInner key={p.key} p={p} /> : <ImgDrop p={p} label="Bild wählen – danach die Markierung übermalen" />
+}
+function WmInner({ p }) {
+  const [img, setImg] = useState(p.c), [size, setSize] = useState(24), [hist, setHist] = useState([])
+  const mask = useRef(null), paint = useRef(null), drag = useRef(false)
+  const st = useStage(img)
+  useEffect(() => { const m = newCanvas(img.width, img.height); mask.current = m; const v = paint.current; if (v) { v.width = img.width; v.height = img.height } }, [img])
+  const dot = (e) => {
+    const [x, y] = st.pos(e), r = size / st.k / 2
+    for (const c of [mask.current, paint.current]) { const g = c.getContext('2d'); g.fillStyle = c === paint.current ? 'rgba(220,38,38,.45)' : '#fff'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill() }
+  }
+  const clear = () => { mask.current.getContext('2d').clearRect(0, 0, img.width, img.height); paint.current.getContext('2d').clearRect(0, 0, img.width, img.height) }
+  const apply = () => {
+    const m = fx.getData(mask.current).data, sel = new Uint8Array(img.width * img.height)
+    let any = 0
+    for (let i = 0; i < sel.length; i++) if (m[i * 4 + 3] > 0) { sel[i] = 1; any = 1 }
+    if (!any) return
+    const out = fx.clone(img), d = fx.getData(out)
+    fx.inpaint(d.data, img.width, img.height, sel)
+    fx.ctx(out).putImageData(d, 0, 0)
+    setHist((h) => [...h, img]); setImg(out)
+  }
+  return (
+    <>
+      <ImgHead p={p} />
+      <Dock>
+        <label className="label inline">Pinsel <input type="range" min={6} max={120} value={size} onChange={(e) => setSize(+e.target.value)} /></label>
+        <button className="btn ghost" onClick={clear}>Markierung löschen</button>
+        <button className="btn ghost" disabled={!hist.length} onClick={() => { setImg(hist[hist.length - 1]); setHist((h) => h.slice(0, -1)) }}><Undo2 size={15} /> Rückgängig</button>
+        <span className="sp" />
+        <button className="btn" onClick={apply}>Auffüllen</button>
+        <button className="btn p" disabled={!hist.length} onClick={() => saveCanvas(img, baseName(p.file.name) + '-bereinigt', p.file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.92)}><Download size={15} /> Speichern</button>
+      </Dock>
+      <CanvasImg c={img} k={st.k} refEl={st.ref} style={{ cursor: 'crosshair', touchAction: 'none' }}
+        onPointerDown={(e) => { drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); dot(e) }}
+        onPointerMove={(e) => { if (drag.current) dot(e) }}
+        onPointerUp={() => { drag.current = false }}>
+        <canvas ref={paint} className="wm-paint" aria-hidden="true" />
+      </CanvasImg>
+      <p className="note">Markierung übermalen, dann „Auffüllen“. Funktioniert am besten bei kleinen Marken auf ruhigem Hintergrund. Nur für eigene Bilder verwenden.</p>
+    </>
+  )
+}
+
 /* Komprimieren mit Live-Vorschau */
 function Compress() {
   const p = useImage()
@@ -732,6 +779,7 @@ const placeholderSvg = (o) => { const W = +o.w, H = +o.h, t = (o.text || `${W} �
 /* ── Liste ── */
 const winOpts = (kind) => [...(kind === 'browser' ? [{ k: 'url', l: 'Adresse', v: 'yomi.app/werkzeuge' }, { k: 'lock', l: 'Schloss-Symbol', t: 'check', v: true }] : [{ k: 'title', l: 'Fenstertitel', v: kind === 'windows' ? 'Yomi – Werkzeuge' : '' }]), { k: 'theme', l: 'Design', t: 'radio', v: 'light', o: [['light', 'Hell'], ['dark', 'Dunkel']] }, { k: 'sh', l: 'Schatten', t: 'check', v: true }, ...MOCK_BGS]
 export default [
+  { slug: 'image-watermark-remover', name: 'Bild-Wasserzeichen entfernen', desc: 'Eine Markierung übermalen und aus den umliegenden Pixeln auffüllen – nur für eigene Bilder', C: WatermarkRemover, k: 'wasserzeichen logo entfernen retusche stempel' },
   { slug: 'photo-editor', name: 'Foto-Editor', desc: 'Zuschneiden, anpassen, filtern, beschriften und Ebenen auf Fotos', C: PhotoEditor, top: 1, k: 'bild bearbeiten lightroom' },
   G('screenshot-studio', 'Screenshot-Studio', 'Screenshots mit Hintergrund, Schatten und Rahmen in Szene setzen', { input: 'one', render: studio, f: [{ k: 'frame', l: 'Rahmen', t: 'radio', v: 'mac', o: [['none', 'Keiner'], ['mac', 'macOS'], ['browser', 'Browser']] }, { k: 'title', l: 'Titel / Adresse', v: '', if: (o) => o.frame !== 'none' }, { k: 'theme', l: 'Fensterdesign', t: 'radio', v: 'light', o: [['light', 'Hell'], ['dark', 'Dunkel']], if: (o) => o.frame !== 'none' }, { k: 'r', l: 'Eckenradius', t: 'range', v: 12, min: 0, max: 40, if: (o) => o.frame === 'none' }, { k: 'bg', l: 'Hintergrund', t: 'radio', v: 'grad', o: [['grad', 'Verlauf'], ['mesh', 'Mesh'], ['color', 'Farbe'], ['none', 'Transparent']] }, { k: 'grad', l: 'Verlauf', t: 'select', v: 'Lavendel', o: Object.keys(GRADS), if: (o) => o.bg === 'grad' || o.bg === 'mesh' }, { k: 'color', l: 'Farbe', t: 'color', v: '#e2e8f0', if: (o) => o.bg === 'color' }, { k: 'pad', l: 'Abstand', t: 'range', v: 10, min: 0, max: 30, unit: ' %' }, { k: 'sh', l: 'Schatten', t: 'range', v: 35, min: 0, max: 80, unit: ' %' }, { k: 'tilt', l: 'Neigung', t: 'range', v: 0, min: -8, max: 8, step: 0.5, unit: '°' }, { k: 'ar', l: 'Format', t: 'select', v: '0', o: [['0', 'Automatisch'], ['1.7778', '16:9'], ['1', '1:1'], ['1.91', 'Social 1.91:1'], ['0.8', '4:5']] }, { k: 'cap', l: 'Überschrift', v: '', ph: 'optional' }] }, { top: 1, k: 'screenshot schön präsentieren' }),
   { slug: 'image-compress', name: 'Bild komprimieren', desc: 'Bilder verkleinern – mit Live-Vorschau der Qualität', C: Compress, top: 1, k: 'kleiner komprimieren kb' },

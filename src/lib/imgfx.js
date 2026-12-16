@@ -324,3 +324,45 @@ export function dominantColors(src, k = 6) {
   return cents.map((cc, j) => ({ rgb: cc.map(Math.round), share: cnt[j] / px.length })).filter((x) => x.share > 0.004).sort((x, y) => y.share - x.share)
 }
 export const rgbHex = ([r, g, b]) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')
+
+/* Fläche aus der Umgebung auffüllen (Zwiebelschalen-Verfahren, danach Glätten).
+   px: RGBA-Pixel, mask: 1 = auffüllen. Ändert px direkt. */
+export function inpaint(px, w, h, mask, smooth = 24) {
+  const known = new Uint8Array(w * h)
+  let todo = []
+  for (let i = 0; i < w * h; i++) { if (mask[i]) todo.push(i); else known[i] = 1 }
+  const hole = todo.slice()
+  const N = [[-1, -1, 0.7], [0, -1, 1], [1, -1, 0.7], [-1, 0, 1], [1, 0, 1], [-1, 1, 0.7], [0, 1, 1], [1, 1, 0.7]]
+  while (todo.length) {
+    const ring = [], rest = []
+    for (const i of todo) {
+      const x = i % w, y = (i / w) | 0
+      let r = 0, g = 0, b = 0, a = 0, s = 0
+      for (const [dx, dy, k] of N) {
+        const X = x + dx, Y = y + dy
+        if (X < 0 || Y < 0 || X >= w || Y >= h) continue
+        const j = Y * w + X
+        if (!known[j]) continue
+        r += px[j * 4] * k; g += px[j * 4 + 1] * k; b += px[j * 4 + 2] * k; a += px[j * 4 + 3] * k; s += k
+      }
+      if (s) ring.push([i, r / s, g / s, b / s, a / s]); else rest.push(i)
+    }
+    if (!ring.length) break
+    for (const [i, r, g, b, a] of ring) { px[i * 4] = r; px[i * 4 + 1] = g; px[i * 4 + 2] = b; px[i * 4 + 3] = a; known[i] = 1 }
+    todo = rest
+  }
+  for (let n = 0; n < smooth; n++) {
+    for (const i of hole) {
+      const x = i % w, y = (i / w) | 0
+      for (let c = 0; c < 4; c++) {
+        let s = 0, k = 0
+        if (x > 0) { s += px[(i - 1) * 4 + c]; k++ }
+        if (x < w - 1) { s += px[(i + 1) * 4 + c]; k++ }
+        if (y > 0) { s += px[(i - w) * 4 + c]; k++ }
+        if (y < h - 1) { s += px[(i + w) * 4 + c]; k++ }
+        px[i * 4 + c] = s / k
+      }
+    }
+  }
+  return px
+}

@@ -1,5 +1,5 @@
 // Bild-Werkzeuge auf Basis der Bild-Engine (Vorschau, Stapel, Formatwahl).
-import { newCanvas, readText } from '../lib/ui.jsx'
+import { newCanvas, readText, loadImage } from '../lib/ui.jsx'
 import { CVD, simulateImage } from '../lib/color.js'
 import * as fx from '../lib/imgfx.js'
 
@@ -114,6 +114,15 @@ async function decodeSvg(file) {
   const img = new Image(); img.src = URL.createObjectURL(new Blob([t], { type: 'image/svg+xml' })); await img.decode()
   img._w = w; img._h = h; return img
 }
+/* HEIC: Safari kann es selbst, sonst libheif (heic2any) nachladen */
+async function decodeHeic(file) {
+  try { return await loadImage(file) } catch { /* Browser kann HEIC nicht */ }
+  const { default: heic2any } = await import('heic2any')
+  let out = await heic2any({ blob: file, toType: 'image/png' })
+  if (Array.isArray(out)) out = out[0]
+  return loadImage(out)
+}
+const heicJpg = I('heic-to-jpg', 'HEIC zu JPG', 'iPhone-Fotos (HEIC/HEIF) in JPG umwandeln – eins oder viele', (c, o) => withBg(c, o.bg || '#ffffff'), { accept: 'image/heic,image/heif,.heic,.heif', decode: decodeHeic, fmt: 'image/jpeg', quality: true, q: 90, opts: [], ...BATCH, k: 'iphone heif apple foto konvertieren' })
 const svgPng = I('svg-to-png', 'SVG zu PNG', 'SVG in beliebiger Größe rastern', (c, o, img) => { const k = o.mode === 'w' ? +o.w / img._w : +o.s, out = newCanvas(img._w * k, img._h * k), g = out.getContext('2d'); if (o.bg) { g.fillStyle = o.bgc; g.fillRect(0, 0, out.width, out.height) } g.drawImage(img, 0, 0, out.width, out.height); return out }, { accept: 'image/svg+xml,.svg', decode: decodeSvg, opts: [{ k: 'mode', l: 'Größe', t: 'radio', v: 's', o: [['s', 'Faktor'], ['w', 'Breite']] }, { k: 's', l: 'Faktor', t: 'select', v: '2', o: [['1', '1×'], ['2', '2×'], ['3', '3×'], ['4', '4×'], ['8', '8×']], if: (o) => o.mode === 's' }, { k: 'w', l: 'Breite (px)', t: 'number', v: 1024, if: (o) => o.mode === 'w' }, { k: 'bg', l: 'Hintergrund füllen', t: 'check' }, { k: 'bgc', l: 'Farbe', t: 'color', v: '#ffffff', if: (o) => o.bg }], fmt: 'image/png', choose: false, ...BATCH, k: 'vektor rastern' })
 
-export default [...filters, ...geometry, ...converters, ...cutout, ...textTools, svgPng]
+export default [...filters, ...geometry, heicJpg, ...converters, ...cutout, ...textTools, svgPng]

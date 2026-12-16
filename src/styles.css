@@ -272,7 +272,7 @@ kbd { font: 600 11px var(--mono); border: 1.5px solid var(--line2); border-botto
 }
 .t-head { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 14px; flex-wrap: wrap; }
 .t-head h1 { margin: 0 0 6px; }
-.t-head .lede { margin: 0 0 10px; }
+.t-head .lede { margin: 0 0 10px; max-width: 62ch; }
 
 /* ── Schrift ─────────────────────────── */
 h1 { font: 800 clamp(33px, 3.7vw, 52px)/0.95 var(--hand); letter-spacing: 0; margin: 4px 0 10px; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
@@ -1137,3 +1137,4 @@ div.b-row .b-lbl { color: var(--ink); font-weight: 500; }
 .th-sort { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 .th-sort:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
 [role='button']:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.crop-stage .wm-paint { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

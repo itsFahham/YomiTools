@@ -580,11 +580,23 @@ function LatexEditor() {
   )
 }
 
+const xlsxToPdf = { slug: 'xlsx-to-pdf', name: 'Excel zu PDF', desc: 'Tabellenblätter (XLSX) als PDF ausgeben – ein Abschnitt je Blatt', C: ConvTool, binary: true, accept: '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', dropLabel: 'XLSX-Datei ablegen', print: true, k: 'tabelle spreadsheet excel calc',
+  extra: [{ k: 'headers', l: 'Erste Zeile als Kopf', t: 'check', v: true }],
+  note: 'Übernommen werden Werte und Datumsangaben; Formeln erscheinen mit ihrem letzten gespeicherten Ergebnis, Farben und Zellformate nicht.',
+  preview: async (file) => { const { readXlsx, sheetsToHtml } = await import('../lib/xlsx.js'); const sh = await readXlsx(await file.arrayBuffer()); if (!sh.some((x) => x.rows.length)) throw new Error('Die Tabelle ist leer.'); return sheetsToHtml(sh) },
+  make: async ({ file, o }) => {
+    const { readXlsx, sheetsToHtml } = await import('../lib/xlsx.js')
+    const sh = await readXlsx(await file.arrayBuffer())
+    const blocks = await htmlToBlocks(htmlDom(sheetsToHtml(sh, { headers: o.headers })))
+    if (!blocks.length) throw new Error('Die Tabelle ist leer.')
+    return layoutPdf(blocks, { ...LO(o), title: baseName(file.name) })
+  } }
+
 export default [
   { slug: 'pdf-viewer', name: 'PDF-Betrachter', desc: 'PDFs schnell und privat lesen – mit Zoom und Suche', C: Viewer, top: true, k: 'ansehen lesen öffnen reader' },
   { slug: 'pdf-presentation', name: 'PDF-Präsentationsmodus', desc: 'Vollbild-Folien mit Tastatursteuerung und Timer', C: Presentation, k: 'vortrag folien beamer' },
   { slug: 'pdf-compare', name: 'PDFs vergleichen', desc: 'Nebeneinander, überlagert, blinkend oder als Unterschiedsbild – mit Änderungswert je Seite', C: Compare, k: 'diff unterschied version' },
   { slug: 'pdf-screenshot', name: 'PDF-Bildschirmfoto', desc: 'Einen Bereich einer Seite als scharfes PNG speichern', C: Screenshot, k: 'ausschnitt bild png' },
-  textToPdf, mdToPdf, htmlToPdf, docxToPdf, pptx,
+  textToPdf, mdToPdf, htmlToPdf, docxToPdf, xlsxToPdf, pptx,
   { slug: 'latex-editor', name: 'LaTeX-Editor', desc: 'LaTeX schreiben, live ansehen und als PDF drucken', C: LatexEditor, k: 'tex formel mathe' },
 ]
