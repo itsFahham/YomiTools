@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { MousePointer2, Type, PenLine, Image as ImageIcon, Square, Circle, Minus, ArrowRight, Pencil, Highlighter, Underline, Strikethrough, Eraser, StickyNote, Check, X, Dot, RotateCw, Trash2, ArrowUp, ArrowDown, Copy, FilePlus, Undo2, Redo2, ZoomIn, ZoomOut, Search, SquareDashed } from 'lucide-react'
 import { PDFTextField, PDFCheckBox, PDFDropdown, PDFRadioGroup, PDFOptionList, BlendMode, pushGraphicsState, popGraphicsState, concatTransformationMatrix } from '@cantoo/pdf-lib'
-import { cx, baseName, Err, useRun, RunBtn, Tabs, Drop, readDataURL, loadImage, canvasBlob, toast } from '../lib/ui.jsx'
+import { cx, baseName, Err, useRun, RunBtn, Tabs, Drop, readDataURL, loadImage, canvasBlob, toast, Dock } from '../lib/ui.jsx'
 import { openLib, savePdf, PDFDocument, degrees, rgb, embedFonts, hexRgb, wrapText, isWinAnsi, renderPage } from '../lib/pdf.js'
 import { usePdfFile, PdfDrop, PdfHead, Thumb, ResultPdf } from './pdfui.jsx'
 import { useSizes, rotSize, PageCanvas, findText } from './pdfview.jsx'
@@ -538,14 +538,14 @@ function RedactInner({ p }) {
         </div>
         <div className="row" style={{ marginTop: 8 }}><span className="note">Muster:</span>{PRESETS.map(([l, r]) => <button key={l} className="btn sm ghost" onClick={() => { setQ(r); setRegex(true); search(r, true) }}>{l}</button>)}</div>
         <Err e={ferr} />
-        <div className="row" style={{ marginTop: 10 }}>
+        <Dock>
           <label className="label inline">Farbe <input type="color" value={color} onChange={(e) => setColor(e.target.value)} /></label>
           <label className="label inline">Sicherheitsrand <select value={pad2} onChange={(e) => setPad2(+e.target.value)}><option value={0}>normal</option><option value={100}>breit</option><option value={300}>sehr breit</option></select></label>
           <label className="label inline">Auflösung <select value={dpi} onChange={(e) => setDpi(+e.target.value)}><option value={150}>150 dpi</option><option value={200}>200 dpi</option><option value={300}>300 dpi</option></select></label>
           <span className="note">{boxes.length} Bereiche · Ziehen zum Markieren, Klick auf Balken entfernt ihn</span><span className="sp" />
           {boxes.length > 0 && <button className="btn ghost sm" onClick={() => setBoxes([])}>Alle entfernen</button>}
           <RunBtn busy={busy} disabled={!boxes.length} onClick={apply}>Endgültig schwärzen</RunBtn>
-        </div>
+        </Dock>
       </div>
       <Err e={err} />
       {res && <ResultPdf {...res} />}

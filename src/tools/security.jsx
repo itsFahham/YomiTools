@@ -27,17 +27,22 @@ function Meter({ bits }) {
     </div>
   )
 }
-const list = (items) => (
-  <div style={{ display: 'grid', gap: 6 }}>
-    {items.map((p, i) => (
-      <div key={i} className="row" style={{ background: 'var(--panel2)', borderRadius: 8, padding: '8px 10px', flexWrap: 'nowrap' }}>
-        <code style={{ flex: 1, fontSize: 15, wordBreak: 'break-all' }}>{p}</code>
-        <CopyBtn text={p} label="" />
+/* Erstes Ergebnis groß in der Mitte, darunter die übrigen */
+function HeroList({ items, bits }) {
+  const [l, c, t] = strength(bits)
+  const [first, ...rest] = items
+  return (
+    <div className="hero-res">
+      <code className="hero-val">{first}</code>
+      <div className="row" style={{ justifyContent: 'center' }}><CopyBtn text={first} className="p" /></div>
+      <div className="hero-meter" title={`Offline-Angriff: ${t}`}>
+        <div className="meter">{[0, 1, 2, 3].map((i) => <i key={i} style={{ background: bits >= [1, 40, 80, 110][i] ? c : undefined }} />)}</div>
+        <p><b style={{ color: c }}>{l}</b> · {Math.round(bits)} Bit · {t}</p>
       </div>
-    ))}
-  </div>
-)
-
+      {rest.length > 0 && <div className="hero-rest">{rest.map((p, i) => <div key={i} className="hero-row"><code>{p}</code><CopyBtn text={p} label="" className="ghost" /></div>)}</div>}
+    </div>
+  )
+}
 const SETS = { up: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', lo: 'abcdefghijklmnopqrstuvwxyz', dg: '0123456789', sy: '!@#$%^&*()-_=+[]{};:,.?/~' }
 function password(o) {
   let sets = Object.keys(SETS).filter((k) => o[k]).map((k) => SETS[k])
@@ -252,17 +257,17 @@ export default [
     { k: 'len', l: 'Länge', t: 'range', v: 20, min: 6, max: 128 },
     { k: 'n', l: 'Anzahl', t: 'number', v: 5, min: 1, max: 100 },
     { k: 'up', l: 'Großbuchstaben (A–Z)', t: 'check', v: true }, { k: 'lo', l: 'Kleinbuchstaben (a–z)', t: 'check', v: true },
-    { k: 'dg', l: 'Ziffern (0–9)', t: 'check', v: true }, { k: 'sy', l: 'Sonderzeichen', t: 'check', v: true },
-    { k: 'syc', l: 'Erlaubte Sonderzeichen', v: SETS.sy, if: (o) => o.sy },
+    { k: 'dg', l: 'Ziffern (0–9)', t: 'check', v: true }, { k: 'sy', l: 'Sonderzeichen (#$%)', t: 'check', v: true },
+    { k: 'syc', l: 'Erlaubte Sonderzeichen', v: SETS.sy, if: (o) => o.sy, bar: 1 },
     { k: 'amb', l: 'Verwechselbare Zeichen meiden (0 O 1 l I)', t: 'check' },
-  ], (o) => { const r = Array.from({ length: Math.min(100, +o.n || 1) }, () => password(o)); return { node: <div style={{ display: 'grid', gap: 12 }}><Meter bits={r[0].bits} />{list(r.map((x) => x.pw))}</div> } }, { top: 1, k: 'passwort kennwort sicher' }),
+  ], (o) => { const r = Array.from({ length: Math.min(100, +o.n || 1) }, () => password(o)); return { node: <HeroList items={r.map((x) => x.pw)} bits={r[0].bits} /> } }, { top: 1, k: 'passwort kennwort sicher' }),
   C('passphrase-generator', 'Passphrasen-Generator', 'Merkbare Passphrasen aus mehreren Wörtern.', [
     { k: 'n', l: 'Wörter', t: 'range', v: 6, min: 3, max: 12 },
     { k: 'lang', l: 'Wortliste', t: 'select', v: 'en', o: [['en', 'Englisch (EFF, 7776 Wörter)'], ['de', `Deutsch (${DE.length} Wörter)`]] },
     { k: 'sep', l: 'Trennzeichen', t: 'select', v: '-', o: [['-', 'Bindestrich'], ['space', 'Leerzeichen'], ['.', 'Punkt'], ['_', 'Unterstrich'], ['', 'Keins']] },
     { k: 'cap', l: 'Wörter groß beginnen', t: 'check' }, { k: 'num', l: 'Eine Ziffer einfügen', t: 'check' },
     { k: 'c', l: 'Anzahl', t: 'number', v: 5, min: 1, max: 50 },
-  ], (o) => { const r = Array.from({ length: Math.min(50, +o.c || 1) }, () => passphrase(o)); return { node: <div style={{ display: 'grid', gap: 12 }}><Meter bits={r[0].bits} />{list(r.map((x) => x.pw))}</div> } }, { k: 'diceware merkbar' }),
+  ], (o) => { const r = Array.from({ length: Math.min(50, +o.c || 1) }, () => passphrase(o)); return { node: <HeroList items={r.map((x) => x.pw)} bits={r[0].bits} /> } }, { k: 'diceware merkbar' }),
   { slug: 'exif-viewer', name: 'EXIF-Viewer', desc: 'Sieh genau, was deine Fotos verraten.', C: ExifViewer, k: 'metadaten gps kamera foto' },
   { slug: 'exif-remover', name: 'EXIF entfernen', desc: 'Standort- und Kameradaten aus Fotos löschen.', C: ExifRemover, k: 'metadaten gps löschen datenschutz' },
   { slug: 'jwt-inspect', name: 'Token prüfen', desc: 'Claims und Ablauf eines JWT kontrollieren, bevor du es verwendest.', C: JwtInspect, k: 'jwt token ablauf' },

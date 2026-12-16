@@ -1,7 +1,7 @@
 // Bild-Werkzeuge mit eigener Oberfläche.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Download, Copy, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, RotateCw, FlipHorizontal, Camera, ArrowUp, ArrowDown, X, Undo2, Maximize } from 'lucide-react'
-import { cx, newCanvas, loadImage, imgToCanvas, canvasBlob, download, zipAndDownload, baseName, fmtBytes, fmtN, Drop, Form, useForm, Err, useRun, RunBtn, CanvasView, CopyBtn, Table, Tabs, Out, toast, useDebounced, readDataURL, KV } from '../lib/ui.jsx'
+import { cx, newCanvas, loadImage, imgToCanvas, canvasBlob, download, zipAndDownload, baseName, fmtBytes, fmtN, Drop, Form, useForm, Err, useRun, RunBtn, CanvasView, CopyBtn, Table, Tabs, Out, toast, useDebounced, readDataURL, KV, Dock } from '../lib/ui.jsx'
 import { CVD, simulate, simulateImage, parse as parseColor, toHex, rgbToHsl, contrast as contrastRatio } from '../lib/color.js'
 import * as fx from '../lib/imgfx.js'
 import { PdfTool, outName } from './pdfui.jsx'
@@ -295,7 +295,7 @@ function CropInner({ p }) {
   return (
     <>
       <ImgHead p={p} />
-      <div className="box row">
+      <Dock>
         <label className="label inline">Format <select value={ratio} onChange={(e) => applyRatio(e.target.value)}>{[['0', 'Frei'], ['1', '1:1'], ['1.3333', '4:3'], ['0.75', '3:4'], ['1.5', '3:2'], ['0.6667', '2:3'], ['1.7778', '16:9'], ['0.5625', '9:16'], ['0.8', '4:5'], ['2', '2:1'], [String(c.width / c.height), 'Original']].map(([v, l]) => <option key={l} value={v}>{l}</option>)}</select></label>
         <label className="label inline">B <input className="sm-in" type="number" style={{ width: 80 }} value={Math.round(r.w)} onChange={(e) => setR({ ...r, w: Math.min(c.width - r.x, +e.target.value || 1), h: R ? (+e.target.value || 1) / R : r.h })} /></label>
         <label className="label inline">H <input className="sm-in" type="number" style={{ width: 80 }} value={Math.round(r.h)} onChange={(e) => setR({ ...r, h: Math.min(c.height - r.y, +e.target.value || 1) })} /></label>
@@ -303,7 +303,7 @@ function CropInner({ p }) {
         <span className="sp" />
         <button className="btn ghost" onClick={() => setR({ x: 0, y: 0, w: c.width, h: c.height })}>Alles</button>
         <button className="btn p" onClick={() => saveCanvas(fx.crop(c, r.x, r.y, r.w, r.h), baseName(p.file.name) + '-zugeschnitten', fmt)}><Download size={15} /> Zuschneiden & speichern</button>
-      </div>
+      </Dock>
       <CanvasImg c={c} k={k} refEl={st.ref} onPointerDown={down} onPointerMove={move} onPointerUp={() => (drag.current = null)}>
         <div className="crop-box" style={{ left: r.x * k, top: r.y * k, width: r.w * k, height: r.h * k }}>
           <i className="third" />{['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map((h) => <b key={h} data-h={h} className={'hd hd-' + h} />)}
@@ -326,13 +326,13 @@ function RegionsInner({ p, def }) {
   return (
     <>
       <ImgHead p={p} />
-      <div className="box row">
+      <Dock>
         <Tabs tabs={[['pixel', 'Verpixeln'], ['blur', 'Weichzeichnen'], ['box', 'Balken']]} value={mode} onChange={setMode} />
         {mode !== 'box' ? <label className="label inline">Stärke <input type="range" min={2} max={60} value={str} onChange={(e) => setStr(+e.target.value)} /></label> : <label className="label inline">Farbe <input type="color" value={col} onChange={(e) => setCol(e.target.value)} /></label>}
         <span className="note">{boxes.length} Bereiche · ziehen zum Markieren</span><span className="sp" />
         <button className="btn ghost" disabled={!boxes.length} onClick={() => setBoxes((b) => b.slice(0, -1))}><Undo2 size={15} /> Rückgängig</button>
         <button className="btn p" disabled={!boxes.length} onClick={() => saveCanvas(out, baseName(p.file.name) + '-anonym', p.file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.92)}><Download size={15} /> Speichern</button>
-      </div>
+      </Dock>
       {mode === 'blur' && <p className="note" style={{ marginBottom: 8 }}>Tipp: Für Text sind Balken am sichersten – starke Unschärfe kann teils zurückgerechnet werden.</p>}
       <CanvasImg c={out} k={k} refEl={st.ref} style={{ cursor: 'crosshair' }}
         onPointerDown={(e) => { const [x, y] = st.pos(e); drag.current = boxes.length; setBoxes((b) => [...b, { x, y, w: 0, h: 0 }]); e.currentTarget.setPointerCapture(e.pointerId) }}
@@ -358,12 +358,13 @@ function CompressInner({ p }) {
     <>
       <ImgHead p={p} />
       <div className="box">
-        <div className="row">
+        <Dock>
           <label className="label inline">Format <select value={fmt} onChange={(e) => setFmt(e.target.value)}>{[...FMTS, ['image/avif', 'AVIF']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
           {fmt !== 'image/png' && <label className="label inline">Qualität {q} % <input type="range" min={5} max={100} value={q} onChange={(e) => setQ(+e.target.value)} /></label>}
           <label className="label inline">Max. Kante <select value={max} onChange={(e) => setMax(+e.target.value)}><option value={0}>Original</option>{[3840, 2560, 1920, 1280, 800].map((v) => <option key={v} value={v}>{v} px</option>)}</select></label>
-        </div>
-        {res && <div className="cmp-stats"><div><span>Vorher</span><b>{fmtBytes(p.file.size)}</b></div><div className="arr">→</div><div><span>Nachher</span><b>{fmtBytes(res.blob.size)}</b></div><div className={saved > 0 ? 'good' : 'bad'}><span>Ersparnis</span><b>{saved > 0 ? '−' : '+'}{fmtN(Math.abs(saved) * 100, 1)} %</b></div><span className="sp" /><button className="btn p" onClick={() => download(res.blob, `${baseName(p.file.name)}-komprimiert.${EXT[res.blob.type] || 'img'}`)}><Download size={15} /> Speichern</button></div>}
+          {res && <button className="btn p" onClick={() => download(res.blob, `${baseName(p.file.name)}-komprimiert.${EXT[res.blob.type] || 'img'}`)}><Download size={15} /> Speichern</button>}
+        </Dock>
+        {res && <div className="cmp-stats"><div><span>Vorher</span><b>{fmtBytes(p.file.size)}</b></div><div className="arr">→</div><div><span>Nachher</span><b>{fmtBytes(res.blob.size)}</b></div><div className={saved > 0 ? 'good' : 'bad'}><span>Ersparnis</span><b>{saved > 0 ? '−' : '+'}{fmtN(Math.abs(saved) * 100, 1)} %</b></div></div>}
         {res && res.blob.type !== fmt && <p className="note bad">Dieser Browser kann {fmt.split('/')[1].toUpperCase()} nicht erzeugen – es wurde PNG verwendet.</p>}
       </div>
       {res && <div className="ba" style={{ aspectRatio: `${res.w}/${res.h}` }}>
@@ -591,7 +592,7 @@ function Webcam() {
   return <>
     <div className="cam"><video ref={v} playsInline muted style={{ transform: mirror ? 'scaleX(-1)' : 'none', filter }} />{!on && <button className="btn p lg cam-start" onClick={start}><Camera size={18} /> Kamera starten</button>}{cd > 0 && <div className="cam-cd">{cd}</div>}{flash && <div className="cam-flash" />}</div>
     <Err e={err} />
-    {on && <div className="box row" style={{ marginTop: 10 }}><button className="btn p" onClick={shoot} disabled={cd > 0}><Camera size={15} /> Foto aufnehmen</button><label className="label inline">Countdown <select value={delay} onChange={(e) => setDelay(+e.target.value)}>{[0, 3, 5, 10].map((x) => <option key={x} value={x}>{x ? x + ' s' : 'aus'}</option>)}</select></label><label className="label inline"><input type="checkbox" checked={mirror} onChange={(e) => setMirror(e.target.checked)} /> Spiegeln</label><select className="sm-in" value={filter} onChange={(e) => setFilter(e.target.value)}>{FIL.map(([f, l]) => <option key={f} value={f}>{l}</option>)}</select></div>}
+    {on && <Dock><button className="btn p" onClick={shoot} disabled={cd > 0}><Camera size={15} /> Foto aufnehmen</button><label className="label inline">Countdown <select value={delay} onChange={(e) => setDelay(+e.target.value)}>{[0, 3, 5, 10].map((x) => <option key={x} value={x}>{x ? x + ' s' : 'aus'}</option>)}</select></label><label className="label inline"><input type="checkbox" checked={mirror} onChange={(e) => setMirror(e.target.checked)} /> Spiegeln</label><select className="sm-in" value={filter} onChange={(e) => setFilter(e.target.value)}>{FIL.map(([f, l]) => <option key={f} value={f}>{l}</option>)}</select></Dock>}
     {shots.length > 0 && <div className="pgrid small" style={{ marginTop: 12 }}>{shots.map((c, i) => <figure key={i} className="pthumb"><div className="pthumb-img"><img src={c.toDataURL('image/jpeg', 0.7)} alt="" /></div><figcaption><button className="btn sm" onClick={() => saveCanvas(c, `webcam-${shots.length - i}`, 'image/jpeg', 0.92)}><Download size={13} /></button> <button className="btn sm ghost" onClick={() => setShots((s) => s.filter((_, k) => k !== i))}><X size={13} /></button></figcaption></figure>)}</div>}
     <p className="note">Fotos bleiben im Browser – nichts wird hochgeladen.</p>
   </>

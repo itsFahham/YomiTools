@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Download, ArrowLeftRight, Trash2, RefreshCw } from 'lucide-react'
 import {
   Form, useForm, Out, KV, Table, Err, Drop, FileList, CopyBtn, DlBtn, useDebounced, CanvasView,
-  loadImage, imgToCanvas, canvasBlob, download, zipAndDownload, baseName, fmtBytes, useRun, RunBtn,
+  loadImage, imgToCanvas, canvasBlob, download, zipAndDownload, baseName, fmtBytes, useRun,
 } from './ui.jsx'
 
 /* Render whatever a tool function returns. */
@@ -45,7 +45,7 @@ export function TextTool({ def }) {
   const loadFile = async (fs) => setA(await fs[0].text())
   return (
     <>
-      <Form spec={def.opts} vals={o} set={set} />
+      <Form spec={def.opts} vals={o} set={set} extra={!live ? <button className="b-go" onClick={go}>{def.button}</button> : null} />
       {def.two ? (
         <div className="two" style={{ marginBottom: 14 }}>
           <div>
@@ -68,7 +68,6 @@ export function TextTool({ def }) {
           <textarea value={a} onChange={(e) => setA(e.target.value)} placeholder={def.ph || 'Text hier einfügen …'} spellCheck={false} style={def.tall ? { minHeight: 280 } : null} />
         </div>
       )}
-      {!live && <div className="row" style={{ marginBottom: 14 }}><button className="btn p" onClick={go}>{def.button}</button></div>}
       <Result r={res} name={def.outName} />
     </>
   )
@@ -85,15 +84,20 @@ export function CalcTool({ def }) {
     return () => clearInterval(t)
   }, [def.live])
   const r = useMemo(() => safe(def.fn, o, tick), [o, def, tick])
+  useEffect(() => {
+    if (!def.regen) return
+    const k = (e) => {
+      if (e.key !== 'r' && e.key !== 'R') return
+      if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]')) return
+      setTick((x) => x + 1)
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [def.regen])
   return (
     <>
-      {(def.f?.length > 0 || def.regen) && (
-        <div className="box">
-          <Form spec={def.f} vals={o} set={set} />
-          {def.regen && <div className="row" style={{ marginTop: def.f?.length ? 12 : 0 }}><button className="btn p" onClick={() => setTick((x) => x + 1)}><RefreshCw size={15} /> Neu erzeugen</button></div>}
-        </div>
-      )}
-      <Result r={r} name={def.outName} />
+      <Form spec={def.f} vals={o} set={set} extra={def.regen ? <button className="b-go" onClick={() => setTick((x) => x + 1)} title="Neu erzeugen (Taste R)"><RefreshCw /> Neu <kbd>R</kbd></button> : null} />
+      <div className="t-result"><Result r={r} name={def.outName} /></div>
     </>
   )
 }
@@ -194,10 +198,9 @@ export function ImageTool({ def }) {
         <Drop onFiles={add} accept={def.accept || 'image/*'} multiple={def.multi} label={def.multi ? 'Bilder wählen oder hierher ziehen' : 'Bild wählen oder hierher ziehen'} />
       ) : (
         <>
-          <Form spec={spec} vals={o} set={set} />
+          <Form spec={spec} vals={o} set={set} extra={<button className="b-go" onClick={save} disabled={busy}>{busy ? <span className="spin" /> : <Download />} {srcs.length > 1 ? 'ZIP' : 'Speichern'}</button>} />
           {def.extra && def.extra(o, set, srcs[0])}
           <div className="row" style={{ marginBottom: 10 }}>
-            <RunBtn busy={busy} onClick={save}><Download /> {srcs.length > 1 ? `Alle ${srcs.length} als ZIP` : 'Herunterladen'}</RunBtn>
             <button className="btn" onClick={() => { setSrcs([]); setFiles([]); setOut(null); setInfo(null) }}>Anderes Bild</button>
             {info && <span className="note">{info.w} × {info.h} px{info.size ? ` · ${fmtBytes(info.size)} (vorher ${fmtBytes(info.orig)})` : ''}</span>}
           </div>
@@ -235,11 +238,10 @@ export function FileTool({ def }) {
       <Drop onFiles={(fs) => { setFiles(def.multi ? [...files, ...fs] : fs); setRes(null) }} accept={def.accept} multiple={def.multi} small={!!files.length} dir={def.dir} />
       <FileList files={files} />
       <div style={{ height: 12 }} />
-      <Form spec={def.opts} vals={o} set={set} />
-      {!def.auto && (
+      <Form spec={def.opts} vals={o} set={set} extra={!def.auto ? <button className="b-go" disabled={busy || !files.length} onClick={() => go()}>{busy && <span className="spin" />} {def.button || 'Los'}</button> : null} />
+      {!def.auto && files.length > 0 && (
         <div className="row" style={{ marginBottom: 14 }}>
-          <RunBtn busy={busy} disabled={!files.length} onClick={() => go()}>{def.button || 'Los'}</RunBtn>
-          {files.length > 0 && <button className="btn" onClick={() => { setFiles([]); setRes(null) }}>Zurücksetzen</button>}
+          <button className="btn" onClick={() => { setFiles([]); setRes(null) }}>Zurücksetzen</button>
         </div>
       )}
       {busy && def.auto && <div className="skel" style={{ height: 80 }} />}
@@ -257,15 +259,15 @@ export function CssTool({ def }) {
   const [o, set] = useForm(def.f || [], [def.slug])
   const r = useMemo(() => safe(def.fn, o), [o, def])
   return (
-    <div className="two">
-      <div className="box"><Form spec={def.f} vals={o} set={set} /></div>
-      <div>
-        <div className="box checker" style={{ minHeight: 260, display: 'grid', placeItems: 'center', padding: 30, ...(r.stage || {}) }}>
+    <>
+      <Form spec={def.f} vals={o} set={set} />
+      <div className="two">
+        <div className="box checker" style={{ minHeight: 260, display: 'grid', placeItems: 'center', padding: 30, margin: 0, ...(r.stage || {}) }}>
           {r.preview || <div style={{ width: 200, height: 140, ...(r.style || {}) }}>{r.label}</div>}
         </div>
         {r.error ? <div className="err">{r.error}</div> : <Out text={r.css} name={def.outName || 'style.css'} />}
       </div>
-    </div>
+    </>
   )
 }
 

@@ -1,7 +1,7 @@
 // Ansehen, Präsentieren, Vergleichen, Bildschirmfoto + Umwandlungen nach PDF.
 import { useEffect, useRef, useState } from 'react'
 import { ZoomIn, ZoomOut, ChevronLeft, ChevronRight, Search, Maximize, Printer, Download, Copy, Play } from 'lucide-react'
-import { cx, baseName, fmtN, Err, useRun, RunBtn, Tabs, Drop, Form, useForm, canvasBlob, download, toast, useLocal, useDebounced } from '../lib/ui.jsx'
+import { cx, baseName, fmtN, Err, useRun, RunBtn, Tabs, Drop, Form, useForm, canvasBlob, download, toast, useLocal, useDebounced, Dock } from '../lib/ui.jsx'
 import { renderPage, PAPER, PDFDocument, savePdf, embedFonts, hexRgb, rgb, wrapText } from '../lib/pdf.js'
 import { layoutPdf, textToBlocks, mdToBlocks, htmlToBlocks, clean } from '../lib/pdflayout.js'
 import { usePdfFile, PdfDrop, PdfHead, Thumb, ResultPdf } from './pdfui.jsx'
@@ -237,7 +237,7 @@ function ShotInner({ p }) {
   return (
     <>
       <PdfHead p={p} />
-      <div className="box row">
+      <Dock>
         <button className="pe-tool" onClick={() => { setPg((x) => Math.max(0, x - 1)); setR(null) }}><ChevronLeft size={17} /></button><span>Seite {pg + 1} / {p.n}</span><button className="pe-tool" onClick={() => { setPg((x) => Math.min(p.n - 1, x + 1)); setR(null) }}><ChevronRight size={17} /></button>
         <label className="label inline">Auflösung <select value={dpi} onChange={(e) => setDpi(+e.target.value)}>{[72, 150, 300, 600].map((d) => <option key={d} value={d}>{d} dpi</option>)}</select></label>
         <label className="label inline">Format <select value={fmt} onChange={(e) => setFmt(e.target.value)}><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select></label>
@@ -245,7 +245,7 @@ function ShotInner({ p }) {
         <span className="note">{px}</span><span className="sp" />
         {r && <button className="btn sm ghost" onClick={() => setR(null)}>Auswahl aufheben</button>}
         <button className="btn" onClick={copy}><Copy size={14} /> Kopieren</button><button className="btn p" onClick={save}><Download size={14} /> Speichern</button>
-      </div>
+      </Dock>
       <p className="note" style={{ margin: '8px 0' }}>Ziehe einen Rahmen um den gewünschten Bereich. Ohne Auswahl wird die ganze Seite gespeichert.</p>
       <div ref={wrap} className="pe-canvas solo">
         <PageCanvas js={p.js} i={pg} w={s.w} h={s.h} scale={zoom} className="pe-page" eager onRef={(x) => (el.current = x)}>

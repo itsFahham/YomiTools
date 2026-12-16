@@ -3,7 +3,7 @@ import { Link, Route, Routes, useLocation, useNavigate, useParams, useSearchPara
 import { Star, Moon, Sun } from 'lucide-react'
 import { CAT } from './tools/cats.js'
 import { ALL, BY_SLUG, search } from './tools/index.js'
-import { useLocal, cx } from './lib/ui.jsx'
+import { useLocal, cx, DockCtx } from './lib/ui.jsx'
 import { TextTool, CalcTool, UnitTool, ImageTool, FileTool, CssTool } from './lib/engines.jsx'
 
 const Desk = lazy(() => import('./home/Desk.jsx'))
@@ -96,6 +96,7 @@ function ToolPage() {
   const { slug } = useParams()
   const t = BY_SLUG[slug]
   const s = useStore()
+  const [dock, setDock] = useState(null)
   useEffect(() => { if (t) { s.visit(t.slug); document.title = `${t.name} · Yomi` } return () => { document.title = 'Yomi · 読み' } }, [slug]) // eslint-disable-line
   if (!t) return <NotFound />
   const E = t.C || ENGINES[t.kind]
@@ -116,10 +117,13 @@ function ToolPage() {
             <Star fill={on ? 'currentColor' : 'none'} /> {on ? 'Auf dem Merkzettel' : 'Merken'}
           </button>
         </header>
-        <Suspense fallback={<div className="skel" style={{ height: 200 }} />}>
-          {E ? <E key={t.slug} def={t} /> : <div className="empty">Dieses Werkzeug fehlt noch.</div>}
-        </Suspense>
+        <DockCtx.Provider value={dock}>
+          <Suspense fallback={<div className="skel" style={{ height: 200 }} />}>
+            {E ? <E key={t.slug} def={t} /> : <div className="empty">Dieses Werkzeug fehlt noch.</div>}
+          </Suspense>
+        </DockCtx.Provider>
         {t.help && <p className="note noprint" style={{ marginTop: 16 }}>{t.help}</p>}
+        <div className="dock noprint" ref={setDock} />
       </article>
       <div className="noprint">
         <div className="notes-h"><h2>Mehr aus {c.name}</h2><Link className="hand-link" to={`/c/${t.cat}`}>alle {ALL.filter((x) => x.cat === t.cat).length} ansehen →</Link></div>

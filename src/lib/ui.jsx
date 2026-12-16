@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
-import { Copy, Download, Upload, Check } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, useCallback, createContext, useContext } from 'react'
+import { createPortal } from 'react-dom'
+import { Copy, Download, Upload, Check, SlidersHorizontal, Minus, Plus, ChevronDown } from 'lucide-react'
 
 /* ── small utils ───────────────────────────── */
 export const cx = (...a) => a.filter(Boolean).join(' ')
@@ -101,9 +102,112 @@ export function useForm(spec, deps = []) {
   return [vals, set, setVals]
 }
 
+/* ── Schwebende Leiste ─────────────────────
+   Einstellungen (Schalter, Regler, Auswahl, Anzahl) wandern in eine Leiste,
+   die unten am Blatt schwebt. Freie Eingaben bleiben im Blatt. */
+export const DockCtx = createContext(null)
+const BAR_T = new Set(['check', 'range', 'select', 'radio', 'color'])
+const isStepper = (f) => f.t === 'number' && f.min != null && f.max != null && f.max - f.min <= 1000 && (f.step == null || Number.isInteger(+f.step))
+const isBar = (f) => f.bar || (!f.w && (BAR_T.has(f.t) || isStepper(f)))
+const shortL = (l) => { const m = String(l ?? '').match(/^(.*?)\s*\(([^)]{1,5})\)\s*$/); return m ? m[2] : String(l ?? '') }
+const optsOf = (f) => (f.o || []).map((o) => (Array.isArray(o) ? o : [o, o]))
+function est(f) {
+  const L = String(f.l ?? '').length
+  if (f.t === 'check') return shortL(f.l).length * 8 + 36
+  if (f.t === 'range') return L * 7.5 + 210
+  if (f.t === 'select') return L * 7 + Math.min(200, Math.max(...optsOf(f).map(([, l]) => String(l).length), 4) * 7.5 + 50)
+  if (f.t === 'radio') { const w = L * 7 + optsOf(f).reduce((a, [, l]) => a + String(l).length * 7.5 + 26, 20); return w > 420 ? L * 7 + 220 : w }
+  if (f.t === 'color') return L * 7.5 + 64
+  if (isStepper(f)) return L * 7.5 + 132
+  return L * 7.5 + 300
+}
+
+const L_RADIO = (f) => String(f.l ?? '').length * 7 + optsOf(f).reduce((a, [, l]) => a + String(l).length * 7.5 + 26, 20) > 420
+function BarField({ f, value, set, row }) {
+  const t = f.t
+  const opts = optsOf(f)
+  if (t === 'check') {
+    if (row) return <button type="button" className="b-row" aria-pressed={!!value} onClick={() => set(f.k, !value)}><span>{f.l}</span><span className={cx('sw', value && 'on')} aria-hidden="true" /></button>
+    return <button type="button" className={cx('b-chip', value && 'on')} aria-pressed={!!value} title={f.l} onClick={() => set(f.k, !value)}>{shortL(f.l)}</button>
+  }
+  let ctl
+  if (t === 'range') {
+    const min = f.min ?? 0, max = f.max ?? 100
+    const pct = ((+value - min) / (max - min || 1)) * 100
+    ctl = <><input type="range" className="b-range" aria-label={f.l} min={min} max={max} step={f.step ?? 1} value={value ?? 0} style={{ '--p': `${Math.max(0, Math.min(100, pct))}%` }} onChange={(e) => set(f.k, +e.target.value)} /><span className="b-val">{value}{f.unit || ''}</span></>
+  } else if (t === 'select' || (t === 'radio' && L_RADIO(f))) {
+    ctl = <span className="b-sel"><select aria-label={f.l} value={value ?? ''} onChange={(e) => set(f.k, e.target.value)}>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><ChevronDown aria-hidden="true" /></span>
+  } else if (t === 'radio') {
+    ctl = <span className="b-seg" role="radiogroup" aria-label={f.l}>{opts.map(([v, l]) => <button type="button" role="radio" aria-checked={value === v} key={v} className={value === v ? 'on' : ''} onClick={() => set(f.k, v)}>{l}</button>)}</span>
+  } else if (t === 'color') {
+    ctl = <span className="b-color"><input type="color" aria-label={f.l} value={value ?? '#000000'} onChange={(e) => set(f.k, e.target.value)} /></span>
+  } else if (!isStepper(f)) {
+    ctl = <input className="b-in" type={f.t === 'number' ? 'number' : 'text'} aria-label={f.l} value={value ?? ''} placeholder={f.ph} onChange={(e) => set(f.k, f.t === 'number' ? (e.target.value === '' ? '' : +e.target.value) : e.target.value)} />
+  } else {
+    const n = +value || 0, st = +(f.step ?? 1) || 1
+    const clamp = (v) => Math.max(f.min, Math.min(f.max, v))
+    ctl = <span className="b-step"><button type="button" aria-label={`${f.l} weniger`} onClick={() => set(f.k, clamp(n - st))}><Minus /></button><input type="number" aria-label={f.l} min={f.min} max={f.max} step={st} value={value ?? ''} onChange={(e) => set(f.k, e.target.value === '' ? '' : +e.target.value)} /><button type="button" aria-label={`${f.l} mehr`} onClick={() => set(f.k, clamp(n + st))}><Plus /></button></span>
+  }
+  return <div className={row ? 'b-row' : 'b-item'}><span className="b-lbl">{f.l}</span>{ctl}</div>
+}
+
+function useAvail() {
+  const dock = useContext(DockCtx)
+  const [w, setW] = useState(() => dock?.clientWidth || 1000)
+  useEffect(() => {
+    if (!dock) return
+    const ro = new ResizeObserver(() => setW(dock.clientWidth))
+    ro.observe(dock); setW(dock.clientWidth)
+    return () => ro.disconnect()
+  }, [dock])
+  return w
+}
+
+function Bar({ fields, vals, set, extra }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef()
+  const avail = useAvail()
+  useEffect(() => {
+    if (!open) return
+    const off = (e) => { if (!ref.current?.contains(e.target)) setOpen(false) }
+    const esc = (e) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('pointerdown', off); document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc) }
+  }, [open])
+  const front = [], more = []
+  const total = fields.reduce((a, f) => a + est(f), 0)
+  const room = avail < 700 ? 1000 : Math.min(1040, avail) - 30
+  const budget = room - (extra ? 130 : 0) - (total > room - (extra ? 130 : 0) ? 110 : 0)
+  let used = 0
+  for (const f of fields) {
+    const w = est(f)
+    if ((f.t === 'check' && String(f.l).length > 30) || w > 420 || used + w > budget) more.push(f)
+    else { front.push(f); used += w }
+  }
+  if (!front.length && !more.length && !extra) return null
+  return (
+    <div className="bar" ref={ref}>
+      {front.map((f, i) => {
+        const sep = i > 0 && (f.t !== 'check' || front[i - 1].t !== 'check')
+        return <span key={f.k} className="b-cell">{sep && <span className="b-div" aria-hidden="true" />}<BarField f={f} value={vals[f.k]} set={set} /></span>
+      })}
+      {more.length > 0 && <span className="b-cell">{front.length > 0 && <span className="b-div" aria-hidden="true" />}<button type="button" className={cx('b-more', open && 'on')} aria-expanded={open} onClick={() => setOpen(!open)}><SlidersHorizontal /> Mehr</button></span>}
+      {extra && <span className="b-cell b-extra">{(front.length > 0 || more.length > 0) && <span className="b-div" aria-hidden="true" />}{extra}</span>}
+      {open && <div className="b-pop" role="dialog" aria-label="Mehr Optionen"><b>Mehr Optionen</b>{more.map((f) => <BarField key={f.k} f={f} value={vals[f.k]} set={set} row />)}</div>}
+    </div>
+  )
+}
+
+/* Leiste ohne Formular, etwa nur mit Knöpfen */
+export function Dock({ children }) {
+  const dock = useContext(DockCtx)
+  const bar = <div className="bar">{children}</div>
+  return dock ? createPortal(bar, dock) : bar
+}
+
 export function Field({ f, value, set }) {
   const t = f.t || 'text'
-  const opts = (f.o || []).map((o) => (Array.isArray(o) ? o : [o, o]))
+  const opts = optsOf(f)
   const common = { id: 'f-' + f.k, value: value ?? '', placeholder: f.ph }
   let input
   if (t === 'check')
@@ -141,12 +245,19 @@ export function Field({ f, value, set }) {
     </label>
   )
 }
-export function Form({ spec, vals, set }) {
-  if (!spec?.length) return null
+export function Form({ spec, vals, set, extra, inline }) {
+  const dock = useContext(DockCtx)
+  const vis = (spec || []).filter((f) => !f.if || f.if(vals))
+  if (!vis.length && !extra) return null
+  const useBar = !inline
+  const barF = useBar ? vis.filter(isBar) : []
+  const rest = useBar ? vis.filter((f) => !isBar(f)) : vis
+  const bar = barF.length || extra ? <Bar fields={barF} vals={vals} set={set} extra={extra} /> : null
   return (
-    <div className="form">
-      {spec.filter((f) => !f.if || f.if(vals)).map((f) => <Field key={f.k} f={f} value={vals[f.k]} set={set} />)}
-    </div>
+    <>
+      {rest.length > 0 && <div className="form">{rest.map((f) => <Field key={f.k} f={f} value={vals[f.k]} set={set} />)}</div>}
+      {bar && (dock ? createPortal(bar, dock) : bar)}
+    </>
   )
 }
 
