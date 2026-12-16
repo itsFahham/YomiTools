@@ -17,7 +17,7 @@ export function serialDate(n) {
   const ms = Math.round((n - 25569) * 86400000)
   return new Date(ms)
 }
-export function fmtDate(d, time) {
+export function fmtDate(d: Date, time = false) {
   const p = (x) => String(x).padStart(2, '0')
   const s = `${p(d.getUTCDate())}.${p(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`
   return time ? `${s} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}` : s

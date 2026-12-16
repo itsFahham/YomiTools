@@ -115,11 +115,11 @@ export function useForm(spec: FieldSpec[], deps: unknown[] = []): [Vals, SetVal,
    die unten am Blatt schwebt. Freie Eingaben bleiben im Blatt. */
 export const DockCtx = createContext(null)
 const BAR_T = new Set(['check', 'range', 'select', 'radio', 'color'])
-const isStepper = (f) => f.t === 'number' && f.min != null && f.max != null && f.max - f.min <= 1000 && (f.step == null || Number.isInteger(+f.step))
-const isBar = (f) => f.bar || (!f.w && (BAR_T.has(f.t) || isStepper(f)))
-const shortL = (l) => { const m = String(l ?? '').match(/^(.*?)\s*\(([^)]{1,5})\)\s*$/); return m ? m[2] : String(l ?? '') }
+export const isStepper = (f) => f.t === 'number' && f.min != null && f.max != null && f.max - f.min <= 1000 && (f.step == null || Number.isInteger(+f.step))
+export const isBar = (f) => f.bar || (!f.w && (BAR_T.has(f.t) || isStepper(f)))
+export const shortL = (l) => { const m = String(l ?? '').match(/^(.*?)\s*\(([^)]{1,5})\)\s*$/); return m ? m[2] : String(l ?? '') }
 const optsOf = (f) => (f.o || []).map((o) => (Array.isArray(o) ? o : [o, o]))
-function est(f) {
+export function est(f) {
   const L = String(f.l ?? '').length
   if (f.t === 'check') return shortL(f.l).length * 8 + 36
   if (f.t === 'range') return L * 7.5 + 210

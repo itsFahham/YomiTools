@@ -12,3 +12,11 @@
 npm install
 npm run dev
 ```
+
+## Tests
+
+```
+npm test            # Unit-Tests (Vitest)
+npm run test:e2e    # alle Werkzeuge im Browser (Playwright, vorher npm run build)
+npm run typecheck   # TypeScript
+```
