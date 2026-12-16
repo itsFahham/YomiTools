@@ -106,7 +106,7 @@ function ZipView({ def }) {
         <div style={{ display: 'grid', gap: 12, marginTop: 14 }}>
           <KV items={[['Dateien', entries.length, 1], ['Entpackt', fmtBytes(total)], ['Gepackt', fmtBytes(packed)], ['Kompression', total ? Math.round((1 - packed / total) * 100) + ' %' : '–']]} />
           <div className="row">
-            <input type="search" placeholder="Dateien filtern …" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
+            <input aria-label="Dateien filtern …" type="search" placeholder="Dateien filtern …" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
             {extract && <>
               <button className="btn" onClick={() => setSel(sel.size === shown.length ? new Set() : new Set(shown.map((e) => e.name)))}>{sel.size === shown.length && shown.length ? 'Keine' : 'Alle'} auswählen</button>
               <button className="btn p" disabled={!sel.size} onClick={() => save(entries.filter((e) => sel.has(e.name)))}>{sel.size ? `${sel.size} entpacken` : 'Auswahl entpacken'}</button>

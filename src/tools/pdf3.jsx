@@ -107,7 +107,7 @@ export function SignaturePad({ onDone, onCancel }) {
       <div className="modal box">
         <div className="io-head"><b>Unterschrift</b><span className="sp" /><Tabs tabs={[['draw', 'Zeichnen'], ['type', 'Tippen'], ['img', 'Bild']]} value={mode} onChange={setMode} /></div>
         {mode === 'draw' && <canvas ref={cv} className="sig-pad" onPointerDown={down} onPointerMove={move} onPointerUp={() => (drawing.current = false)} onPointerCancel={() => (drawing.current = false)} />}
-        {mode === 'type' && <div style={{ display: 'grid', gap: 8 }}><input autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Dein Name" />
+        {mode === 'type' && <div style={{ display: 'grid', gap: 8 }}><input autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Dein Name" placeholder="Dein Name" />
           <div className="row">{[['cursive', 'Handschrift'], ['"Brush Script MT", "Segoe Script", cursive', 'Pinsel'], ['"Snell Roundhand", "Apple Chancery", cursive', 'Schreibschrift'], ['Georgia, serif', 'Serif kursiv']].map(([f, l]) => <button key={l} className={cx('btn sm', font === f && 'on')} onClick={() => setFont(f)} style={{ fontFamily: f, fontStyle: 'italic' }}>{l}</button>)}</div>
           <div className="sig-type" style={{ fontFamily: font, color }}>{typed || 'Vorschau'}</div></div>}
         {mode === 'img' && <Drop accept="image/*" small label="Bild der Unterschrift (PNG mit Transparenz ideal)" onFiles={async (fs) => done(await readDataURL(fs[0]), true)} />}
@@ -531,7 +531,7 @@ function RedactInner({ p }) {
       <PdfHead p={p} />
       <div className="box">
         <div className="row">
-          <Search size={16} /><input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && search()} placeholder="Text suchen, z. B. Name oder Kontonummer" style={{ flex: 1, minWidth: 200 }} />
+          <Search size={16} /><input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && search()} aria-label="Text suchen, z. B. Name oder Kontonummer" placeholder="Text suchen, z. B. Name oder Kontonummer" style={{ flex: 1, minWidth: 200 }} />
           <label className="label inline"><input type="checkbox" checked={regex} onChange={(e) => setRegex(e.target.checked)} /> Regex</label>
           <button className="btn" onClick={() => search()}>Suchen</button>
           {found && <button className="btn p" disabled={!found.length} onClick={addFound}>{found.length} Treffer schwärzen</button>}

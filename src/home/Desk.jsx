@@ -373,7 +373,7 @@ export default function Desk({ onSearch }) {
       </div>
       <input ref={inp} type="file" hidden onChange={(e) => { drop([...e.target.files]); e.target.value = '' }} />
 
-      <div className="notes-h"><h2>Meistgenutzt</h2><span>an die Wand geklebt</span></div>
+      <div className="notes-h"><h2>Meistgenutzt</h2></div>
       <div className="notes">{top.map((t, i) => <PostIt key={t.slug} t={t} i={i} />)}</div>
     </div>
   )

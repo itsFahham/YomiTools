@@ -68,7 +68,7 @@ function Palette({ open, onClose }) {
     <div className="cmdk-back" onMouseDown={onClose}>
       <div className="cmdk" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-label="Werkzeug suchen">
         <input
-          autoFocus value={q} placeholder={`${ALL.length} Werkzeuge durchsuchen …`} onChange={(e) => setQ(e.target.value)}
+          autoFocus value={q} aria-label="Werkzeug suchen" placeholder={`${ALL.length} Werkzeuge durchsuchen …`} onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown') { e.preventDefault(); setI((x) => Math.min(x + 1, res.length - 1)) }
             if (e.key === 'ArrowUp') { e.preventDefault(); setI((x) => Math.max(x - 1, 0)) }
@@ -76,10 +76,10 @@ function Palette({ open, onClose }) {
             if (e.key === 'Escape') onClose()
           }}
         />
-        <ul>
+        <ul role="listbox" aria-label="Treffer">
           {!q && <li style={{ cursor: 'default', fontSize: 12, color: 'var(--mute)' }}>{s.recent.length ? 'Zuletzt benutzt und beliebt' : 'Beliebt'}</li>}
           {res.map((t, k) => (
-            <li key={t.slug} className={k === i ? 'on' : ''} onMouseEnter={() => setI(k)} onClick={() => go(t)}>
+            <li key={t.slug} role="option" aria-selected={k === i} className={k === i ? 'on' : ''} onMouseEnter={() => setI(k)} onClick={() => go(t)}>
               <b>{t.name}</b><small>{t.desc}</small><span className="pill">{CAT[t.cat]?.name}</span>
             </li>
           ))}
@@ -107,7 +107,6 @@ function ToolPage() {
     <div className="sheet-wrap">
       <nav className="crumbs noprint" aria-label="Pfad"><Link to="/">Inhalt</Link><span aria-hidden="true">›</span><Link to={`/c/${t.cat}`}>Kapitel {c.name}</Link></nav>
       <article className="sheet" style={{ '--c': c.tab }}>
-        <Link to={`/c/${t.cat}`} className="sheet-tab noprint" aria-label={`Kapitel ${c.name}`}><span className="k">{c.k}</span>{c.name}</Link>
         <header className="t-head noprint">
           <div style={{ flex: 1, minWidth: 0 }}>
             <h1>{t.name}</h1>
@@ -170,7 +169,7 @@ function Header({ onPalette, inputRef }) {
         <button className="kbd-btn" onClick={onPalette} title="Schnellsuche (⌘K)">⌘K</button>
         <svg className="under boil" viewBox="0 0 500 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4 Q 125 1 250 5 T 499 3" /></svg>
       </div>
-      <div className="seal" title="Alle Werkzeuge laufen in deinem Browser. Dateien werden nicht hochgeladen."><span>{ALL.length} Werkzeuge, alles bleibt auf deinem Gerät</span><i>私用<br />読</i></div>
+      <div className="seal" title="Alle Werkzeuge laufen in deinem Browser. Dateien werden nicht hochgeladen."><i>私用<br />読</i></div>
       <button className="theme-btn" onClick={flip} aria-label={theme === 'dark' ? 'Helles Papier' : 'Dunkles Papier'} title={theme === 'dark' ? 'Helles Papier' : 'Dunkles Papier'}>{theme === 'dark' ? <Sun /> : <Moon />}</button>
     </header>
   )

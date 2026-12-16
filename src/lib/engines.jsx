@@ -50,11 +50,11 @@ export function TextTool({ def }) {
         <div className="two" style={{ marginBottom: 14 }}>
           <div>
             <div className="io-head">{def.two[0]}<span className="sp" /><button className="btn sm ghost" onClick={() => { setA(b); setB(a) }}><ArrowLeftRight /> Tauschen</button></div>
-            <textarea value={a} onChange={(e) => setA(e.target.value)} placeholder={def.ph} spellCheck={false} />
+            <textarea value={a} onChange={(e) => setA(e.target.value)} aria-label={def.ph} placeholder={def.ph} spellCheck={false} />
           </div>
           <div>
             <div className="io-head">{def.two[1]}</div>
-            <textarea value={b} onChange={(e) => setB(e.target.value)} placeholder={def.ph2 || def.ph} spellCheck={false} />
+            <textarea value={b} onChange={(e) => setB(e.target.value)} aria-label={def.ph2 || def.ph} placeholder={def.ph2 || def.ph} spellCheck={false} />
           </div>
         </div>
       ) : (
@@ -65,7 +65,7 @@ export function TextTool({ def }) {
             <label className="btn sm ghost" style={{ cursor: 'pointer' }}>Datei öffnen<input type="file" hidden onChange={(e) => e.target.files[0] && loadFile([e.target.files[0]])} /></label>
             <button className="btn sm ghost" onClick={() => setA('')} aria-label="Leeren"><Trash2 /></button>
           </div>
-          <textarea value={a} onChange={(e) => setA(e.target.value)} placeholder={def.ph || 'Text hier einfügen …'} spellCheck={false} style={def.tall ? { minHeight: 280 } : null} />
+          <textarea value={a} onChange={(e) => setA(e.target.value)} aria-label={def.ph || 'Text hier einfügen …'} placeholder={def.ph || 'Text hier einfügen …'} spellCheck={false} style={def.tall ? { minHeight: 280 } : null} />
         </div>
       )}
       <Result r={res} name={def.outName} />

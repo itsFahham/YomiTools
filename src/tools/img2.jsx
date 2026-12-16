@@ -1,7 +1,7 @@
 // Bild-Werkzeuge mit eigener Oberfläche.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Download, Copy, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, RotateCw, FlipHorizontal, Camera, ArrowUp, ArrowDown, X, Undo2, Maximize } from 'lucide-react'
-import { cx, newCanvas, loadImage, imgToCanvas, canvasBlob, download, zipAndDownload, baseName, fmtBytes, fmtN, Drop, Form, useForm, Err, useRun, RunBtn, CanvasView, CopyBtn, Table, Tabs, Out, toast, useDebounced, readDataURL, KV, Dock } from '../lib/ui.jsx'
+import { cx, newCanvas, loadImage, imgToCanvas, canvasBlob, download, zipAndDownload, baseName, fmtBytes, fmtN, Drop, Form, useForm, Err, useRun, RunBtn, CanvasView, CopyBtn, Table, Tabs, Out, toast, useDebounced, readDataURL, KV, Dock , press } from '../lib/ui.jsx'
 import { CVD, simulate, simulateImage, parse as parseColor, toHex, rgbToHsl, contrast as contrastRatio } from '../lib/color.js'
 import * as fx from '../lib/imgfx.js'
 import { PdfTool, outName } from './pdfui.jsx'
@@ -414,7 +414,7 @@ function Viewer() {
         onPointerDown={(e) => { drag.current = [e.clientX - off[0], e.clientY - off[1]]; e.currentTarget.setPointerCapture(e.pointerId) }} onPointerMove={(e) => drag.current && setOff([e.clientX - drag.current[0], e.clientY - drag.current[1]])} onPointerUp={() => (drag.current = null)}>
         <img src={urls[i]} alt={list[i].name} draggable={false} style={{ transform: `translate(${off[0]}px, ${off[1]}px) scale(${s * (fl ? -1 : 1)}, ${s}) rotate(${rot * (fl ? -1 : 1)}deg)` }} />
       </div>
-      <div className="iv-strip">{urls.map((u, k) => <img key={k} src={u} alt="" className={k === i ? 'on' : ''} onClick={() => { setI(k); setZ(0); setOff([0, 0]) }} />)}</div>
+      <div className="iv-strip">{urls.map((u, k) => <button type="button" key={k} className={k === i ? 'on' : ''} aria-label={`Bild ${k + 1}`} aria-current={k === i || undefined} onClick={() => { setI(k); setZ(0); setOff([0, 0]) }}><img src={u} alt="" /></button>)}</div>
       <p className="note">Tasten: ← → blättern, + / − zoomen, 0 zurücksetzen, R drehen, H spiegeln, F Vollbild. Mausrad zoomt, Ziehen verschiebt.</p>
     </>
   )
@@ -578,7 +578,7 @@ function GifFrames() {
   })
   return <><Drop accept="image/gif,.gif" onFiles={add} small={!!r} label="Animiertes GIF ablegen" />{busy && <p className="note">Zerlege …</p>}<Err e={err} />
     {r && <><div className="row" style={{ margin: '12px 0' }}><b>{r.out.length} Einzelbilder</b><span className="note">{r.W}×{r.H} px · Gesamtdauer {fmtN(r.out.reduce((a, x) => a + x.delay, 0) / 1000, 2)} s</span><span className="sp" /><button className="btn p" onClick={async () => zipAndDownload(await Promise.all(r.out.map(async (x, i) => ({ name: `${baseName(r.f.name)}-${String(i + 1).padStart(3, '0')}.png`, data: await canvasBlob(x.c) }))), baseName(r.f.name) + '-frames.zip')}><Download size={15} /> Alle als ZIP</button></div>
-      <div className="pgrid small">{r.out.map((x, i) => <figure key={i} className="pthumb" onClick={() => saveCanvas(x.c, `${baseName(r.f.name)}-${i + 1}`)}><div className="pthumb-img checker"><img src={x.c.toDataURL()} alt="" /></div><figcaption>{i + 1} · {x.delay} ms</figcaption></figure>)}</div></>}</>
+      <div className="pgrid small">{r.out.map((x, i) => <figure key={i} className="pthumb" {...press(() => saveCanvas(x.c, `${baseName(r.f.name)}-${i + 1}`), `Bild ${i + 1} speichern`)}><div className="pthumb-img checker"><img src={x.c.toDataURL()} alt="" /></div><figcaption>{i + 1} · {x.delay} ms</figcaption></figure>)}</div></>}</>
 }
 
 /* Webcam-Foto */
@@ -605,7 +605,7 @@ function CvdSim() {
   const sims = useMemo(() => (p.ready ? Object.entries(CVD).map(([k, m]) => { const t = p.c.width > 900 ? fx.resize(p.c, 900, (900 * p.c.height) / p.c.width) : fx.clone(p.c), d = fx.getData(t); simulateImage(d.data, m); fx.ctx(t).putImageData(d, 0, 0); return [k, t.toDataURL('image/jpeg', 0.85)] }) : []), [p.c]) // eslint-disable-line
   return <><Tabs tabs={[['img', 'Bild'], ['pal', 'Farbpalette']]} value={tab} onChange={setTab} />
     {tab === 'img' && (p.ready ? <><ImgHead p={p} /><div className="cvd-grid"><figure><img src={p.c.toDataURL('image/jpeg', 0.85)} alt="" /><figcaption>Normalsichtig</figcaption></figure>{sims.map(([k, u]) => <figure key={k}><img src={u} alt={k} /><figcaption>{k}</figcaption></figure>)}</div></> : <ImgDrop p={p} />)}
-    {tab === 'pal' && <><input value={pal} onChange={(e) => setPal(e.target.value)} placeholder="#ff0000, #00ff00, …" style={{ width: '100%', marginBottom: 12 }} />
+    {tab === 'pal' && <><input value={pal} onChange={(e) => setPal(e.target.value)} aria-label="#ff0000, #00ff00, …" placeholder="#ff0000, #00ff00, …" style={{ width: '100%', marginBottom: 12 }} />
       <Table head={['Sicht', ...cols.map((_, i) => `Farbe ${i + 1}`), 'Kleinster Abstand']} rows={[['Normal', cvdId], ...Object.entries(CVD).map(([k, m]) => [k, (c) => simulate(c, m)])].map(([k, f]) => { const s = cols.map(f === cvdId ? (c) => c : f); let min = Infinity; for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) min = Math.min(min, fx.colorDist([s[i].r, s[i].g, s[i].b], [s[j].r, s[j].g, s[j].b])); return [k, ...s.map((c, i) => <span key={i} className="sw-chip" style={{ background: toHex(c) }} title={toHex(c)} />), <span key="m" className={min < 12 ? 'bad' : 'good'}>{Number.isFinite(min) ? fmtN(min, 1) + (min < 12 ? ' – schwer unterscheidbar' : '') : '–'}</span>] })} /></>}
   </>
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Lock, Download, ExternalLink } from 'lucide-react'
-import { Drop, Form, useForm, Err, useRun, RunBtn, download, fmtBytes, baseName, KV, Table, Out, zipAndDownload, cx } from '../lib/ui.jsx'
+import { Drop, Form, useForm, Err, useRun, RunBtn, download, fmtBytes, baseName, KV, Table, Out, zipAndDownload, cx , press } from '../lib/ui.jsx'
 import { openJs, renderPage, NeedPassword } from '../lib/pdf.js'
 
 /* PDF laden inkl. Passwortabfrage */
@@ -24,7 +24,7 @@ export function PasswordBox({ p }) {
   return (
     <form className="box pw-box" onSubmit={(e) => { e.preventDefault(); p.unlock(pw) }}>
       <div className="row" style={{ marginBottom: 10 }}><Lock size={18} /><b>{p.file.name}</b> ist passwortgeschützt.</div>
-      <div className="row"><input type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Passwort" style={{ maxWidth: 280 }} /><button className="btn p" type="submit">Öffnen</button><button type="button" className="btn ghost" onClick={p.reset}>Andere Datei</button></div>
+      <div className="row"><input type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} aria-label="Passwort" placeholder="Passwort" style={{ maxWidth: 280 }} /><button className="btn p" type="submit">Öffnen</button><button type="button" className="btn ghost" onClick={p.reset}>Andere Datei</button></div>
       {p.wrong && <p className="note bad" style={{ marginTop: 8 }}>Falsches Passwort – bitte erneut versuchen.</p>}
     </form>
   )
@@ -67,7 +67,7 @@ export function useThumb(js, i, width = 160) {
 export function Thumb({ js, i, rot = 0, label, sel, off, onClick, children, width = 150, draggable, onDragStart, onDragOver, onDrop, className }) {
   const [ref, url] = useThumb(js, i, width)
   return (
-    <figure ref={ref} className={cx('pthumb', sel && 'sel', off && 'off', className)} onClick={onClick} draggable={draggable} onDragStart={onDragStart} onDragOver={onDragOver} onDrop={onDrop}>
+    <figure ref={ref} className={cx('pthumb', sel && 'sel', off && 'off', className)} {...(onClick ? { ...press(onClick, label ? `Seite ${label}` : undefined), 'aria-pressed': !!sel } : {})} draggable={draggable} onDragStart={onDragStart} onDragOver={onDragOver} onDrop={onDrop}>
       <div className="pthumb-img">{url ? <img src={url} alt={`Seite ${i + 1}`} style={{ transform: `rotate(${rot}deg)` }} /> : <div className="pthumb-ph" />}</div>
       <figcaption>{label ?? i + 1}</figcaption>
       {children}

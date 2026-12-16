@@ -142,7 +142,7 @@ function QueryBuilder() {
   return (
     <>
       <label className="fld" style={{ marginBottom: 12 }}>Basis-URL<input type="url" value={base} onChange={(e) => setBase(e.target.value)} /></label>
-      <div style={{ display: 'grid', gap: 6, marginBottom: 14 }}>{rows.map(([k, v], i) => <div key={i} className="row" style={{ flexWrap: 'nowrap' }}><input type="text" placeholder="Schlüssel" value={k} onChange={(e) => upd(i, 0, e.target.value)} /><input type="text" placeholder="Wert" value={v} onChange={(e) => upd(i, 1, e.target.value)} /><button className="btn sm ghost" onClick={() => setRows(rows.filter((_, j) => j !== i))} aria-label="Zeile entfernen">✕</button></div>)}</div>
+      <div style={{ display: 'grid', gap: 6, marginBottom: 14 }}>{rows.map(([k, v], i) => <div key={i} className="row" style={{ flexWrap: 'nowrap' }}><input aria-label="Schlüssel" type="text" placeholder="Schlüssel" value={k} onChange={(e) => upd(i, 0, e.target.value)} /><input aria-label="Wert" type="text" placeholder="Wert" value={v} onChange={(e) => upd(i, 1, e.target.value)} /><button className="btn sm ghost" onClick={() => setRows(rows.filter((_, j) => j !== i))} aria-label="Zeile entfernen">✕</button></div>)}</div>
       <Out text={u} />
     </>
   )
@@ -289,7 +289,7 @@ function HexViewer() {
     <>
       <div className="row" style={{ marginBottom: 10 }}>
         <b>{name}</b><span className="note">{fmtBytes(buf.length)}</span><span className="sp" />
-        <input type="search" placeholder="Suche: Text oder Hex (4d 5a)" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 240 }} />{q && <span className="note">{hits.length} Treffer</span>}
+        <input aria-label="Suche: Text oder Hex (4d 5a)" type="search" placeholder="Suche: Text oder Hex (4d 5a)" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 240 }} />{q && <span className="note">{hits.length} Treffer</span>}
         {hits.length > 0 && <button className="btn sm" onClick={() => { setPage(Math.floor(hits[0] / PER)); setSel(hits[0]) }}>Zum ersten</button>}
         <button className="btn sm" disabled={!page} onClick={() => setPage(page - 1)}>‹</button><span className="note">Seite {page + 1}/{pages}</span><button className="btn sm" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>›</button>
         <button className="btn sm" onClick={() => setBuf(null)}>Andere Datei</button>

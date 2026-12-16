@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Play, Square, Pause, Circle, Download, ArrowUp, ArrowDown, X, Mic, Monitor, Camera, Scissors } from 'lucide-react'
 import { GIFEncoder, quantize, applyPalette } from 'gifenc'
-import { Drop, Form, useForm, KV, Table, Err, useRun, RunBtn, download, fmtBytes, fmtN, baseName, cx, loadImage, canvasBlob, zipAndDownload, toast } from '../lib/ui.jsx'
+import { Drop, Form, useForm, KV, Table, Err, useRun, RunBtn, download, fmtBytes, fmtN, baseName, cx, loadImage, canvasBlob, zipAndDownload, toast , press } from '../lib/ui.jsx'
 import * as A from '../lib/audio.js'
 import { loadVideo, seek, grab, recordVideo, hasAudio } from '../lib/video.js'
 
@@ -530,7 +530,7 @@ function VideoFrames() {
       <Err e={err} />
       {out.length > 0 && <div className="box">
         <div className="io-head">{out.length} Bilder<span className="sp" /><button className="btn p sm" onClick={() => zipAndDownload(out.map((x, i) => ({ name: `${String(i + 1).padStart(4, '0')}_${x.t.toFixed(2)}s.${ext}`, data: x.blob })), `${baseName(v.file.name)}-frames.zip`)}>Alle als ZIP</button></div>
-        <div className="thumbs4 many">{out.filter((x) => x.url).map((x, i) => <figure key={i} onClick={() => download(x.blob, `frame-${x.t.toFixed(2)}s.${ext}`)}><img src={x.url} alt="" /><figcaption>{A.fmtTime(x.t)}</figcaption></figure>)}</div>
+        <div className="thumbs4 many">{out.filter((x) => x.url).map((x, i) => <figure key={i} {...press(() => download(x.blob, `frame-${x.t.toFixed(2)}s.${ext}`), `Standbild bei ${A.fmtTime(x.t)} speichern`)}><img src={x.url} alt="" /><figcaption>{A.fmtTime(x.t)}</figcaption></figure>)}</div>
       </div>}
     </VideoDrop>
   )

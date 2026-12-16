@@ -238,7 +238,7 @@ function JwtInspect() {
   const tm = (s) => `${new Date(s * 1000).toLocaleString('de-DE')} (${s < now ? 'vor ' + dur(now - s) : 'in ' + dur(s - now)})`
   return (
     <>
-      <textarea value={t} onChange={(e) => setT(e.target.value)} placeholder="eyJhbGciOi… hier einfügen" spellCheck={false} style={{ minHeight: 110 }} />
+      <textarea value={t} onChange={(e) => setT(e.target.value)} aria-label="eyJhbGciOi… hier einfügen" placeholder="eyJhbGciOi… hier einfügen" spellCheck={false} style={{ minHeight: 110 }} />
       {err && <div className="err" style={{ marginTop: 12 }}>{err}</div>}
       {r && (
         <div style={{ display: 'grid', gap: 12, marginTop: 14 }}>

@@ -52,7 +52,7 @@ function PageOrg({ def }) {
         <p className="note" style={{ marginTop: 0 }}>{M.tip}</p>
         <div className="row toolbar">
           {!M.rev && <>
-            <input value={range} onChange={(e) => setRange(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && selRange()} placeholder="Bereich, z. B. 1-3, 8 oder gerade" style={{ maxWidth: 230 }} />
+            <input value={range} onChange={(e) => setRange(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && selRange()} aria-label="Bereich, z. B. 1-3, 8 oder gerade" placeholder="Bereich, z. B. 1-3, 8 oder gerade" style={{ maxWidth: 230 }} />
             <button className="btn sm" onClick={selRange}>Auswählen</button>
             <button className="btn sm ghost" onClick={() => setSel(new Set(pages.map((x) => x.id)))}>Alle</button>
             <button className="btn sm ghost" onClick={() => setSel(new Set(pages.filter((x) => !sel.has(x.id)).map((x) => x.id)))}>Umkehren</button>
@@ -143,7 +143,7 @@ function MiniThumb({ it }) {
   if (!it.js) return <div className="mini-th" />
   return <Thumb js={it.js} i={0} width={60} label="" className="mini" />
 }
-function PwInline({ onOk }) { const [pw, setPw] = useState(''); return <div className="row" style={{ marginTop: 4 }}><input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Passwort" className="sm-in" /><button className="btn sm" onClick={() => onOk(pw)}>Entsperren</button></div> }
+function PwInline({ onOk }) { const [pw, setPw] = useState(''); return <div className="row" style={{ marginTop: 4 }}><input type="password" value={pw} onChange={(e) => setPw(e.target.value)} aria-label="Passwort" placeholder="Passwort" className="sm-in" /><button className="btn sm" onClick={() => onOk(pw)}>Entsperren</button></div> }
 
 /* ── Zwei PDFs verschachteln ── */
 const interleave = {

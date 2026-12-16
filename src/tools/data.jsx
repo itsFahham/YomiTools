@@ -240,13 +240,13 @@ function SortFilter({ cols, data }) {
       <div className="row">
         <select value={col} onChange={(e) => setCol(e.target.value)} style={{ width: 'auto' }}><option value="*">Alle Spalten</option>{cols.map((c, i) => <option key={i} value={i}>{c}</option>)}</select>
         <select value={op} onChange={(e) => setOp(e.target.value)} style={{ width: 'auto' }}><option value="contains">enthält</option><option value="eq">ist gleich</option><option value="ne">ist nicht</option><option value="starts">beginnt mit</option><option value="gt">größer als</option><option value="lt">kleiner als</option><option value="empty">ist leer</option><option value="regex">Regex</option></select>
-        {op !== 'empty' && <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filterwert …" style={{ flex: 1, minWidth: 160 }} />}
+        {op !== 'empty' && <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Filterwert …" placeholder="Filterwert …" style={{ flex: 1, minWidth: 160 }} />}
         <span className="note">{rows.length.toLocaleString('de-DE')} von {data.length.toLocaleString('de-DE')} Zeilen</span>
         <button className="btn sm" onClick={() => download(writeCSV(cols, rows), 'gefiltert.csv', 'text/csv')}>CSV laden</button>
       </div>
       <div className="scroll" style={{ maxHeight: 520 }}>
         <table className="t">
-          <thead><tr>{cols.map((c, i) => <th key={i} onClick={() => setSort(sort?.i === i ? (sort.dir === 1 ? { i, dir: -1 } : null) : { i, dir: 1 })} style={{ cursor: 'pointer', whiteSpace: 'nowrap', position: 'sticky', top: 0 }}>{c} {sort?.i === i && (sort.dir === 1 ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}</th>)}</tr></thead>
+          <thead><tr>{cols.map((c, i) => <th key={i} aria-sort={sort?.i === i ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined} style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0 }}><button type="button" className="th-sort" onClick={() => setSort(sort?.i === i ? (sort.dir === 1 ? { i, dir: -1 } : null) : { i, dir: 1 })}>{c} {sort?.i === i && (sort.dir === 1 ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}</button></th>)}</tr></thead>
           <tbody>{rows.slice(0, 1000).map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} style={isEmpty(v) ? { background: 'var(--acc-soft)' } : null}>{v}</td>)}</tr>)}</tbody>
         </table>
       </div>

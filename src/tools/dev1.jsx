@@ -72,7 +72,7 @@ function RegexLibrary() {
   const [t, setT] = useState('')
   return (
     <>
-      <input type="text" placeholder="Eigenen Testwert eingeben, um alle Muster zu prüfen …" value={t} onChange={(e) => setT(e.target.value)} style={{ marginBottom: 12 }} />
+      <input aria-label="Eigenen Testwert eingeben, um alle Muster zu prüfen …" type="text" placeholder="Eigenen Testwert eingeben, um alle Muster zu prüfen …" value={t} onChange={(e) => setT(e.target.value)} style={{ marginBottom: 12 }} />
       <Table head={['Muster', 'Ausdruck', 'Beispiel', t ? 'Passt?' : '', '']} rows={PATTERNS.map(([n, p, ex]) => { let ok = ''; if (t) { try { ok = new RegExp(p, 'u').test(t) ? '✓ ja' : '– nein' } catch { ok = '?' } } return [n, <code key="c" style={{ wordBreak: 'break-all' }}>{p}</code>, ex, ok, <CopyBtn key="b" text={p} label="" />] })} />
     </>
   )
@@ -88,7 +88,7 @@ function ColorTools() {
       <div className="box">
         <div className="row" style={{ marginBottom: 12 }}>
           <input type="color" value={c ? toHex({ ...c, a: 1 }) : '#000000'} onChange={(e) => setV(e.target.value)} style={{ width: 64, height: 64 }} aria-label="Farbe wählen" />
-          <input type="text" value={v} onChange={(e) => setV(e.target.value)} style={{ flex: 1, fontFamily: 'var(--mono)' }} placeholder="#hex, rgb(), hsl(), oklch() oder Name" />
+          <input type="text" value={v} onChange={(e) => setV(e.target.value)} style={{ flex: 1, fontFamily: 'var(--mono)' }} aria-label="#hex, rgb(), hsl(), oklch() oder Name" placeholder="#hex, rgb(), hsl(), oklch() oder Name" />
           {'EyeDropper' in window && <button className="btn" onClick={async () => { try { const r = await new window.EyeDropper().open(); setV(r.sRGBHex) } catch { /* abgebrochen */ } }}>Pipette</button>}
         </div>
         {!c ? <div className="err">Unbekannte Farbe. Probier z. B. #ff8800, rgb(255 136 0), hsl(30 100% 50%) oder „tomato“.</div> : (
@@ -103,7 +103,7 @@ function ColorTools() {
         )}
       </div>
       <div>{c && <Table rows={formats(c).map(([k, x]) => [k, <code key="c">{x}</code>, <CopyBtn key="b" text={x} label="" />])} />}
-        {c && <div className="swatches" style={{ marginTop: 12 }}>{[90, 75, 60, 45, 30, 15].map((l) => { const x = toHex(hslToRgb(hsl.h, hsl.s, l)); return <div key={l} style={{ background: x, color: l > 50 ? '#111' : '#fff' }} onClick={() => setV(x)}>{x}</div> })}</div>}
+        {c && <div className="swatches" style={{ marginTop: 12 }}>{[90, 75, 60, 45, 30, 15].map((l) => { const x = toHex(hslToRgb(hsl.h, hsl.s, l)); return <button type="button" key={l} style={{ background: x, color: l > 50 ? '#111' : '#fff' }} onClick={() => setV(x)}>{x}</button> })}</div>}
       </div>
     </div>
   )

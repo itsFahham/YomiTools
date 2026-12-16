@@ -51,7 +51,7 @@ function ViewerInner({ p }) {
         <button className="pe-tool" onClick={() => z(1.2)} title="Vergrößern"><ZoomIn size={17} /></button>
         <button className={cx('btn sm', fitW && 'on')} onClick={() => setFitW(true)}>Breite</button>
         <span className="pe-sep" />
-        <Search size={15} /><input ref={qi} className="sm-in" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (hits && q === hits.q ? step(e.shiftKey ? -1 : 1) : search())} placeholder="Suchen (Strg+F)" style={{ width: 180 }} />
+        <Search size={15} /><input ref={qi} className="sm-in" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (hits && q === hits.q ? step(e.shiftKey ? -1 : 1) : search())} aria-label="Suchen (Strg+F)" placeholder="Suchen (Strg+F)" style={{ width: 180 }} />
         {hits && <><span className="note">{hits.length ? `${hi + 1} / ${hits.length}` : '0 Treffer'}</span><button className="pe-tool" onClick={() => step(-1)}><ChevronLeft size={15} /></button><button className="pe-tool" onClick={() => step(1)}><ChevronRight size={15} /></button></>}
         <span className="sp" />
         <a className="btn sm" href={URL.createObjectURL(new Blob([p.bytes], { type: 'application/pdf' }))} download={p.file.name}><Download size={14} /></a>
@@ -300,7 +300,7 @@ function ConvTool({ def }) {
       {def.binary ? (file ? <div className="pdf-head"><b>{file.name}</b><span className="sp" /><button className="btn sm ghost" onClick={() => { setFile(null); setRes(null) }}>Andere Datei</button></div>
         : <Drop accept={def.accept} onFiles={(fs) => setFile(fs[0])} label={def.dropLabel} />)
         : <div className="box"><div className="io-head">{def.srcLabel || 'Text'}<span className="sp" />{def.accept && <label className="btn sm ghost">Datei öffnen<input type="file" hidden accept={def.accept} onChange={async (e) => { const f = e.target.files[0]; if (f) setSrc(await f.text()); e.target.value = '' }} /></label>}<button className="btn sm ghost" onClick={() => setSrc('')}>Leeren</button></div>
-          <textarea className="mono" rows={14} value={src} onChange={(e) => setSrc(e.target.value)} placeholder={def.ph} spellCheck={false} /></div>}
+          <textarea className="mono" rows={14} value={src} onChange={(e) => setSrc(e.target.value)} aria-label={def.ph} placeholder={def.ph} spellCheck={false} /></div>}
       {(def.binary ? file : true) && <div className="box">
         <Form spec={def.layout === false ? [] : [...LAYOUT, ...(def.extra || [])]} vals={o} set={set} />
         <div className="row">

@@ -200,7 +200,7 @@ function TimezoneConverter() {
           z === from ? '' : <button key="x" className="btn sm ghost" aria-label="Entfernen" onClick={() => setList((l) => l.filter((x) => x !== z))}><X size={14} /></button>,
         ])} />
         <div className="row" style={{ marginTop: 12 }}>
-          <input list="tzlist" value={add} onChange={(e) => setAdd(e.target.value)} placeholder="Zeitzone hinzufügen …" style={{ maxWidth: 300 }} />
+          <input list="tzlist" value={add} onChange={(e) => setAdd(e.target.value)} aria-label="Zeitzone hinzufügen …" placeholder="Zeitzone hinzufügen …" style={{ maxWidth: 300 }} />
           <button className="btn" disabled={!ZONES.includes(add)} onClick={() => { setList((l) => [...new Set([...l, add])]); setAdd('') }}><Plus size={15} /> Hinzufügen</button>
         </div>
       </>}
@@ -229,7 +229,7 @@ function WorldClock() {
         })}
       </div>
       <div className="row" style={{ marginTop: 14 }}>
-        <input list="tzlist2" value={add} onChange={(e) => setAdd(e.target.value)} placeholder="Stadt / Zeitzone hinzufügen …" style={{ maxWidth: 300 }} />
+        <input list="tzlist2" value={add} onChange={(e) => setAdd(e.target.value)} aria-label="Stadt / Zeitzone hinzufügen …" placeholder="Stadt / Zeitzone hinzufügen …" style={{ maxWidth: 300 }} />
         <datalist id="tzlist2">{ZONES.map((z) => <option key={z} value={z} />)}</datalist>
         <button className="btn" disabled={!ZONES.includes(add)} onClick={() => { setList((l) => [...new Set([...l, add])]); setAdd('') }}><Plus size={15} /> Hinzufügen</button>
         <label className="ck"><input type="checkbox" checked={h12} onChange={(e) => setH12(e.target.checked)} /> 12-Stunden-Format</label>
@@ -432,7 +432,7 @@ function RandomColor() {
     <>
       <div className="box"><Form spec={[{ k: 'n', l: 'Anzahl', t: 'range', v: 6, min: 1, max: 24 }, { k: 'mode', l: 'Art', t: 'select', o: [['any', 'Völlig zufällig'], ['pastel', 'Pastell'], ['vivid', 'Kräftig'], ['dark', 'Dunkel'], ['muted', 'Gedeckt'], ['harm', 'Harmonisch (eine Grundfarbe)']] }]} vals={o} set={set} />
         <button className="btn p" onClick={() => setTick((t) => t + 1)}><RotateCcw size={15} /> Neue Farben</button></div>
-      <div className="swatches">{cols.map((c, i) => { const [r, g, b] = hexRgb(c), light = 0.299 * r + 0.587 * g + 0.114 * b > 150; return <div key={i} style={{ background: c, color: light ? '#111' : '#fff', paddingTop: 70 }} onClick={() => { navigator.clipboard?.writeText(c); toast(c + ' kopiert') }}>{c}<br />rgb({r}, {g}, {b})</div> })}</div>
+      <div className="swatches">{cols.map((c, i) => { const [r, g, b] = hexRgb(c), light = 0.299 * r + 0.587 * g + 0.114 * b > 150; return <button type="button" key={i} style={{ background: c, color: light ? '#111' : '#fff', paddingTop: 70 }} onClick={() => { navigator.clipboard?.writeText(c); toast(c + ' kopiert') }}>{c}<br />rgb({r}, {g}, {b})</button> })}</div>
       <div className="row" style={{ marginTop: 12 }}><CopyBtn text={cols.join('\n')} label="Alle kopieren" /><CopyBtn text={`:root {\n${cols.map((c, i) => `  --farbe-${i + 1}: ${c};`).join('\n')}\n}`} label="Als CSS" /></div>
     </>
   )

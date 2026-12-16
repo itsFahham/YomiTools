@@ -87,6 +87,12 @@ export function useLocal(key, init) {
   return [v, setV]
 }
 
+/* Macht ein Nicht-Button-Element per Tastatur bedienbar (Enter/Leertaste) */
+export const press = (fn, label) => ({
+  role: 'button', tabIndex: 0, 'aria-label': label, onClick: fn,
+  onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e) } },
+})
+
 /* ── Form builder ──────────────────────────── */
 // field: { k, l, t: text|textarea|number|range|select|check|color|date|time|datetime|password|radio, v, o, min, max, step, w, ph, hint }
 function initVals(spec) {
